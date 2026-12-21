@@ -3,7 +3,8 @@ const SUPABASE_ANON_KEY = "sb_publishable_6Os7FyQ05EHVMW1POffQEA_eMoC1hl4";
 
 const SAT_TILE_URL = [
   "https://mt1",
-  "https://google.com{x}&y={y}&z={z}"
+  ".google",
+  ".com/vt/lyrs=s&x={x}&y={y}&z={z}"
 ].join("");
 
 if ("serviceWorker" in navigator) {
@@ -635,9 +636,10 @@ function renderHoleModal() {
           </div>
         </div>
 
-        <div class="hole-map-wrap">
+        <div class="hole-map-wrap" id="hole-map-wrap">
           <div id="hole-satellite-map"></div>
           <div class="target-yardage-pill" id="target-yardage-pill">Tap map to measure target</div>
+          <button type="button" class="map-fullscreen-btn" id="toggle-map-fullscreen">⛶ Full</button>
           <div class="gps-status-pill" id="gps-status-text">Locating GPS...</div>
         </div>
 
@@ -673,6 +675,17 @@ function renderHoleModal() {
   `;
 
   overlay.querySelector("#close-hole-modal").addEventListener("click", closeHoleModal);
+
+  const mapWrapEl = overlay.querySelector("#hole-map-wrap");
+  const fsBtn = overlay.querySelector("#toggle-map-fullscreen");
+  fsBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isFs = mapWrapEl.classList.toggle("is-fullscreen");
+    fsBtn.textContent = isFs ? "✕ Exit" : "⛶ Full";
+    if (holeMap) {
+      setTimeout(() => holeMap.invalidateSize(), 50);
+    }
+  });
 
   overlay.querySelector("#clear-hole-btn").addEventListener("click", async () => {
     state.matches[sessionId][mIdx].scoresA[holeIdx] = "";
@@ -729,8 +742,312 @@ function renderHoleModal() {
 
   initHoleSatelliteMap(courseKey, holeNum);
 }
-const SAT_TILE_URL = [
-  "https://mt1",
-  ".google",
-  ".com/vt/lyrs=s&x={x}&y={y}&z={z}"
-].join("");
+
+function renderMatches() {
+  const session = SESSIONS.find(s => s.id === activeTab);
+  const courseKey = session.day === "sun" ? (state.sunCourse || "shs-white") : (state.monCourse || "hh-gold");
+  const course = COURSES[courseKey] || COURSES["shs-white"];
+  const ydsList = session.nine === "f9" ? course.f9Yds : course.b9Yds;
+  const parList = session.nine === "f9" ? course.f9Par : course.b9Par;
+  const totalYds = ydsList.reduce((a, b) => a + b, 0);
+  const totalPar = parList.reduce((a, b) => a + b, 0);
+
+  const container = document.getElementById("matches-container");
+  container.innerHTML = `<div class="course-banner">${course.name} • ${totalYds.toLocaleString()} yds • Par ${totalPar}</div>`;
+
+  state.matches[session.id].forEach((match, mIdx) => {
+    const scoresA = match.scoresA || Array(9).fill("");
+    const scoresB = match.scoresB || Array(9).fill("");
+    const res = calcMatch(scoresA, scoresB);
+
+    const namesA = match.aPlayers.map(i => state.playersA[i]).join(" & ");
+    const namesB = match.bPlayers.map(i => state.playersB[i]).join(" & ");
+
+    let badgeClass = "status-badge";
+    if (res.winner === "A") badgeClass += " status-a";
+    if (res.winner === "B") badgeClass += " status-b";
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="match-header">
+        <div class="match-players clickable" title="Tap for GPS & single-hole scorecard">
+          <div style="color:var(--team-a)">${namesA}</div>
+          <div style="color:var(--team-b)">${namesB}</div>
+        </div>
+        <div class="${badgeClass}">${res.text}</div>
+      </div>
+      <div class="holes-grid" id="grid-${session.id}-${mIdx}"></div>
+    `;
+
+    card.querySelector(".match-players").addEventListener("click", () => {
+      openHoleModal(session.id, mIdx);
+    });
+
+    const grid = card.querySelector(`#grid-${session.id}-${mIdx}`);
+    for (let h = 0; h < 9; h++) {
+      const holeNum = session.startHole + h;
+      const box = document.createElement("div");
+      box.className = "hole-box";
+      box.innerHTML = `
+        <div class="hole-num">H${holeNum} • P${parList[h]} • ${ydsList[h]}y</div>
+        <div class="score-inputs">
+          <input type="number" inputmode="numeric" class="inp-a" placeholder="-" value="${scoresA[h] ?? ""}" data-side="scoresA" data-hole="${h}" />
+          <input type="number" inputmode="numeric" class="inp-b" placeholder="-" value="${scoresB[h] ?? ""}" data-side="scoresB" data-hole="${h}" />
+        </div>
+      `;
+
+      box.querySelectorAll("input").forEach(inp => {
+        inp.addEventListener("change", async (e) => {
+          const side = e.target.dataset.side;
+          const holeIdx = parseInt(e.target.dataset.hole, 10);
+          const val = e.target.value === "" ? "" : parseInt(e.target.value, 10);
+          state.matches[session.id][mIdx][side][holeIdx] = val;
+          renderAll();
+          await saveSingleScore(session.id, mIdx, side, holeIdx, val);
+        });
+      });
+
+      grid.appendChild(box);
+    }
+    container.appendChild(card);
+  });
+}
+
+function populateCourseAndTee(courseSelId, teeSelId, savedKey) {
+  const courseSel = document.getElementById(courseSelId);
+  const teeSel = document.getElementById(teeSelId);
+
+  const grouped = {};
+  Object.entries(COURSES).forEach(([key, c]) => {
+    const parts = c.name.split(" - ");
+    const cName = parts[0];
+    const tName = parts[1] || "Standard";
+    const total18 = c.f9Yds.reduce((a, b) => a + b, 0) + c.b9Yds.reduce((a, b) => a + b, 0);
+    if (!grouped[cName]) grouped[cName] = [];
+    grouped[cName].push({ key, label: `${tName} (${total18.toLocaleString()} yds)` });
+  });
+
+  const activeCourse = (COURSES[savedKey] || COURSES["shs-white"]).name.split(" - ")[0];
+  courseSel.innerHTML = "";
+  Object.keys(grouped).forEach(cName => {
+    courseSel.appendChild(new Option(cName, cName, false, cName === activeCourse));
+  });
+
+  const fillTees = (selectedKey) => {
+    teeSel.innerHTML = "";
+    (grouped[courseSel.value] || []).forEach(t => {
+      teeSel.appendChild(new Option(t.label, t.key, false, t.key === selectedKey));
+    });
+  };
+
+  fillTees(savedKey);
+  courseSel.onchange = () => fillTees("");
+}
+
+function initSetupGreenMapper() {
+  if (typeof L === "undefined") return;
+  const cSel = document.getElementById("map-course-select");
+  const hSel = document.getElementById("map-hole-select");
+  const statusEl = document.getElementById("setup-map-status");
+  let zoomSaveTimer = null;
+
+  if (hSel.options.length === 0) {
+    for (let h = 1; h <= 18; h++) {
+      hSel.appendChild(new Option(`Hole ${h}`, h));
+    }
+  }
+
+  const refreshSetupMap = (keepView = false) => {
+    const prefix = cSel.value;
+    const hNum = parseInt(hSel.value, 10);
+    const pins = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || {};
+    const hasPins = Boolean(pins.c || pins.f || pins.b);
+    const center = (pins.c || pins.f || pins.b) || COURSE_CENTERS[prefix] || [43.19623, -79.02281];
+    const defaultZoom = pins.zoom ? parseInt(pins.zoom, 10) : (hasPins ? 17 : 16);
+
+    const prevCenter = setupMap && keepView ? setupMap.getCenter() : center;
+    const prevZoom = setupMap && keepView ? setupMap.getZoom() : defaultZoom;
+
+    if (setupMap) {
+      setupMap.remove();
+      setupMap = null;
+    }
+
+    setupMap = L.map("setup-satellite-map", {
+      center: prevCenter,
+      zoom: prevZoom,
+      attributionControl: false
+    });
+
+    L.tileLayer(SAT_TILE_URL, { maxZoom: 20 }).addTo(setupMap);
+
+    if (pins.f) L.circleMarker(pins.f, { radius: 6, color: "#fff", weight: 2, fillColor: "#3b82f6", fillOpacity: 1 }).addTo(setupMap);
+    if (pins.c) L.circleMarker(pins.c, { radius: 7, color: "#fff", weight: 2, fillColor: "#22c55e", fillOpacity: 1 }).addTo(setupMap);
+    if (pins.b) L.circleMarker(pins.b, { radius: 6, color: "#fff", weight: 2, fillColor: "#ef4444", fillOpacity: 1 }).addTo(setupMap);
+
+    const updateStatus = (extra = "") => {
+      const currentPins = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || {};
+      const count = ["f", "c", "b"].filter(k => currentPins[k]).length;
+      statusEl.textContent = `Hole ${hNum}: ${count}/3 pins • Zoom ${setupMap.getZoom()}${extra}`;
+    };
+
+    updateStatus();
+
+    setupMap.on("zoomend", () => {
+      if (!state.greenPins[prefix][hNum]) state.greenPins[prefix][hNum] = {};
+      state.greenPins[prefix][hNum].zoom = setupMap.getZoom();
+      updateStatus(" (Saving...)");
+
+      clearTimeout(zoomSaveTimer);
+      zoomSaveTimer = setTimeout(async () => {
+        await saveState();
+        updateStatus(" (Saved ✓)");
+      }, 600);
+    });
+
+    setupMap.on("click", async (e) => {
+      if (!state.greenPins[prefix][hNum]) state.greenPins[prefix][hNum] = {};
+      state.greenPins[prefix][hNum][activePinType] = [
+        Number(e.latlng.lat.toFixed(6)),
+        Number(e.latlng.lng.toFixed(6))
+      ];
+      state.greenPins[prefix][hNum].zoom = setupMap.getZoom();
+
+      const order = ["f", "c", "b"];
+      const nextIdx = (order.indexOf(activePinType) + 1) % 3;
+      activePinType = order[nextIdx];
+      document.querySelectorAll(".pin-mode-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.pin === activePinType);
+      });
+
+      refreshSetupMap(true);
+      statusEl.textContent = `Hole ${hNum}: Saving pin...`;
+      await saveState();
+      updateStatus(" (Saved ✓)");
+    });
+  };
+
+  document.querySelectorAll(".pin-mode-btn").forEach(btn => {
+    btn.onclick = () => {
+      activePinType = btn.dataset.pin;
+      document.querySelectorAll(".pin-mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    };
+  });
+
+  document.getElementById("clear-green-pins-btn").onclick = async () => {
+    const prefix = cSel.value;
+    const hNum = parseInt(hSel.value, 10);
+    if (state.greenPins[prefix]) delete state.greenPins[prefix][hNum];
+    activePinType = "f";
+    document.querySelectorAll(".pin-mode-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.pin === "f");
+    });
+    refreshSetupMap(true);
+    await saveState();
+  };
+
+  cSel.onchange = () => refreshSetupMap(false);
+  hSel.onchange = () => refreshSetupMap(false);
+
+  setTimeout(() => refreshSetupMap(false), 50);
+}
+
+function renderSetup() {
+  populateCourseAndTee("sun-course-select", "sun-tee-select", state.sunCourse || "shs-white");
+  populateCourseAndTee("mon-course-select", "mon-tee-select", state.monCourse || "hh-gold");
+
+  document.getElementById("teamA-name").value = state.teamA;
+  document.getElementById("teamB-name").value = state.teamB;
+  for (let i = 0; i < 4; i++) {
+    document.getElementById("pA" + i).value = state.playersA[i];
+    document.getElementById("pB" + i).value = state.playersB[i];
+  }
+
+  const editor = document.getElementById("pairings-editor");
+  editor.innerHTML = "";
+
+  SESSIONS.forEach(s => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = "<h3>" + s.label + "</h3>";
+
+    state.matches[s.id].forEach((m, mIdx) => {
+      const row = document.createElement("div");
+      row.className = "pairing-row";
+      row.innerHTML = "<strong>Match " + (mIdx + 1) + "</strong><div class='grid-2' id='pair-" + s.id + "-" + mIdx + "'></div>";
+      const grid = row.querySelector("#pair-" + s.id + "-" + mIdx);
+
+      ["A", "B"].forEach(side => {
+        const col = document.createElement("div");
+        const arr = side === "A" ? m.aPlayers : m.bPlayers;
+        const roster = side === "A" ? state.playersA : state.playersB;
+
+        for (let slot = 0; slot < s.perSide; slot++) {
+          const sel = document.createElement("select");
+          sel.setAttribute("data-session", s.id);
+          sel.setAttribute("data-match", mIdx);
+          sel.setAttribute("data-side", side === "A" ? "aPlayers" : "bPlayers");
+          sel.setAttribute("data-slot", slot);
+
+          roster.forEach((pName, pIdx) => {
+            const opt = document.createElement("option");
+            opt.value = pIdx;
+            opt.textContent = pName;
+            if (arr[slot] === pIdx) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          col.appendChild(sel);
+        }
+        grid.appendChild(col);
+      });
+      card.appendChild(row);
+    });
+    editor.appendChild(card);
+  });
+
+  initSetupGreenMapper();
+}
+
+document.getElementById("join-btn").addEventListener("click", () => {
+  connectRoom(document.getElementById("room-code-input").value);
+});
+
+document.getElementById("switch-room-btn").addEventListener("click", () => {
+  localStorage.removeItem("golfRoomCode");
+  location.reload();
+});
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeTab = btn.dataset.tab;
+    renderAll();
+  });
+});
+
+document.getElementById("save-setup-btn").addEventListener("click", async () => {
+  state.sunCourse = document.getElementById("sun-tee-select").value;
+  state.monCourse = document.getElementById("mon-tee-select").value;
+  state.teamA = document.getElementById("teamA-name").value || "the Memorial Men";
+  state.teamB = document.getElementById("teamB-name").value || "Team Fungi's";
+  state.playersA = [0, 1, 2, 3].map(i => document.getElementById("pA" + i).value || "Player A" + (i + 1));
+  state.playersB = [0, 1, 2, 3].map(i => document.getElementById("pB" + i).value || "Player B" + (i + 1));
+
+  document.querySelectorAll("#pairings-editor select").forEach(sel => {
+    const sId = sel.getAttribute("data-session");
+    const mIdx = sel.getAttribute("data-match");
+    const side = sel.getAttribute("data-side");
+    const slot = sel.getAttribute("data-slot");
+    state.matches[sId][mIdx][side][slot] = parseInt(sel.value, 10);
+  });
+
+  await saveState();
+  alert("Courses, Rosters, Lineups & GPS Saved!");
+});
+
+if (currentRoom) {
+  connectRoom(currentRoom);
+}
