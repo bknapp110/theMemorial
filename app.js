@@ -957,7 +957,6 @@ function populateCourseAndTee(courseSelId, teeSelId, savedKey) {
   fillTees(savedKey);
   courseSel.onchange = () => fillTees("");
 }
-
 function initSetupGreenMapper() {
   if (typeof L === "undefined") return;
   const cSel = document.getElementById("map-course-select");
