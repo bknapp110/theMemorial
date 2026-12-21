@@ -535,6 +535,24 @@ function initHoleSatelliteMap(courseKey, holeNum) {
 
   L.tileLayer(SAT_TILE_URL, { maxZoom: 20 }).addTo(holeMap);
 
+  // If an irregular hole boundary polygon (3+ points) is saved, mask out everything outside it
+  if (green && Array.isArray(green.poly) && green.poly.length >= 3) {
+    const worldOuter = [
+      [90, -180],
+      [90, 180],
+      [-90, 180],
+      [-90, -180]
+    ];
+    L.polygon([worldOuter, green.poly], {
+      color: "#4ade80",
+      weight: 2,
+      opacity: 0.75,
+      fillColor: "#0b1912",
+      fillOpacity: 0.92,
+      interactive: false
+    }).addTo(holeMap);
+  }
+
   if (green) {
     if (green.f) L.circleMarker(green.f, { radius: 5, color: "#fff", weight: 1.5, fillColor: "#3b82f6", fillOpacity: 1 }).addTo(holeMap);
     if (green.c) L.circleMarker(green.c, { radius: 6, color: "#fff", weight: 2, fillColor: "#22c55e", fillOpacity: 1 }).addTo(holeMap);
@@ -998,6 +1016,28 @@ function initSetupGreenMapper() {
     });
   }
 
+  // Inject "⬡ Hole Shape" button into .pin-mode-bar if not already present
+  const pinBar = document.querySelector(".pin-mode-bar");
+  if (pinBar && !pinBar.querySelector('[data-pin="poly"]')) {
+    const polyBtn = document.createElement("button");
+    polyBtn.type = "button";
+    polyBtn.className = "pin-mode-btn";
+    polyBtn.dataset.pin = "poly";
+    polyBtn.textContent = "⬡ Hole Shape";
+    pinBar.appendChild(polyBtn);
+  }
+
+  // Inject "Undo Shape Pt" button next to Clear button if not already present
+  const clearBtn = document.getElementById("clear-green-pins-btn");
+  if (clearBtn && !document.getElementById("undo-poly-pt-btn")) {
+    const undoBtn = document.createElement("button");
+    undoBtn.type = "button";
+    undoBtn.id = "undo-poly-pt-btn";
+    undoBtn.textContent = "Undo Shape Pt";
+    undoBtn.style.cssText = "margin-left:6px; padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:#f8fafc; font-size:12px; font-weight:700; color:#334155; cursor:pointer;";
+    clearBtn.parentNode.insertBefore(undoBtn, clearBtn.nextSibling);
+  }
+
   const mapCourses = [
     { val: "shs",  label: "Seneca Hickory Stick" },
     { val: "hh",   label: "Harvest Hill" },
@@ -1023,8 +1063,8 @@ function initSetupGreenMapper() {
     const prefix = cSel.value;
     const hNum = parseInt(hSel.value, 10);
     const pins = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || {};
-    const hasPins = Boolean(pins.c || pins.f || pins.b);
-    const center = (pins.c || pins.f || pins.b) || COURSE_CENTERS[prefix] || [43.19623, -79.02281];
+    const hasPins = Boolean(pins.c || pins.f || pins.b || (pins.poly && pins.poly.length > 0));
+    const center = (pins.c || pins.f || pins.b || (pins.poly && pins.poly[0])) || COURSE_CENTERS[prefix] || [43.19623, -79.02281];
     const defaultZoom = pins.zoom ? parseInt(pins.zoom, 10) : (hasPins ? 17 : 16);
 
     const prevCenter = setupMap && keepView ? setupMap.getCenter() : center;
@@ -1043,6 +1083,30 @@ function initSetupGreenMapper() {
 
     L.tileLayer(SAT_TILE_URL, { maxZoom: 20 }).addTo(setupMap);
 
+    // Draw irregular hole boundary polygon preview & corner handles
+    if (Array.isArray(pins.poly) && pins.poly.length > 0) {
+      if (pins.poly.length >= 3) {
+        L.polygon(pins.poly, {
+          color: "#fbbf24",
+          weight: 2.5,
+          fillColor: "#fbbf24",
+          fillOpacity: 0.16
+        }).addTo(setupMap);
+      } else if (pins.poly.length === 2) {
+        L.polyline(pins.poly, { color: "#fbbf24", weight: 2.5, dashArray: "5, 5" }).addTo(setupMap);
+      }
+
+      pins.poly.forEach((pt, idx) => {
+        L.circleMarker(pt, {
+          radius: 5,
+          color: "#0f172a",
+          weight: 1.5,
+          fillColor: idx === 0 ? "#4ade80" : "#fbbf24",
+          fillOpacity: 1
+        }).addTo(setupMap);
+      });
+    }
+
     if (pins.f) L.circleMarker(pins.f, { radius: 6, color: "#fff", weight: 2, fillColor: "#3b82f6", fillOpacity: 1 }).addTo(setupMap);
     if (pins.c) L.circleMarker(pins.c, { radius: 7, color: "#fff", weight: 2, fillColor: "#22c55e", fillOpacity: 1 }).addTo(setupMap);
     if (pins.b) L.circleMarker(pins.b, { radius: 6, color: "#fff", weight: 2, fillColor: "#ef4444", fillOpacity: 1 }).addTo(setupMap);
@@ -1050,7 +1114,9 @@ function initSetupGreenMapper() {
     const updateStatus = (extra = "") => {
       const currentPins = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || {};
       const count = ["f", "c", "b"].filter(k => currentPins[k]).length;
-      statusEl.textContent = `Hole ${hNum}: ${count}/3 pins • Zoom ${setupMap.getZoom()}${extra}`;
+      const polyCount = Array.isArray(currentPins.poly) ? currentPins.poly.length : 0;
+      const shapeTag = polyCount >= 3 ? ` • Crop: ${polyCount} pts ✓` : (polyCount > 0 ? ` • Crop: ${polyCount}/3 pts` : "");
+      statusEl.textContent = `Hole ${hNum}: ${count}/3 pins${shapeTag} • Zoom ${setupMap.getZoom()}${extra}`;
     };
 
     updateStatus();
@@ -1069,21 +1135,29 @@ function initSetupGreenMapper() {
 
     setupMap.on("click", async (e) => {
       if (!state.greenPins[prefix][hNum]) state.greenPins[prefix][hNum] = {};
-      state.greenPins[prefix][hNum][activePinType] = [
+      const latlng = [
         Number(e.latlng.lat.toFixed(6)),
         Number(e.latlng.lng.toFixed(6))
       ];
       state.greenPins[prefix][hNum].zoom = setupMap.getZoom();
 
-      const order = ["f", "c", "b"];
-      const nextIdx = (order.indexOf(activePinType) + 1) % 3;
-      activePinType = order[nextIdx];
-      document.querySelectorAll(".pin-mode-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.pin === activePinType);
-      });
+      if (activePinType === "poly") {
+        if (!Array.isArray(state.greenPins[prefix][hNum].poly)) {
+          state.greenPins[prefix][hNum].poly = [];
+        }
+        state.greenPins[prefix][hNum].poly.push(latlng);
+      } else {
+        state.greenPins[prefix][hNum][activePinType] = latlng;
+        const order = ["f", "c", "b"];
+        const nextIdx = (order.indexOf(activePinType) + 1) % 3;
+        activePinType = order[nextIdx];
+        document.querySelectorAll(".pin-mode-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.pin === activePinType);
+        });
+      }
 
       refreshSetupMap(true);
-      statusEl.textContent = `Hole ${hNum}: Saving pin...`;
+      statusEl.textContent = `Hole ${hNum}: Saving...`;
       await saveState();
       updateStatus(" (Saved ✓)");
     });
@@ -1096,6 +1170,20 @@ function initSetupGreenMapper() {
       btn.classList.add("active");
     };
   });
+
+  const undoBtn = document.getElementById("undo-poly-pt-btn");
+  if (undoBtn) {
+    undoBtn.onclick = async () => {
+      const prefix = cSel.value;
+      const hNum = parseInt(hSel.value, 10);
+      const holeObj = state.greenPins[prefix] && state.greenPins[prefix][hNum];
+      if (holeObj && Array.isArray(holeObj.poly) && holeObj.poly.length > 0) {
+        holeObj.poly.pop();
+        refreshSetupMap(true);
+        await saveState();
+      }
+    };
+  }
 
   document.getElementById("clear-green-pins-btn").onclick = async () => {
     const prefix = cSel.value;
