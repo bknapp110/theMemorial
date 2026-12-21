@@ -106,7 +106,7 @@ input, select { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid var
 .big-hole-title { font-size: 20px; font-weight: 800; color: var(--green); }
 .big-hole-meta { font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 10px; }
 
-/* Live GPS Yardage Bar & Rotating Heading-Up Satellite Map */
+/* Live GPS Yardage Bar & Satellite Map */
 .gps-bar {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
   background: #0b2518; color: #fff; border-radius: 10px;
@@ -121,17 +121,7 @@ input, select { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid var
   overflow: hidden; border: 1px solid var(--border); margin-bottom: 12px;
   background: #1e293b;
 }
-#hole-satellite-map {
-  position: absolute;
-  width: 170%;
-  height: 170%;
-  top: -35%;
-  left: -35%;
-  z-index: 1;
-  transform-origin: center center;
-  transition: transform 0.35s ease-out;
-}
-#setup-satellite-map { width: 100%; height: 100%; z-index: 1; }
+#hole-satellite-map, #setup-satellite-map { width: 100%; height: 100%; z-index: 1; }
 
 .gps-status-pill {
   position: absolute; bottom: 8px; left: 8px; z-index: 500;

@@ -3,6 +3,26 @@ const SUPABASE_ANON_KEY = "sb_publishable_6Os7FyQ05EHVMW1POffQEA_eMoC1hl4";
 
 const SAT_TILE_URL = "https://mt1." + String.fromCharCode(103, 111, 111, 103, 108, 101) + ".com/vt/lyrs=s&x={x}&y={y}&z={z}";
 
+// Dynamically load leaflet-rotate plugin so native map rotation works without editing index.html
+let leafletRotateReady = false;
+function loadLeafletRotate() {
+  if (leafletRotateReady || typeof L === "undefined") return;
+  if (L.Map && L.Map.prototype && typeof L.Map.prototype.setBearing === "function") {
+    leafletRotateReady = true;
+    return;
+  }
+  const s = document.createElement("script");
+  s.src = "https://cdn." + String.fromCharCode(106, 115, 100, 101, 108, 105, 118, 114) + ".net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js";
+  s.onload = () => {
+    leafletRotateReady = true;
+    if (activeModal && holeMap) {
+      renderHoleModal();
+    }
+  };
+  document.head.appendChild(s);
+}
+loadLeafletRotate();
+
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
 }
@@ -421,6 +441,7 @@ function getZoomForYards(yds) {
 
 function initHoleSatelliteMap(courseKey, holeNum) {
   if (typeof L === "undefined") return;
+  loadLeafletRotate();
   startGpsTracking();
 
   const prefix = courseKey.split("-")[0];
@@ -443,6 +464,9 @@ function initHoleSatelliteMap(courseKey, holeNum) {
   holeMap = L.map("hole-satellite-map", {
     center: focus,
     zoom: startZoom,
+    rotate: true,
+    touchRotate: false,
+    rotateControl: false,
     zoomControl: false,
     attributionControl: false
   });
@@ -480,11 +504,9 @@ function updateGpsOverlay(courseKey, holeNum) {
 
   const targetPill = document.getElementById("target-yardage-pill");
   const statusEl = document.getElementById("gps-status-text");
-  const mapEl = document.getElementById("hole-satellite-map");
 
   if (!userPos) {
     if (statusEl) statusEl.textContent = green ? "Waiting for phone GPS..." : "Green not mapped yet • Waiting for GPS";
-    if (mapEl) mapEl.style.transform = "rotate(0deg)";
   } else if (statusEl) {
     statusEl.textContent = green ? `GPS ±${userPos.acc} yds` : `GPS ±${userPos.acc} yds (Map green in Setup)`;
   }
@@ -501,8 +523,8 @@ function updateGpsOverlay(courseKey, holeNum) {
 
       if (greenPin) {
         const bearing = calcBearing(userPos.lat, userPos.lng, greenPin[0], greenPin[1]);
-        if (mapEl) {
-          mapEl.style.transform = `rotate(${-bearing.toFixed(1)}deg)`;
+        if (typeof holeMap.setBearing === "function") {
+          holeMap.setBearing(-bearing);
         }
 
         const distYds = calcYards(userPos.lat, userPos.lng, greenPin[0], greenPin[1]);
@@ -512,9 +534,11 @@ function updateGpsOverlay(courseKey, holeNum) {
           const idealZoom = getZoomForYards(distYds);
           holeMap.setView([midLat, midLng], idealZoom, { animate: false });
         }
-      } else if (mapEl) {
-        mapEl.style.transform = "rotate(0deg)";
+      } else if (typeof holeMap.setBearing === "function") {
+        holeMap.setBearing(0);
       }
+    } else if (typeof holeMap.setBearing === "function") {
+      holeMap.setBearing(0);
     }
 
     if (targetPos) {
