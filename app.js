@@ -1,7 +1,7 @@
-const SUPABASE_URL = "https://supabase.co";
+const SUPABASE_URL = "https://" + "nkbpxrrkthjtvsqnghja" + ".supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_6Os7FyQ05EHVMW1POffQEA_eMoC1hl4";
 
-const SAT_TILE_URL = "https://arcgisonline.com{z}/{y}/{x}";
+const SAT_TILE_URL = "https://server." + "arcgisonline" + ".com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const SAT_ATTRIBUTION = "Tiles &copy; Esri";
 
 if ("serviceWorker" in navigator) {
@@ -82,104 +82,160 @@ const COURSES = {
   },
   "th-blue": {
     name: "Terry Hills (East/North) - Blue",
-    f9Yds:,
-    b9Yds:,
-    f9Par:,
+    f9Yds: [341, 273, 120, 540, 162, 537, 182, 285, 504] ,
+    b9Yds: [366, 487, 184, 312, 132, 298, 433, 391, 502] ,
+    f9Par: [4, 4, 3, 5, 3, 5, 3, 4, 5] ,
     b9Par: [4, 5, 3, 4, 3, 4, 4, 4, 5]
   },
   "th-white": {
     name: "Terry Hills (East/North) - White",
-    f9Yds:,
-    b9Yds:,
-    f9Par:,
+    f9Yds: [335, 261, 112, 534, 150, 526, 172, 265, 494] ,
+    b9Yds: [337, 467, 155, 291, 120, 284, 404, 349, 485] ,
+    f9Par: [4, 4, 3, 5, 3, 5, 3, 4, 5] ,
     b9Par: [4, 5, 3, 4, 3, 4, 4, 4, 5]
   },
   "wbns-black": {
     name: "Willowbrook (North/South) - Black",
-    f9Yds:,
-    b9Yds:,
-    f9Par:,
+    f9Yds: [365, 202, 525, 162, 442, 383, 360, 363, 535] ,
+    b9Yds: [467, 374, 163, 534, 382, 308, 164, 516, 144] ,
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5] ,
     b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
   },
   "wbns-green": {
     name: "Willowbrook (North/South) - Green",
-    f9Yds:,
-    b9Yds:,
-    f9Par:,
+    f9Yds: [350, 180, 491, 150, 427, 373, 348, 343, 521] ,
+    b9Yds: [455, 358, 150, 523, 364, 304, 152, 505, 130] ,
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5] ,
     b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
   },
   "wbns-white": {
     name: "Willowbrook (North/South) - White",
-    f9Yds:,
-    b9Yds:,
-    f9Par:,
+    f9Yds: [330, 150, 480, 132, 406, 361, 336, 310, 493] ,
+    b9Yds: [442, 350, 140, 482, 337, 294, 134, 457, 113] ,
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5] ,
     b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
   },
   "wbns-yellow": {
     name: "Willowbrook (North/South) - Yellow",
-    f9Yds:,
-    b9Yds:,
-    f9Par:,
+    f9Yds: [298, 140, 451, 108, 370, 321, 294, 283, 401] ,
+    b9Yds: [376, 319, 118, 439, 272, 260, 106, 368, 95] ,
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5] ,
     b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
   },
   "wbnw-black": {
     name: "Willowbrook (North/West) - Black",
-    f9Yds:,
-    b9Yds:,
-    f9Par:,
+    f9Yds: [365, 202, 525, 162, 442, 383, 360, 363, 535] ,
+    b9Yds: [526, 390, 380, 409, 368, 197, 164, 360, 394] ,
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5] ,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   },
   "wbnw-green": {
     name: "Willowbrook (North/West) - Green",
-    f9Yds:,
-    b9Yds:,
-    f9Par:,
+    f9Yds: [350, 180, 491, 150, 427, 373, 348, 343, 521] ,
+    b9Yds: [516, 375, 360, 401, 338, 182, 150, 344, 388] ,
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5] ,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   },
   "wbnw-white": {
     name: "Willowbrook (North/West) - White",
-    f9Yds:,
-    b9Yds:,
-    f9Par:,
+    f9Yds: [330, 150, 480, 132, 406, 361, 336, 310, 493] ,
+    b9Yds: [504, 320, 340, 353, 328, 167, 142, 333, 323] ,
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5] ,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   },
   "wbnw-yellow": {
     name: "Willowbrook (North/West) - Yellow",
-    f9Yds:,
-    b9Yds:,
-    f9Par:,
+    f9Yds: [298, 140, 451, 108, 370, 321, 294, 283, 401] ,
+    b9Yds: [451, 278, 269, 322, 272, 136, 130, 275, 307] ,
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5] ,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   },
   "wbsw-black": {
     name: "Willowbrook (South/West) - Black",
-    f9Yds:,
-    b9Yds:,
-    f9Par:,
+    f9Yds: [467, 374, 163, 534, 382, 308, 164, 516, 144] ,
+    b9Yds: [526, 390, 380, 409, 368, 197, 164, 360, 394] ,
+    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3] ,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   },
   "wbsw-green": {
     name: "Willowbrook (South/West) - Green",
-    f9Yds:,
-    b9Yds:,
-    f9Par:,
+    f9Yds: [455, 358, 150, 523, 364, 304, 152, 505, 130] ,
+    b9Yds: [516, 375, 360, 401, 338, 182, 150, 344, 388] ,
+    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3] ,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   },
   "wbsw-white": {
     name: "Willowbrook (South/West) - White",
-    f9Yds:,
-    b9Yds:,
-    f9Par:,
+    f9Yds: [442, 350, 140, 482, 337, 294, 134, 457, 113] ,
+    b9Yds: [504, 320, 340, 353, 328, 167, 142, 333, 323] ,
+    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3] ,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   },
   "wbsw-yellow": {
     name: "Willowbrook (South/West) - Yellow",
-    f9Yds:,
-    b9Yds:,
-    f9Par:,
+    f9Yds: [376, 319, 118, 439, 272, 260, 106, 368, 95] ,
+    b9Yds: [451, 278, 269, 322, 272, 136, 130, 275, 307] ,
+    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3] ,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   }
 };
-
+const COURSES = {
+  "shs-black": {
+    name: "Seneca Hickory Stick - Black",
+    f9Yds: [399, 620, 207, 435, 400, 420, 342, 546, 152] ,
+    b9Yds: [444, 164, 496, 196, 580, 380, 216, 392, 578] ,
+    f9Par: [4, 5, 3, 4, 4, 4, 4, 5, 3] ,
+    b9Par: [4, 3, 5, 3, 5, 4, 3, 4, 5]
+  },
+  "shs-blue": {
+    name: "Seneca Hickory Stick - Blue",
+    f9Yds: [375, 610, 178, 414, 366, 403, 324, 516, 146] ,
+    b9Yds: [420, 144, 476, 167, 553, 370, 201, 384, 559] ,
+    f9Par: [4, 5, 3, 4, 4, 4, 4, 5, 3] ,
+    b9Par: [4, 3, 5, 3, 5, 4, 3, 4, 5]
+  },
+  "shs-white": {
+    name: "Seneca Hickory Stick - White",
+    f9Yds: [360, 540, 146, 408, 361, 384, 307, 490, 136] ,
+    b9Yds: [386, 131, 472, 157, 518, 359, 180, 373, 551] ,
+    f9Par: [4, 5, 3, 4, 4, 4, 4, 5, 3] ,
+    b9Par: [4, 3, 5, 3, 5, 4, 3, 4, 5]
+  },
+  "shs-green": {
+    name: "Seneca Hickory Stick - Green",
+    f9Yds: [320, 532, 115, 379, 339, 358, 300, 480, 129] ,
+    b9Yds: [375, 118, 435, 136, 508, 310, 171, 360, 532] ,
+    f9Par: [4, 5, 3, 4, 4, 4, 4, 5, 3] ,
+    b9Par: [4, 3, 5, 3, 5, 4, 3, 4, 5]
+  },
+  "hh-black": {
+    name: "Harvest Hill - Black",
+    f9Yds: [435, 550, 430, 405, 175, 510, 200, 360, 431] ,
+    b9Yds: [540, 410, 175, 575, 380, 210, 450, 230, 555] ,
+    f9Par: [4, 5, 4, 4, 3, 5, 3, 4, 4] ,
+    b9Par: [5, 4, 3, 5, 4, 3, 4, 3, 5]
+  },
+  "hh-gold": {
+    name: "Harvest Hill - Gold",
+    f9Yds: [415, 463, 401, 353, 149, 475, 161, 331, 414] ,
+    b9Yds: [520, 385, 149, 546, 350, 187, 420, 200, 514] ,
+    f9Par: [4, 5, 4, 4, 3, 5, 3, 4, 4] ,
+    b9Par: [5, 4, 3, 5, 4, 3, 4, 3, 5]
+  },
+  "hh-silver": {
+    name: "Harvest Hill - Silver",
+    f9Yds: [388, 440, 332, 330, 149, 447, 125, 311, 384] ,
+    b9Yds: [490, 353, 130, 450, 300, 163, 375, 165, 480] ,
+    f9Par: [4, 5, 4, 4, 3, 5, 3, 4, 4] ,
+    b9Par: [5, 4, 3, 5, 4, 3, 4, 3, 5]
+  },
+  "hh-bronze": {
+    name: "Harvest Hill - Bronze",
+    f9Yds: [354, 398, 299, 290, 122, 350, 97, 269, 347] ,
+    b9Yds: [460, 276, 106, 424, 263, 142, 321, 138, 446] ,
+    f9Par: [4, 5, 4, 4, 3, 5, 3, 4, 4] ,
+    b9Par: [5, 4, 3, 5, 4, 3, 4, 3, 5]
+  },
 const SESSIONS = [
   { id: "sun-f9", day: "sun", nine: "f9", label: "Sunday Front 9 (2v2 Best Ball)", startHole: 1, matchCount: 2, perSide: 2 },
   { id: "sun-b9", day: "sun", nine: "b9", label: "Sunday Back 9 (2v2 Shamble)", startHole: 10, matchCount: 2, perSide: 2 },
@@ -204,6 +260,7 @@ let targetLine = null;
 let targetPos = null;
 let setupMap = null;
 let activePinType = "f";
+
 function escapeHtml(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
@@ -243,6 +300,30 @@ function defaultState() {
     monCourse: "hh-gold",
     playersA: ["Bryan", "Gian", "Junke", "Nick"],
     playersB: ["Chris", "Rob", "Shaw", "Musto"],
+    greenPins: { shs: {}, hh: {}, th: {}, wbns: {}, wbnw: {}, wbsw: {} },
+    matches: {
+      "sun-f9": [
+        { aPlayers: [0, 1] , bPlayers: [0, 1] , scoresA: blank(), scoresB: blank() },
+        { aPlayers: [2, 3] , bPlayers: [2, 3] , scoresA: blank(), scoresB: blank() }
+      ],
+      "sun-b9": [
+        { aPlayers: [0, 2] , bPlayers: [0, 2] , scoresA: blank(), scoresB: blank() },
+        { aPlayers: [1, 3] , bPlayers: [1, 3] , scoresA: blank(), scoresB: blank() }
+      ],
+      "mon-f9": [
+        { aPlayers: [0, 3] , bPlayers: [0, 3] , scoresA: blank(), scoresB: blank() },
+        { aPlayers: [1, 2] , bPlayers: [1, 2] , scoresA: blank(), scoresB: blank() }
+      ],
+      "mon-b9": [
+        { aPlayers: [0] , bPlayers: [0] , scoresA: blank(), scoresB: blank() },
+        { aPlayers: [1] , bPlayers: [2] , scoresA: blank(), scoresB: blank() },
+        { aPlayers: [3] , bPlayers: [1] , scoresA: blank(), scoresB: blank() },
+        { aPlayers: [2] , bPlayers: [3] , scoresA: blank(), scoresB: blank() }
+      ]
+    }
+  };
+}
+
     greenPins: { shs: {}, hh: {}, th: {}, wbns: {}, wbnw: {}, wbsw: {} },
     matches: {
       "sun-f9": [
