@@ -14,9 +14,12 @@ const HEADERS = {
 };
 
 const COURSE_CENTERS = {
-  "shs": [43.19623, -79.02281], // Seneca Hickory Stick (Lewiston, NY)
-  "hh":  [42.76780, -78.73750], // Harvest Hill (Orchard Park, NY)
-  "th":  [43.00640, -78.15190]  // Terry Hills (Batavia, NY)
+  "shs":  [43.19623, -79.02281], // Seneca Hickory Stick (Lewiston, NY)
+  "hh":   [42.76780, -78.73750], // Harvest Hill (Orchard Park, NY)
+  "th":   [43.00640, -78.15190], // Terry Hills (Batavia, NY)
+  "wbns": [43.16694, -78.66833], // Willowbrook North/South (Lockport, NY)
+  "wbnw": [43.16694, -78.66833], // Willowbrook North/West (Lockport, NY)
+  "wbsw": [43.16694, -78.66833]  // Willowbrook South/West (Lockport, NY)
 };
 
 const COURSES = {
@@ -89,6 +92,90 @@ const COURSES = {
     b9Yds: [337, 467, 155, 291, 120, 284, 404, 349, 485],
     f9Par: [4, 4, 3, 5, 3, 5, 3, 4, 5],
     b9Par: [4, 5, 3, 4, 3, 4, 4, 4, 5]
+  },
+  "wbns-black": {
+    name: "Willowbrook (North/South) - Black",
+    f9Yds: [365, 202, 525, 162, 442, 383, 360, 363, 535],
+    b9Yds: [467, 374, 163, 534, 382, 308, 164, 516, 144],
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
+  },
+  "wbns-green": {
+    name: "Willowbrook (North/South) - Green",
+    f9Yds: [350, 180, 491, 150, 427, 373, 348, 343, 521],
+    b9Yds: [455, 358, 150, 523, 364, 304, 152, 505, 130],
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
+  },
+  "wbns-white": {
+    name: "Willowbrook (North/South) - White",
+    f9Yds: [330, 150, 480, 132, 406, 361, 336, 310, 493],
+    b9Yds: [442, 350, 140, 482, 337, 294, 134, 457, 113],
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
+  },
+  "wbns-yellow": {
+    name: "Willowbrook (North/South) - Yellow",
+    f9Yds: [298, 140, 451, 108, 370, 321, 294, 283, 401],
+    b9Yds: [376, 319, 118, 439, 272, 260, 106, 368, 95],
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
+  },
+  "wbnw-black": {
+    name: "Willowbrook (North/West) - Black",
+    f9Yds: [365, 202, 525, 162, 442, 383, 360, 363, 535],
+    b9Yds: [526, 390, 380, 409, 368, 197, 164, 360, 394],
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
+  },
+  "wbnw-green": {
+    name: "Willowbrook (North/West) - Green",
+    f9Yds: [350, 180, 491, 150, 427, 373, 348, 343, 521],
+    b9Yds: [516, 375, 360, 401, 338, 182, 150, 344, 388],
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
+  },
+  "wbnw-white": {
+    name: "Willowbrook (North/West) - White",
+    f9Yds: [330, 150, 480, 132, 406, 361, 336, 310, 493],
+    b9Yds: [504, 320, 340, 353, 328, 167, 142, 333, 323],
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
+  },
+  "wbnw-yellow": {
+    name: "Willowbrook (North/West) - Yellow",
+    f9Yds: [298, 140, 451, 108, 370, 321, 294, 283, 401],
+    b9Yds: [451, 278, 269, 322, 272, 136, 130, 275, 307],
+    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
+  },
+  "wbsw-black": {
+    name: "Willowbrook (South/West) - Black",
+    f9Yds: [467, 374, 163, 534, 382, 308, 164, 516, 144],
+    b9Yds: [526, 390, 380, 409, 368, 197, 164, 360, 394],
+    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3],
+    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
+  },
+  "wbsw-green": {
+    name: "Willowbrook (South/West) - Green",
+    f9Yds: [455, 358, 150, 523, 364, 304, 152, 505, 130],
+    b9Yds: [516, 375, 360, 401, 338, 182, 150, 344, 388],
+    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3],
+    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
+  },
+  "wbsw-white": {
+    name: "Willowbrook (South/West) - White",
+    f9Yds: [442, 350, 140, 482, 337, 294, 134, 457, 113],
+    b9Yds: [504, 320, 340, 353, 328, 167, 142, 333, 323],
+    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3],
+    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
+  },
+  "wbsw-yellow": {
+    name: "Willowbrook (South/West) - Yellow",
+    f9Yds: [376, 319, 118, 439, 272, 260, 106, 368, 95],
+    b9Yds: [451, 278, 269, 322, 272, 136, 130, 275, 307],
+    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3],
+    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   }
 };
 
@@ -125,7 +212,7 @@ function defaultState() {
     monCourse: "hh-gold",
     playersA: ["Bryan", "Gian", "Junke", "Nick"],
     playersB: ["Chris", "Rob", "Shaw", "Musto"],
-    greenPins: { shs: {}, hh: {}, th: {} },
+    greenPins: { shs: {}, hh: {}, th: {}, wbns: {}, wbnw: {}, wbsw: {} },
     matches: {
       "sun-f9": [
         { aPlayers: [0, 1], bPlayers: [0, 1], scoresA: blank(), scoresB: blank() },
@@ -150,8 +237,8 @@ function defaultState() {
 }
 
 function ensureGreenPins() {
-  if (!state.greenPins) state.greenPins = { shs: {}, hh: {}, th: {} };
-  ["shs", "hh", "th"].forEach(k => {
+  if (!state.greenPins) state.greenPins = { shs: {}, hh: {}, th: {}, wbns: {}, wbnw: {}, wbsw: {} };
+  ["shs", "hh", "th", "wbns", "wbnw", "wbsw"].forEach(k => {
     if (!state.greenPins[k]) state.greenPins[k] = {};
   });
 }
@@ -877,6 +964,21 @@ function initSetupGreenMapper() {
   const hSel = document.getElementById("map-hole-select");
   const statusEl = document.getElementById("setup-map-status");
   let zoomSaveTimer = null;
+
+  const mapCourses = [
+    { val: "shs",  label: "Seneca Hickory Stick" },
+    { val: "hh",   label: "Harvest Hill" },
+    { val: "th",   label: "Terry Hills (East/North)" },
+    { val: "wbns", label: "Willowbrook (North/South)" },
+    { val: "wbnw", label: "Willowbrook (North/West)" },
+    { val: "wbsw", label: "Willowbrook (South/West)" }
+  ];
+
+  const prevCourseVal = cSel.value;
+  cSel.innerHTML = "";
+  mapCourses.forEach(mc => {
+    cSel.appendChild(new Option(mc.label, mc.val, false, mc.val === prevCourseVal));
+  });
 
   if (hSel.options.length === 0) {
     for (let h = 1; h <= 18; h++) {
