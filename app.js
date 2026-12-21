@@ -1,7 +1,8 @@
-const SUPABASE_URL = "https://" + "nkbpxrrkthjtvsqnghja" + ".supabase.co";
+const SUPABASE_URL = "https://supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_6Os7FyQ05EHVMW1POffQEA_eMoC1hl4";
 
-const SAT_TILE_URL = "https://mt1." + String.fromCharCode(103, 111, 111, 103, 108, 101) + ".com/vt/lyrs=s&x={x}&y={y}&z={z}";
+const SAT_TILE_URL = "https://arcgisonline.com{z}/{y}/{x}";
+const SAT_ATTRIBUTION = "Tiles &copy; Esri";
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
@@ -25,156 +26,156 @@ const COURSE_CENTERS = {
 const COURSES = {
   "shs-black": {
     name: "Seneca Hickory Stick - Black",
-    f9Yds: [399, 620, 207, 435, 400, 420, 342, 546, 152],
-    b9Yds: [444, 164, 496, 196, 580, 380, 216, 392, 578],
-    f9Par: [4, 5, 3, 4, 4, 4, 4, 5, 3],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [4, 3, 5, 3, 5, 4, 3, 4, 5]
   },
   "shs-blue": {
     name: "Seneca Hickory Stick - Blue",
-    f9Yds: [375, 610, 178, 414, 366, 403, 324, 516, 146],
-    b9Yds: [420, 144, 476, 167, 553, 370, 201, 384, 559],
-    f9Par: [4, 5, 3, 4, 4, 4, 4, 5, 3],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [4, 3, 5, 3, 5, 4, 3, 4, 5]
   },
   "shs-white": {
     name: "Seneca Hickory Stick - White",
-    f9Yds: [360, 540, 146, 408, 361, 384, 307, 490, 136],
-    b9Yds: [386, 131, 472, 157, 518, 359, 180, 373, 551],
-    f9Par: [4, 5, 3, 4, 4, 4, 4, 5, 3],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [4, 3, 5, 3, 5, 4, 3, 4, 5]
   },
   "shs-green": {
     name: "Seneca Hickory Stick - Green",
-    f9Yds: [320, 532, 115, 379, 339, 358, 300, 480, 129],
-    b9Yds: [375, 118, 435, 136, 508, 310, 171, 360, 532],
-    f9Par: [4, 5, 3, 4, 4, 4, 4, 5, 3],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [4, 3, 5, 3, 5, 4, 3, 4, 5]
   },
   "hh-black": {
     name: "Harvest Hill - Black",
-    f9Yds: [435, 550, 430, 405, 175, 510, 200, 360, 431],
-    b9Yds: [540, 410, 175, 575, 380, 210, 450, 230, 555],
-    f9Par: [4, 5, 4, 4, 3, 5, 3, 4, 4],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 3, 5, 4, 3, 4, 3, 5]
   },
   "hh-gold": {
     name: "Harvest Hill - Gold",
-    f9Yds: [415, 463, 401, 353, 149, 475, 161, 331, 414],
-    b9Yds: [520, 385, 149, 546, 350, 187, 420, 200, 514],
-    f9Par: [4, 5, 4, 4, 3, 5, 3, 4, 4],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 3, 5, 4, 3, 4, 3, 5]
   },
   "hh-silver": {
     name: "Harvest Hill - Silver",
-    f9Yds: [388, 440, 332, 330, 149, 447, 125, 311, 384],
-    b9Yds: [490, 353, 130, 450, 300, 163, 375, 165, 480],
-    f9Par: [4, 5, 4, 4, 3, 5, 3, 4, 4],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 3, 5, 4, 3, 4, 3, 5]
   },
   "hh-bronze": {
     name: "Harvest Hill - Bronze",
-    f9Yds: [354, 398, 299, 290, 122, 350, 97, 269, 347],
-    b9Yds: [460, 276, 106, 424, 263, 142, 321, 138, 446],
-    f9Par: [4, 5, 4, 4, 3, 5, 3, 4, 4],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 3, 5, 4, 3, 4, 3, 5]
   },
   "th-blue": {
     name: "Terry Hills (East/North) - Blue",
-    f9Yds: [341, 273, 120, 540, 162, 537, 182, 285, 504],
-    b9Yds: [366, 487, 184, 312, 132, 298, 433, 391, 502],
-    f9Par: [4, 4, 3, 5, 3, 5, 3, 4, 5],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [4, 5, 3, 4, 3, 4, 4, 4, 5]
   },
   "th-white": {
     name: "Terry Hills (East/North) - White",
-    f9Yds: [335, 261, 112, 534, 150, 526, 172, 265, 494],
-    b9Yds: [337, 467, 155, 291, 120, 284, 404, 349, 485],
-    f9Par: [4, 4, 3, 5, 3, 5, 3, 4, 5],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [4, 5, 3, 4, 3, 4, 4, 4, 5]
   },
   "wbns-black": {
     name: "Willowbrook (North/South) - Black",
-    f9Yds: [365, 202, 525, 162, 442, 383, 360, 363, 535],
-    b9Yds: [467, 374, 163, 534, 382, 308, 164, 516, 144],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
   },
   "wbns-green": {
     name: "Willowbrook (North/South) - Green",
-    f9Yds: [350, 180, 491, 150, 427, 373, 348, 343, 521],
-    b9Yds: [455, 358, 150, 523, 364, 304, 152, 505, 130],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
   },
   "wbns-white": {
     name: "Willowbrook (North/South) - White",
-    f9Yds: [330, 150, 480, 132, 406, 361, 336, 310, 493],
-    b9Yds: [442, 350, 140, 482, 337, 294, 134, 457, 113],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
   },
   "wbns-yellow": {
     name: "Willowbrook (North/South) - Yellow",
-    f9Yds: [298, 140, 451, 108, 370, 321, 294, 283, 401],
-    b9Yds: [376, 319, 118, 439, 272, 260, 106, 368, 95],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
   },
   "wbnw-black": {
     name: "Willowbrook (North/West) - Black",
-    f9Yds: [365, 202, 525, 162, 442, 383, 360, 363, 535],
-    b9Yds: [526, 390, 380, 409, 368, 197, 164, 360, 394],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   },
   "wbnw-green": {
     name: "Willowbrook (North/West) - Green",
-    f9Yds: [350, 180, 491, 150, 427, 373, 348, 343, 521],
-    b9Yds: [516, 375, 360, 401, 338, 182, 150, 344, 388],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   },
   "wbnw-white": {
     name: "Willowbrook (North/West) - White",
-    f9Yds: [330, 150, 480, 132, 406, 361, 336, 310, 493],
-    b9Yds: [504, 320, 340, 353, 328, 167, 142, 333, 323],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   },
   "wbnw-yellow": {
     name: "Willowbrook (North/West) - Yellow",
-    f9Yds: [298, 140, 451, 108, 370, 321, 294, 283, 401],
-    b9Yds: [451, 278, 269, 322, 272, 136, 130, 275, 307],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   },
   "wbsw-black": {
     name: "Willowbrook (South/West) - Black",
-    f9Yds: [467, 374, 163, 534, 382, 308, 164, 516, 144],
-    b9Yds: [526, 390, 380, 409, 368, 197, 164, 360, 394],
-    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   },
   "wbsw-green": {
     name: "Willowbrook (South/West) - Green",
-    f9Yds: [455, 358, 150, 523, 364, 304, 152, 505, 130],
-    b9Yds: [516, 375, 360, 401, 338, 182, 150, 344, 388],
-    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   },
   "wbsw-white": {
     name: "Willowbrook (South/West) - White",
-    f9Yds: [442, 350, 140, 482, 337, 294, 134, 457, 113],
-    b9Yds: [504, 320, 340, 353, 328, 167, 142, 333, 323],
-    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   },
   "wbsw-yellow": {
     name: "Willowbrook (South/West) - Yellow",
-    f9Yds: [376, 319, 118, 439, 272, 260, 106, 368, 95],
-    b9Yds: [451, 278, 269, 322, 272, 136, 130, 275, 307],
-    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3],
+    f9Yds:,
+    b9Yds:,
+    f9Par:,
     b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
   }
 };
@@ -191,6 +192,7 @@ let activeTab = "sun-f9";
 let state = null;
 let pollTimer = null;
 let activeModal = null;
+let wakeLock = null;
 
 // GPS & Leaflet Map State
 let userPos = null;
@@ -202,6 +204,35 @@ let targetLine = null;
 let targetPos = null;
 let setupMap = null;
 let activePinType = "f";
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+async function requestWakeLock() {
+  if (!("wakeLock" in navigator)) return;
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release", () => { wakeLock = null; });
+  } catch (e) {}
+}
+
+function releaseWakeLock() {
+  if (wakeLock) {
+    wakeLock.release().catch(() => {});
+    wakeLock = null;
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && activeModal) {
+    requestWakeLock();
+  }
+});
 
 function defaultState() {
   const blank = () => Array(9).fill("");
@@ -215,22 +246,22 @@ function defaultState() {
     greenPins: { shs: {}, hh: {}, th: {}, wbns: {}, wbnw: {}, wbsw: {} },
     matches: {
       "sun-f9": [
-        { aPlayers: [0, 1], bPlayers: [0, 1], scoresA: blank(), scoresB: blank() },
-        { aPlayers: [2, 3], bPlayers: [2, 3], scoresA: blank(), scoresB: blank() }
+        { aPlayers:, bPlayers:, scoresA: blank(), scoresB: blank() },
+        { aPlayers:, bPlayers:, scoresA: blank(), scoresB: blank() }
       ],
       "sun-b9": [
-        { aPlayers: [0, 2], bPlayers: [0, 2], scoresA: blank(), scoresB: blank() },
-        { aPlayers: [1, 3], bPlayers: [1, 3], scoresA: blank(), scoresB: blank() }
+        { aPlayers:, bPlayers:, scoresA: blank(), scoresB: blank() },
+        { aPlayers:, bPlayers:, scoresA: blank(), scoresB: blank() }
       ],
       "mon-f9": [
-        { aPlayers: [0, 3], bPlayers: [0, 3], scoresA: blank(), scoresB: blank() },
-        { aPlayers: [1, 2], bPlayers: [1, 2], scoresA: blank(), scoresB: blank() }
+        { aPlayers:, bPlayers:, scoresA: blank(), scoresB: blank() },
+        { aPlayers:, bPlayers:, scoresA: blank(), scoresB: blank() }
       ],
       "mon-b9": [
-        { aPlayers: [0], bPlayers: [0], scoresA: blank(), scoresB: blank() },
-        { aPlayers: [1], bPlayers: [2], scoresA: blank(), scoresB: blank() },
-        { aPlayers: [3], bPlayers: [1], scoresA: blank(), scoresB: blank() },
-        { aPlayers: [2], bPlayers: [3], scoresA: blank(), scoresB: blank() }
+        { aPlayers:, bPlayers:, scoresA: blank(), scoresB: blank() },
+        { aPlayers:, bPlayers:, scoresA: blank(), scoresB: blank() },
+        { aPlayers:, bPlayers:, scoresA: blank(), scoresB: blank() },
+        { aPlayers:, bPlayers:, scoresA: blank(), scoresB: blank() }
       ]
     }
   };
@@ -280,7 +311,6 @@ function stopGpsTracking() {
     gpsWatchId = null;
   }
 }
-
 function parseHoleScore(raw) {
   if (raw === null || raw === undefined) return null;
   const str = String(raw).trim().toUpperCase();
@@ -359,26 +389,47 @@ async function fetchRoomData(code) {
   return rows.length > 0 ? rows[0].data : null;
 }
 
-async function saveState() {
+async function saveState(returnSaved = false) {
   const url = `${SUPABASE_URL}/rest/v1/rooms`;
+  const prefer = returnSaved
+    ? "resolution=merge-duplicates,return=representation"
+    : "resolution=merge-duplicates";
   const res = await fetch(url, {
     method: "POST",
-    headers: { ...HEADERS, "Prefer": "resolution=merge-duplicates" },
+    headers: { ...HEADERS, "Prefer": prefer },
     body: JSON.stringify({ code: currentRoom, data: state })
   });
-  if (!res.ok) alert("Save error: " + (await res.text()));
+  if (!res.ok) throw new Error(await res.text());
+  if (returnSaved) {
+    const rows = await res.json();
+    return rows.length > 0 ? rows[0].data : state;
+  }
+  return state;
 }
 
-async function saveSingleScore(sessionId, mIdx, side, holeIdx, val) {
-  try {
+async function patchRoomWithRetry(mutatorFn, verifyFn) {
+  for (let attempt = 0; attempt < 3; attempt++) {
     const latest = await fetchRoomData(currentRoom);
     if (latest) {
       state = latest;
       ensureGreenPins();
     }
-    state.matches[sessionId][mIdx][side][holeIdx] = val;
-    renderAll();
-    await saveState();
+    mutatorFn(state);
+    renderAll(false);
+    const saved = await saveState(true);
+    if (!verifyFn || verifyFn(saved)) {
+      state = saved;
+      return;
+    }
+  }
+}
+
+async function saveSingleScore(sessionId, mIdx, side, holeIdx, val) {
+  try {
+    await patchRoomWithRetry(
+      (s) => { s.matches[sessionId][mIdx][side][holeIdx] = val; },
+      (saved) => saved?.matches?.[sessionId]?.[mIdx]?.[side]?.[holeIdx] === val
+    );
   } catch (err) {
     alert("Sync error: " + err.message);
   }
@@ -386,15 +437,15 @@ async function saveSingleScore(sessionId, mIdx, side, holeIdx, val) {
 
 async function clearHoleScore(sessionId, mIdx, holeIdx) {
   try {
-    const latest = await fetchRoomData(currentRoom);
-    if (latest) {
-      state = latest;
-      ensureGreenPins();
-    }
-    state.matches[sessionId][mIdx].scoresA[holeIdx] = "";
-    state.matches[sessionId][mIdx].scoresB[holeIdx] = "";
-    renderAll();
-    await saveState();
+    await patchRoomWithRetry(
+      (s) => {
+        s.matches[sessionId][mIdx].scoresA[holeIdx] = "";
+        s.matches[sessionId][mIdx].scoresB[holeIdx] = "";
+      },
+      (saved) =>
+        saved?.matches?.[sessionId]?.[mIdx]?.scoresA?.[holeIdx] === "" &&
+        saved?.matches?.[sessionId]?.[mIdx]?.scoresB?.[holeIdx] === ""
+    );
   } catch (err) {
     alert("Sync error: " + err.message);
   }
@@ -418,7 +469,7 @@ async function connectRoom(code) {
       state = existing;
       ensureGreenPins();
     }
-    renderAll();
+    renderAll(true);
 
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(async () => {
@@ -428,7 +479,7 @@ async function connectRoom(code) {
         if (latest && JSON.stringify(latest) !== JSON.stringify(state)) {
           state = latest;
           ensureGreenPins();
-          renderAll();
+          renderAll(false);
         }
       } catch (e) {}
     }, 3000);
@@ -436,7 +487,8 @@ async function connectRoom(code) {
     alert("Database error: " + err.message);
   }
 }
-function renderAll() {
+
+function renderAll(reinitMap = true) {
   if (!state) return;
   ensureGreenPins();
   let totalA = 0;
@@ -470,7 +522,7 @@ function renderAll() {
   }
 
   if (activeModal) {
-    renderHoleModal();
+    renderHoleModal(reinitMap);
   }
 }
 
@@ -488,13 +540,15 @@ function openHoleModal(sessionId, mIdx) {
   }
 
   activeModal = { sessionId, mIdx, holeIdx: firstOpen };
-  renderHoleModal();
+  requestWakeLock();
+  renderHoleModal(true);
 }
 
 function closeHoleModal() {
   activeModal = null;
   targetPos = null;
   stopGpsTracking();
+  releaseWakeLock();
   if (holeMap) {
     holeMap.remove();
     holeMap = null;
@@ -530,10 +584,11 @@ function initHoleSatelliteMap(courseKey, holeNum) {
     center: focus,
     zoom: startZoom,
     zoomControl: false,
-    attributionControl: false
+    attributionControl: true
   });
+  holeMap.attributionControl.setPrefix(false);
 
-  L.tileLayer(SAT_TILE_URL, { maxZoom: 20 }).addTo(holeMap);
+  L.tileLayer(SAT_TILE_URL, { maxZoom: 19, attribution: SAT_ATTRIBUTION }).addTo(holeMap);
 
   if (green) {
     if (green.f) L.circleMarker(green.f, { radius: 5, color: "#fff", weight: 1.5, fillColor: "#3b82f6", fillOpacity: 1 }).addTo(holeMap);
@@ -558,8 +613,8 @@ function updateGpsOverlay(courseKey, holeNum) {
   const green = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || null;
 
   const targetPill = document.getElementById("target-yardage-pill");
-
   const statusEl = document.getElementById("gps-status-text");
+
   if (!userPos) {
     if (statusEl) statusEl.textContent = green ? "Waiting for phone GPS..." : "Green not mapped yet • Waiting for GPS";
   } else if (statusEl) {
@@ -619,13 +674,6 @@ function updateGpsOverlay(courseKey, holeNum) {
   const cText = userPos && green && green.c ? calcYards(userPos.lat, userPos.lng, green.c[0], green.c[1]) + "y" : "--";
   const bText = userPos && green && green.b ? calcYards(userPos.lat, userPos.lng, green.b[0], green.b[1]) + "y" : "--";
 
-  const fEl = document.getElementById("gps-front");
-  const cEl = document.getElementById("gps-center");
-  const bEl = document.getElementById("gps-back");
-  if (fEl) fEl.textContent = fText;
-  if (cEl) cEl.textContent = cText;
-  if (bEl) bEl.textContent = bText;
-
   const mapF = document.getElementById("map-fmb-front");
   const mapM = document.getElementById("map-fmb-mid");
   const mapB = document.getElementById("map-fmb-back");
@@ -634,7 +682,7 @@ function updateGpsOverlay(courseKey, holeNum) {
   if (mapB) mapB.textContent = bText;
 }
 
-function renderHoleModal() {
+function renderHoleModal(reinitMap = true) {
   if (!activeModal || !state) return;
   const { sessionId, mIdx, holeIdx } = activeModal;
   const session = SESSIONS.find(s => s.id === sessionId);
@@ -649,25 +697,14 @@ function renderHoleModal() {
   const scoresB = match.scoresB || Array(9).fill("");
   const res = calcMatch(scoresA, scoresB);
 
-  const namesA = match.aPlayers.map(i => state.playersA[i]).join(" & ");
-  const namesB = match.bPlayers.map(i => state.playersB[i]).join(" & ");
+  const namesA = escapeHtml(match.aPlayers.map(i => state.playersA[i]).join(" & "));
+  const namesB = escapeHtml(match.bPlayers.map(i => state.playersB[i]).join(" & "));
   const holeNum = session.startHole + holeIdx;
   const hasAnyScore = scoresA[holeIdx] !== "" || scoresB[holeIdx] !== "";
 
   let badgeClass = "status-badge";
   if (res.winner === "A") badgeClass += " status-a";
   if (res.winner === "B") badgeClass += " status-b";
-
-  let overlay = document.getElementById("hole-modal-overlay");
-  if (!overlay) {
-    overlay = document.createElement("div");
-    overlay.id = "hole-modal-overlay";
-    overlay.className = "modal-overlay";
-    overlay.addEventListener("click", (e) => {
-      if (e.target === overlay) closeHoleModal();
-    });
-    document.body.appendChild(overlay);
-  }
 
   let pillsHtml = "";
   for (let i = 0; i < 9; i++) {
@@ -689,17 +726,14 @@ function renderHoleModal() {
 
   let othersHtml = "";
   if (otherMatches.length > 0) {
-    othersHtml = `<div class="other-matches-box"><div class="other-matches-title">Other Matches (${session.label.split(" (")[0]})</div>`;
+    othersHtml = `<div class="other-matches-box"><div class="other-matches-title">Other Matches (${escapeHtml(session.label.split(" (")[0])})</div>`;
     otherMatches.forEach(({ om }) => {
-      const oScoresA = om.scoresA || Array(9).fill("");
-      const oScoresB = om.scoresB || Array(9).fill("");
-      const oRes = calcMatch(oScoresA, oScoresB);
-      const oNamesA = om.aPlayers.map(i => state.playersA[i]).join(" & ");
-      const oNamesB = om.bPlayers.map(i => state.playersB[i]).join(" & ");
+      const oRes = calcMatch(om.scoresA || Array(9).fill(""), om.scoresB || Array(9).fill(""));
+      const oNamesA = escapeHtml(om.aPlayers.map(i => state.playersA[i]).join(" & "));
+      const oNamesB = escapeHtml(om.bPlayers.map(i => state.playersB[i]).join(" & "));
       let oBadge = "status-badge";
       if (oRes.winner === "A") oBadge += " status-a";
       if (oRes.winner === "B") oBadge += " status-b";
-
       othersHtml += `
         <div class="other-match-row">
           <div class="other-match-names">
@@ -707,12 +741,38 @@ function renderHoleModal() {
             <div style="color:var(--team-b)">${oNamesB}</div>
           </div>
           <div class="${oBadge}">${oRes.text}</div>
-        </div>
-      `;
+        </div>`;
     });
     othersHtml += `</div>`;
   }
 
+  let overlay = document.getElementById("hole-modal-overlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "hole-modal-overlay";
+    overlay.className = "modal-overlay";
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) closeHoleModal(); });
+    document.body.appendChild(overlay);
+    reinitMap = true;
+  }
+
+  if (!reinitMap && overlay.querySelector("#hole-satellite-map")) {
+    overlay.querySelector(".modal-top .status-badge").className = badgeClass;
+    overlay.querySelector(".modal-top .status-badge").textContent = res.text;
+    overlay.querySelector(".hole-pills").innerHTML = pillsHtml;
+    overlay.querySelector(".big-score-input.inp-a").value = scoresA[holeIdx] ?? "";
+    overlay.querySelector(".big-score-input.inp-b").value = scoresB[holeIdx] ?? "";
+    overlay.querySelector("#clear-hole-btn").disabled = !hasAnyScore;
+    const oldOthers = overlay.querySelector(".other-matches-box");
+    if (oldOthers && othersHtml) oldOthers.outerHTML = othersHtml;
+    overlay.querySelectorAll("[data-jump]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeModal.holeIdx = parseInt(btn.dataset.jump, 10);
+        renderHoleModal(true);
+      });
+    });
+    return;
+  }
   overlay.innerHTML = `
     <div class="modal-sheet">
       <div class="modal-top">
@@ -731,21 +791,6 @@ function renderHoleModal() {
       <div class="big-hole-card">
         <div class="big-hole-title">Hole ${holeNum}</div>
         <div class="big-hole-meta">Par ${holePar} • ${ydsList[holeIdx]} Yards</div>
-
-        <div class="gps-bar">
-          <div>
-            <div class="gps-cell-label">FRONT</div>
-            <div class="gps-cell-val" id="gps-front">--</div>
-          </div>
-          <div>
-            <div class="gps-cell-label">CENTER</div>
-            <div class="gps-cell-val center-pin" id="gps-center">--</div>
-          </div>
-          <div>
-            <div class="gps-cell-label">BACK</div>
-            <div class="gps-cell-val" id="gps-back">--</div>
-          </div>
-        </div>
 
         <div class="hole-map-wrap" id="hole-map-wrap">
           <div id="hole-satellite-map"></div>
@@ -775,7 +820,7 @@ function renderHoleModal() {
             <label style="color:var(--team-a)">${namesA}</label>
             <div class="stepper-wrap">
               <button type="button" class="step-btn step-a" data-side="scoresA" data-delta="-1">−</button>
-              <input type="text" inputmode="numeric" class="big-score-input inp-a" placeholder="-" value="${scoresA[holeIdx] ?? ""}" data-side="scoresA" />
+              <input type="text" inputmode="numeric" class="big-score-input inp-a" placeholder="-" value="${escapeHtml(scoresA[holeIdx])}" data-side="scoresA" />
               <button type="button" class="step-btn step-a" data-side="scoresA" data-delta="1">+</button>
             </div>
           </div>
@@ -783,7 +828,7 @@ function renderHoleModal() {
             <label style="color:var(--team-b)">${namesB}</label>
             <div class="stepper-wrap">
               <button type="button" class="step-btn step-b" data-side="scoresB" data-delta="-1">−</button>
-              <input type="text" inputmode="numeric" class="big-score-input inp-b" placeholder="-" value="${scoresB[holeIdx] ?? ""}" data-side="scoresB" />
+              <input type="text" inputmode="numeric" class="big-score-input inp-b" placeholder="-" value="${escapeHtml(scoresB[holeIdx])}" data-side="scoresB" />
               <button type="button" class="step-btn step-b" data-side="scoresB" data-delta="1">+</button>
             </div>
           </div>
@@ -802,43 +847,39 @@ function renderHoleModal() {
   `;
 
   overlay.querySelector("#close-hole-modal").addEventListener("click", closeHoleModal);
-
   const mapWrapEl = overlay.querySelector("#hole-map-wrap");
   const fsBtn = overlay.querySelector("#toggle-map-fullscreen");
   fsBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const isFs = mapWrapEl.classList.toggle("is-fullscreen");
     fsBtn.textContent = isFs ? "✕ Exit" : "⛶ Full";
-    if (holeMap) {
-      setTimeout(() => holeMap.invalidateSize(), 50);
-    }
+    if (holeMap) setTimeout(() => holeMap.invalidateSize(), 50);
   });
 
   overlay.querySelector("#clear-hole-btn").addEventListener("click", async () => {
     state.matches[sessionId][mIdx].scoresA[holeIdx] = "";
     state.matches[sessionId][mIdx].scoresB[holeIdx] = "";
-    renderAll();
+    renderAll(false);
     await clearHoleScore(sessionId, mIdx, holeIdx);
   });
-
   overlay.querySelectorAll("[data-jump]").forEach(btn => {
     btn.addEventListener("click", () => {
       activeModal.holeIdx = parseInt(btn.dataset.jump, 10);
-      renderHoleModal();
+      renderHoleModal(true);
     });
   });
 
   overlay.querySelector("#prev-hole-btn").addEventListener("click", () => {
     if (activeModal.holeIdx > 0) {
       activeModal.holeIdx--;
-      renderHoleModal();
+      renderHoleModal(true);
     }
   });
 
   overlay.querySelector("#next-hole-btn").addEventListener("click", () => {
     if (activeModal.holeIdx < 8) {
       activeModal.holeIdx++;
-      renderHoleModal();
+      renderHoleModal(true);
     }
   });
 
@@ -860,7 +901,7 @@ function renderHoleModal() {
       }
 
       state.matches[sessionId][mIdx][side][holeIdx] = nextVal;
-      renderAll();
+      renderAll(false);
       await saveSingleScore(sessionId, mIdx, side, holeIdx, nextVal);
     });
   });
@@ -871,13 +912,14 @@ function renderHoleModal() {
       const parsed = parseHoleScore(e.target.value);
       const val = parsed === null ? "" : parsed;
       state.matches[sessionId][mIdx][side][holeIdx] = val;
-      renderAll();
+      renderAll(false);
       await saveSingleScore(sessionId, mIdx, side, holeIdx, val);
     });
   });
 
   initHoleSatelliteMap(courseKey, holeNum);
 }
+
 function renderMatches() {
   const session = SESSIONS.find(s => s.id === activeTab);
   const courseKey = session.day === "sun" ? (state.sunCourse || "shs-white") : (state.monCourse || "hh-gold");
@@ -888,15 +930,15 @@ function renderMatches() {
   const totalPar = parList.reduce((a, b) => a + b, 0);
 
   const container = document.getElementById("matches-container");
-  container.innerHTML = `<div class="course-banner">${course.name} • ${totalYds.toLocaleString()} yds • Par ${totalPar}</div>`;
+  container.innerHTML = `<div class="course-banner">${escapeHtml(course.name)} • ${totalYds.toLocaleString()} yds • Par ${totalPar}</div>`;
 
   state.matches[session.id].forEach((match, mIdx) => {
     const scoresA = match.scoresA || Array(9).fill("");
     const scoresB = match.scoresB || Array(9).fill("");
     const res = calcMatch(scoresA, scoresB);
 
-    const namesA = match.aPlayers.map(i => state.playersA[i]).join(" & ");
-    const namesB = match.bPlayers.map(i => state.playersB[i]).join(" & ");
+    const namesA = escapeHtml(match.aPlayers.map(i => state.playersA[i]).join(" & "));
+    const namesB = escapeHtml(match.bPlayers.map(i => state.playersB[i]).join(" & "));
 
     let badgeClass = "status-badge";
     if (res.winner === "A") badgeClass += " status-a";
@@ -914,7 +956,6 @@ function renderMatches() {
       </div>
       <div class="holes-grid" id="grid-${session.id}-${mIdx}"></div>
     `;
-
     card.querySelector(".match-players").addEventListener("click", () => {
       openHoleModal(session.id, mIdx);
     });
@@ -927,8 +968,8 @@ function renderMatches() {
       box.innerHTML = `
         <div class="hole-num">H${holeNum} • P${parList[h]} • ${ydsList[h]}y</div>
         <div class="score-inputs">
-          <input type="text" inputmode="numeric" class="inp-a" placeholder="-" value="${scoresA[h] ?? ""}" data-side="scoresA" data-hole="${h}" />
-          <input type="text" inputmode="numeric" class="inp-b" placeholder="-" value="${scoresB[h] ?? ""}" data-side="scoresB" data-hole="${h}" />
+          <input type="text" inputmode="numeric" class="inp-a" placeholder="-" value="${escapeHtml(scoresA[h])}" data-side="scoresA" data-hole="${h}" />
+          <input type="text" inputmode="numeric" class="inp-b" placeholder="-" value="${escapeHtml(scoresB[h])}" data-side="scoresB" data-hole="${h}" />
         </div>
       `;
 
@@ -939,7 +980,7 @@ function renderMatches() {
           const parsed = parseHoleScore(e.target.value);
           const val = parsed === null ? "" : parsed;
           state.matches[session.id][mIdx][side][holeIdx] = val;
-          renderAll();
+          renderAll(false);
           await saveSingleScore(session.id, mIdx, side, holeIdx, val);
         });
       });
@@ -1009,14 +1050,12 @@ function initSetupGreenMapper() {
       hSel.appendChild(new Option(`Hole ${h}`, h));
     }
   }
-
-  // Always show Center Pin Coordinate Bar right above the Setup map
   if (mapDiv && !document.getElementById("center-coord-bar")) {
     const coordBar = document.createElement("div");
     coordBar.id = "center-coord-bar";
     coordBar.style.cssText = "display:flex; gap:6px; margin:8px 0;";
     coordBar.innerHTML = `
-      <input type="text" id="center-coord-input" placeholder="Hole 1 Center Lat, Lng" style="flex:1; min-width:0; margin:0; padding:8px 10px; font-size:14px;" />
+      <input type="text" id="center-coord-input" placeholder="Hole 1 Center Lat, Lng" style="flex:1; min-width:0; margin:0; padding:8px 10px; font-size:16px;" />
       <button type="button" id="paste-center-coord-btn" style="padding:0 10px; border:1px solid var(--border); border-radius:8px; background:#f8fafc; color:#0f172a; font-weight:800; font-size:12px; cursor:pointer; white-space:nowrap;">Paste & Set</button>
       <button type="button" id="set-center-coord-btn" style="padding:0 12px; border:none; border-radius:8px; background:var(--green); color:#fff; font-weight:800; font-size:12px; cursor:pointer; white-space:nowrap;">Set</button>
     `;
@@ -1056,10 +1095,11 @@ function initSetupGreenMapper() {
     setupMap = L.map("setup-satellite-map", {
       center: prevCenter,
       zoom: prevZoom,
-      attributionControl: false
+      attributionControl: true
     });
+    setupMap.attributionControl.setPrefix(false);
 
-    L.tileLayer(SAT_TILE_URL, { maxZoom: 20 }).addTo(setupMap);
+    L.tileLayer(SAT_TILE_URL, { maxZoom: 19, attribution: SAT_ATTRIBUTION }).addTo(setupMap);
 
     if (pins.f) L.circleMarker(pins.f, { radius: 6, color: "#fff", weight: 2, fillColor: "#3b82f6", fillOpacity: 1 }).addTo(setupMap);
     if (pins.c) L.circleMarker(pins.c, { radius: 7, color: "#fff", weight: 2, fillColor: "#22c55e", fillOpacity: 1 }).addTo(setupMap);
@@ -1178,7 +1218,6 @@ function initSetupGreenMapper() {
       btn.classList.add("active");
     };
   });
-
   document.getElementById("clear-green-pins-btn").onclick = async () => {
     const prefix = cSel.value;
     const hNum = parseInt(hSel.value, 10);
@@ -1222,7 +1261,7 @@ function renderSetup() {
   SESSIONS.forEach(s => {
     const card = document.createElement("div");
     card.className = "card";
-    card.innerHTML = "<h3>" + s.label + "</h3>";
+    card.innerHTML = "<h3>" + escapeHtml(s.label) + "</h3>";
 
     state.matches[s.id].forEach((m, mIdx) => {
       const row = document.createElement("div");
@@ -1275,7 +1314,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     activeTab = btn.dataset.tab;
-    renderAll();
+    renderAll(true);
   });
 });
 
