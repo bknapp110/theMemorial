@@ -963,7 +963,41 @@ function initSetupGreenMapper() {
   const cSel = document.getElementById("map-course-select");
   const hSel = document.getElementById("map-hole-select");
   const statusEl = document.getElementById("setup-map-status");
+  const mapDiv = document.getElementById("setup-satellite-map");
   let zoomSaveTimer = null;
+
+  // Inject Lat/Lng Jump Bar right above the Setup map if not already present
+  if (mapDiv && !document.getElementById("latlng-jump-bar")) {
+    const jumpBar = document.createElement("div");
+    jumpBar.id = "latlng-jump-bar";
+    jumpBar.style.cssText = "display:flex; gap:6px; margin:8px 0;";
+    jumpBar.innerHTML = `
+      <input type="text" id="latlng-jump-input" placeholder="Lat, Lng (e.g. 43.1669, -78.6683)" style="flex:1; margin:0; padding:8px 10px; font-size:14px;" />
+      <button type="button" id="latlng-jump-btn" style="padding:0 14px; border:none; border-radius:8px; background:var(--green); color:#fff; font-weight:800; font-size:13px; cursor:pointer; white-space:nowrap;">Go</button>
+    `;
+    mapDiv.parentNode.insertBefore(jumpBar, mapDiv);
+
+    const jumpToCoords = () => {
+      const raw = document.getElementById("latlng-jump-input").value.trim();
+      const parts = raw.split(/[\s,]+/).map(Number).filter(n => !isNaN(n));
+      if (parts.length >= 2 && Math.abs(parts[0]) <= 90 && Math.abs(parts[1]) <= 180) {
+        if (setupMap) {
+          setupMap.setView([parts[0], parts[1]], 18);
+          statusEl.textContent = `Jumped to ${parts[0].toFixed(5)}, ${parts[1].toFixed(5)} • Zoom 18`;
+        }
+      } else {
+        alert("Enter valid coordinates like: 43.16694, -78.66833");
+      }
+    };
+
+    document.getElementById("latlng-jump-btn").addEventListener("click", jumpToCoords);
+    document.getElementById("latlng-jump-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        jumpToCoords();
+      }
+    });
+  }
 
   const mapCourses = [
     { val: "shs",  label: "Seneca Hickory Stick" },
