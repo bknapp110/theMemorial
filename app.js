@@ -1,7 +1,7 @@
 const SUPABASE_URL = "https://" + "nkbpxrrkthjtvsqnghja" + ".supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_6Os7FyQ05EHVMW1POffQEA_eMoC1hl4";
 
-const SAT_TILE_URL = "https://mt1." + String.fromCharCode(103, 111, 111, 103, 108, 101) + ".com/vt/lyrs=s&x={x}&y={y}&z={z}";
+const SAT_TILE_URL = "https://arcgisonline.com{z}/{y}/{x}";
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
@@ -191,6 +191,8 @@ let activeTab = "sun-f9";
 let state = null;
 let pollTimer = null;
 let activeModal = null;
+let isSaving = false;
+const scoreSaveTimers = {};
 
 // GPS & Leaflet Map State
 let userPos = null;
@@ -369,20 +371,29 @@ async function saveState() {
   if (!res.ok) alert("Save error: " + (await res.text()));
 }
 
-async function saveSingleScore(sessionId, mIdx, side, holeIdx, val) {
-  try {
-    const latest = await fetchRoomData(currentRoom);
-    if (latest) {
-      state = latest;
-      ensureGreenPins();
+function saveSingleScore(sessionId, mIdx, side, holeIdx, val) {
+  const timerKey = `${sessionId}-${mIdx}-${side}-${holeIdx}`;
+  clearTimeout(scoreSaveTimers[timerKey]);
+
+  scoreSaveTimers[timerKey] = setTimeout(async () => {
+    isSaving = true;
+    try {
+      const latest = await fetchRoomData(currentRoom);
+      if (latest) {
+        state = latest;
+        ensureGreenPins();
+      }
+      state.matches[sessionId][mIdx][side][holeIdx] = val;
+      renderAll();
+      await saveState();
+    } catch (err) {
+      alert("Sync error: " + err.message);
+    } finally {
+      isSaving = false;
     }
-    state.matches[sessionId][mIdx][side][holeIdx] = val;
-    renderAll();
-    await saveState();
-  } catch (err) {
-    alert("Sync error: " + err.message);
-  }
+  }, 400);
 }
+
 
 async function clearHoleScore(sessionId, mIdx, holeIdx) {
   try {
@@ -422,7 +433,12 @@ async function connectRoom(code) {
 
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(async () => {
-      if (activeTab === "setup" || document.activeElement.tagName === "INPUT") return;
+      if (
+        activeTab === "setup" ||
+        activeModal !== null ||
+        isSaving ||
+        document.activeElement.tagName === "INPUT"
+      ) return;
       try {
         const latest = await fetchRoomData(currentRoom);
         if (latest && JSON.stringify(latest) !== JSON.stringify(state)) {
@@ -432,10 +448,7 @@ async function connectRoom(code) {
         }
       } catch (e) {}
     }, 3000);
-  } catch (err) {
-    alert("Database error: " + err.message);
-  }
-}
+
 function renderAll() {
   if (!state) return;
   ensureGreenPins();
@@ -502,9 +515,12 @@ function closeHoleModal() {
     targetMarker = null;
     targetLine = null;
   }
+  const fsMap = document.getElementById("hole-map-wrap");
+  if (fsMap && fsMap.parentElement === document.body) fsMap.remove();
   const existing = document.getElementById("hole-modal-overlay");
   if (existing) existing.remove();
 }
+
 
 function initHoleSatelliteMap(courseKey, holeNum) {
   if (typeof L === "undefined") return;
@@ -533,7 +549,8 @@ function initHoleSatelliteMap(courseKey, holeNum) {
     attributionControl: false
   });
 
-  L.tileLayer(SAT_TILE_URL, { maxZoom: 20 }).addTo(holeMap);
+    L.tileLayer(SAT_TILE_URL, { maxNativeZoom: 19, maxZoom: 20 }).addTo(holeMap);
+
 
   if (green) {
     if (green.f) L.circleMarker(green.f, { radius: 5, color: "#fff", weight: 1.5, fillColor: "#3b82f6", fillOpacity: 1 }).addTo(holeMap);
@@ -782,14 +799,24 @@ function renderHoleModal() {
 
   const mapWrapEl = overlay.querySelector("#hole-map-wrap");
   const fsBtn = overlay.querySelector("#toggle-map-fullscreen");
+  const mapPlaceholder = document.createElement("div");
+  mapPlaceholder.style.display = "none";
+  mapWrapEl.parentNode.insertBefore(mapPlaceholder, mapWrapEl);
+
   fsBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const isFs = mapWrapEl.classList.toggle("is-fullscreen");
     fsBtn.textContent = isFs ? "✕ Exit" : "⛶ Full";
+    if (isFs) {
+      document.body.appendChild(mapWrapEl);
+    } else if (mapPlaceholder.parentNode) {
+      mapPlaceholder.parentNode.insertBefore(mapWrapEl, mapPlaceholder);
+    }
     if (holeMap) {
       setTimeout(() => holeMap.invalidateSize(), 50);
     }
   });
+
 
   overlay.querySelector("#clear-hole-btn").addEventListener("click", async () => {
     state.matches[sessionId][mIdx].scoresA[holeIdx] = "";
@@ -838,7 +865,7 @@ function renderHoleModal() {
 
       state.matches[sessionId][mIdx][side][holeIdx] = nextVal;
       renderAll();
-      await saveSingleScore(sessionId, mIdx, side, holeIdx, nextVal);
+      saveSingleScore(sessionId, mIdx, side, holeIdx, nextVal);
     });
   });
 
@@ -849,7 +876,7 @@ function renderHoleModal() {
       const val = parsed === null ? "" : parsed;
       state.matches[sessionId][mIdx][side][holeIdx] = val;
       renderAll();
-      await saveSingleScore(sessionId, mIdx, side, holeIdx, val);
+      saveSingleScore(sessionId, mIdx, side, holeIdx, val);
     });
   });
 
@@ -917,7 +944,7 @@ function renderMatches() {
           const val = parsed === null ? "" : parsed;
           state.matches[session.id][mIdx][side][holeIdx] = val;
           renderAll();
-          await saveSingleScore(session.id, mIdx, side, holeIdx, val);
+          saveSingleScore(session.id, mIdx, side, holeIdx, val);
         });
       });
 
@@ -1041,7 +1068,8 @@ function initSetupGreenMapper() {
       attributionControl: false
     });
 
-    L.tileLayer(SAT_TILE_URL, { maxZoom: 20 }).addTo(setupMap);
+        L.tileLayer(SAT_TILE_URL, { maxNativeZoom: 19, maxZoom: 20 }).addTo(setupMap);
+
 
     if (pins.f) L.circleMarker(pins.f, { radius: 6, color: "#fff", weight: 2, fillColor: "#3b82f6", fillOpacity: 1 }).addTo(setupMap);
     if (pins.c) L.circleMarker(pins.c, { radius: 7, color: "#fff", weight: 2, fillColor: "#22c55e", fillOpacity: 1 }).addTo(setupMap);
