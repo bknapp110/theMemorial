@@ -52,7 +52,7 @@ input, select { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid var
 .hole-box { border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; background: #f8fafc; }
 .hole-num { font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 4px; }
 .score-inputs { display: flex; gap: 4px; align-items: center; }
-.score-inputs input { padding: 6px 2px; text-align: center; font-weight: 700; margin: 0; }
+.score-inputs input { padding: 6px 2px; text-align: center; font-weight: 700; margin: 0; font-size: 14px; }
 .score-inputs input.inp-a { border-color: #fca5a5; color: var(--team-a); background: #fef2f2; }
 .score-inputs input.inp-b { border-color: #93c5fd; color: var(--team-b); background: #eff6ff; }
 
@@ -191,7 +191,7 @@ input, select { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid var
 .step-btn.step-b { border-color: #93c5fd; color: var(--team-b); background: #f0f7ff; }
 
 .big-score-input {
-  flex: 1; min-width: 0; height: 60px; font-size: 26px; font-weight: 800; text-align: center;
+  flex: 1; min-width: 0; height: 60px; font-size: 24px; font-weight: 800; text-align: center;
   border-radius: 10px; border: 2px solid var(--border); margin: 0; padding: 0;
 }
 .big-score-input.inp-a { border-color: #fca5a5; color: var(--team-a); background: #fef2f2; }

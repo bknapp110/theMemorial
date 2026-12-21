@@ -194,17 +194,37 @@ function stopGpsTracking() {
   }
 }
 
+function parseHoleScore(raw) {
+  if (raw === null || raw === undefined) return null;
+  const str = String(raw).trim().toUpperCase();
+  if (str === "") return null;
+  if (str === "CON" || str === "C" || str === "X") return "CON";
+  const num = parseInt(str, 10);
+  if (!isNaN(num) && num > 0) return Math.min(9, num);
+  return null;
+}
+
+function compareHoleScores(rawA, rawB) {
+  const a = parseHoleScore(rawA);
+  const b = parseHoleScore(rawB);
+  if (a === null || b === null) return null;
+  if (a === "CON" && b === "CON") return 0;
+  if (a === "CON") return -1;
+  if (b === "CON") return 1;
+  if (a < b) return 1;
+  if (b < a) return -1;
+  return 0;
+}
+
 function calcMatch(scoresA, scoresB) {
   let diff = 0;
   let played = 0;
 
   for (let i = 0; i < 9; i++) {
-    const a = parseInt(scoresA[i], 10);
-    const b = parseInt(scoresB[i], 10);
-    if (!isNaN(a) && !isNaN(b) && a > 0 && b > 0) {
+    const outcome = compareHoleScores(scoresA[i], scoresB[i]);
+    if (outcome !== null) {
       played++;
-      if (a < b) diff++;
-      else if (b < a) diff--;
+      diff += outcome;
 
       const remaining = 9 - played;
       if (Math.abs(diff) > remaining) {
@@ -556,12 +576,11 @@ function renderHoleModal() {
   let pillsHtml = "";
   for (let i = 0; i < 9; i++) {
     const hNum = session.startHole + i;
-    const a = parseInt(scoresA[i], 10);
-    const b = parseInt(scoresB[i], 10);
+    const outcome = compareHoleScores(scoresA[i], scoresB[i]);
     let resultCls = "";
-    if (!isNaN(a) && !isNaN(b) && a > 0 && b > 0) {
-      if (a < b) resultCls = "won-a";
-      else if (b < a) resultCls = "won-b";
+    if (outcome !== null) {
+      if (outcome > 0) resultCls = "won-a";
+      else if (outcome < 0) resultCls = "won-b";
       else resultCls = "tied";
     }
     const cls = `hole-pill ${resultCls} ${i === holeIdx ? "active" : ""}`;
@@ -646,7 +665,7 @@ function renderHoleModal() {
             <label style="color:var(--team-a)">${namesA}</label>
             <div class="stepper-wrap">
               <button type="button" class="step-btn step-a" data-side="scoresA" data-delta="-1">−</button>
-              <input type="number" inputmode="numeric" class="big-score-input inp-a" placeholder="-" value="${scoresA[holeIdx] ?? ""}" data-side="scoresA" />
+              <input type="text" inputmode="numeric" class="big-score-input inp-a" placeholder="-" value="${scoresA[holeIdx] ?? ""}" data-side="scoresA" />
               <button type="button" class="step-btn step-a" data-side="scoresA" data-delta="1">+</button>
             </div>
           </div>
@@ -654,7 +673,7 @@ function renderHoleModal() {
             <label style="color:var(--team-b)">${namesB}</label>
             <div class="stepper-wrap">
               <button type="button" class="step-btn step-b" data-side="scoresB" data-delta="-1">−</button>
-              <input type="number" inputmode="numeric" class="big-score-input inp-b" placeholder="-" value="${scoresB[holeIdx] ?? ""}" data-side="scoresB" />
+              <input type="text" inputmode="numeric" class="big-score-input inp-b" placeholder="-" value="${scoresB[holeIdx] ?? ""}" data-side="scoresB" />
               <button type="button" class="step-btn step-b" data-side="scoresB" data-delta="1">+</button>
             </div>
           </div>
@@ -717,10 +736,18 @@ function renderHoleModal() {
     btn.addEventListener("click", async () => {
       const side = btn.dataset.side;
       const delta = parseInt(btn.dataset.delta, 10);
-      const curr = parseInt(state.matches[sessionId][mIdx][side][holeIdx], 10);
-      const nextVal = isNaN(curr) || curr <= 0
-        ? holePar
-        : Math.min(15, Math.max(1, curr + delta));
+      const parsed = parseHoleScore(state.matches[sessionId][mIdx][side][holeIdx]);
+
+      let nextVal;
+      if (parsed === null) {
+        nextVal = holePar;
+      } else if (parsed === "CON") {
+        nextVal = delta < 0 ? 9 : "CON";
+      } else if (delta > 0) {
+        nextVal = parsed >= 9 ? "CON" : parsed + 1;
+      } else {
+        nextVal = Math.max(1, parsed - 1);
+      }
 
       state.matches[sessionId][mIdx][side][holeIdx] = nextVal;
       renderAll();
@@ -731,7 +758,8 @@ function renderHoleModal() {
   overlay.querySelectorAll(".big-score-input").forEach(inp => {
     inp.addEventListener("change", async (e) => {
       const side = e.target.dataset.side;
-      const val = e.target.value === "" ? "" : parseInt(e.target.value, 10);
+      const parsed = parseHoleScore(e.target.value);
+      const val = parsed === null ? "" : parsed;
       state.matches[sessionId][mIdx][side][holeIdx] = val;
       renderAll();
       await saveSingleScore(sessionId, mIdx, side, holeIdx, val);
@@ -740,7 +768,6 @@ function renderHoleModal() {
 
   initHoleSatelliteMap(courseKey, holeNum);
 }
-
 function renderMatches() {
   const session = SESSIONS.find(s => s.id === activeTab);
   const courseKey = session.day === "sun" ? (state.sunCourse || "shs-white") : (state.monCourse || "hh-gold");
@@ -790,8 +817,8 @@ function renderMatches() {
       box.innerHTML = `
         <div class="hole-num">H${holeNum} • P${parList[h]} • ${ydsList[h]}y</div>
         <div class="score-inputs">
-          <input type="number" inputmode="numeric" class="inp-a" placeholder="-" value="${scoresA[h] ?? ""}" data-side="scoresA" data-hole="${h}" />
-          <input type="number" inputmode="numeric" class="inp-b" placeholder="-" value="${scoresB[h] ?? ""}" data-side="scoresB" data-hole="${h}" />
+          <input type="text" inputmode="numeric" class="inp-a" placeholder="-" value="${scoresA[h] ?? ""}" data-side="scoresA" data-hole="${h}" />
+          <input type="text" inputmode="numeric" class="inp-b" placeholder="-" value="${scoresB[h] ?? ""}" data-side="scoresB" data-hole="${h}" />
         </div>
       `;
 
@@ -799,7 +826,8 @@ function renderMatches() {
         inp.addEventListener("change", async (e) => {
           const side = e.target.dataset.side;
           const holeIdx = parseInt(e.target.dataset.hole, 10);
-          const val = e.target.value === "" ? "" : parseInt(e.target.value, 10);
+          const parsed = parseHoleScore(e.target.value);
+          const val = parsed === null ? "" : parsed;
           state.matches[session.id][mIdx][side][holeIdx] = val;
           renderAll();
           await saveSingleScore(session.id, mIdx, side, holeIdx, val);
