@@ -191,6 +191,13 @@ function startGpsTracking() {
   );
 }
 
+function stopGpsTracking() {
+  if (gpsWatchId !== null && "geolocation" in navigator) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+  }
+}
+
 function calcMatch(scoresA, scoresB) {
   let diff = 0;
   let played = 0;
@@ -203,7 +210,7 @@ function calcMatch(scoresA, scoresB) {
       if (a < b) diff++;
       else if (b < a) diff--;
 
-      const remaining = 9 - (i + 1);
+      const remaining = 9 - played;
       if (Math.abs(diff) > remaining) {
         const winner = diff > 0 ? "A" : "B";
         const margin = Math.abs(diff);
@@ -384,6 +391,7 @@ function openHoleModal(sessionId, mIdx) {
 function closeHoleModal() {
   activeModal = null;
   targetPos = null;
+  stopGpsTracking();
   if (holeMap) {
     holeMap.remove();
     holeMap = null;
@@ -446,15 +454,7 @@ function updateGpsOverlay(courseKey, holeNum) {
   const prefix = cKey.split("-")[0];
   const green = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || null;
 
-  const mapWrap = document.querySelector("#hole-modal-overlay .hole-map-wrap");
-  let targetPill = document.getElementById("target-yardage-pill");
-  if (!targetPill && mapWrap) {
-    targetPill = document.createElement("div");
-    targetPill.id = "target-yardage-pill";
-    targetPill.className = "target-yardage-pill";
-    targetPill.textContent = "Tap map to measure target";
-    mapWrap.appendChild(targetPill);
-  }
+  const targetPill = document.getElementById("target-yardage-pill");
 
   const statusEl = document.getElementById("gps-status-text");
   if (!userPos) {
@@ -638,6 +638,7 @@ function renderHoleModal() {
 
         <div class="hole-map-wrap">
           <div id="hole-satellite-map"></div>
+          <div class="target-yardage-pill" id="target-yardage-pill">Tap map to measure target</div>
           <div class="gps-status-pill" id="gps-status-text">Locating GPS...</div>
         </div>
 
@@ -837,6 +838,7 @@ function initSetupGreenMapper() {
   const cSel = document.getElementById("map-course-select");
   const hSel = document.getElementById("map-hole-select");
   const statusEl = document.getElementById("setup-map-status");
+  let zoomSaveTimer = null;
 
   if (hSel.options.length === 0) {
     for (let h = 1; h <= 18; h++) {
@@ -872,10 +874,10 @@ function initSetupGreenMapper() {
     if (pins.c) L.circleMarker(pins.c, { radius: 7, color: "#fff", weight: 2, fillColor: "#22c55e", fillOpacity: 1 }).addTo(setupMap);
     if (pins.b) L.circleMarker(pins.b, { radius: 6, color: "#fff", weight: 2, fillColor: "#ef4444", fillOpacity: 1 }).addTo(setupMap);
 
-    const updateStatus = () => {
+    const updateStatus = (extra = "") => {
       const currentPins = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || {};
       const count = ["f", "c", "b"].filter(k => currentPins[k]).length;
-      statusEl.textContent = `Hole ${hNum}: ${count}/3 pins • Zoom ${setupMap.getZoom()}`;
+      statusEl.textContent = `Hole ${hNum}: ${count}/3 pins • Zoom ${setupMap.getZoom()}${extra}`;
     };
 
     updateStatus();
@@ -883,10 +885,16 @@ function initSetupGreenMapper() {
     setupMap.on("zoomend", () => {
       if (!state.greenPins[prefix][hNum]) state.greenPins[prefix][hNum] = {};
       state.greenPins[prefix][hNum].zoom = setupMap.getZoom();
-      updateStatus();
+      updateStatus(" (Saving...)");
+
+      clearTimeout(zoomSaveTimer);
+      zoomSaveTimer = setTimeout(async () => {
+        await saveState();
+        updateStatus(" (Saved ✓)");
+      }, 600);
     });
 
-    setupMap.on("click", (e) => {
+    setupMap.on("click", async (e) => {
       if (!state.greenPins[prefix][hNum]) state.greenPins[prefix][hNum] = {};
       state.greenPins[prefix][hNum][activePinType] = [
         Number(e.latlng.lat.toFixed(6)),
@@ -902,6 +910,9 @@ function initSetupGreenMapper() {
       });
 
       refreshSetupMap(true);
+      statusEl.textContent = `Hole ${hNum}: Saving pin...`;
+      await saveState();
+      updateStatus(" (Saved ✓)");
     });
   };
 
@@ -913,7 +924,7 @@ function initSetupGreenMapper() {
     };
   });
 
-  document.getElementById("clear-green-pins-btn").onclick = () => {
+  document.getElementById("clear-green-pins-btn").onclick = async () => {
     const prefix = cSel.value;
     const hNum = parseInt(hSel.value, 10);
     if (state.greenPins[prefix]) delete state.greenPins[prefix][hNum];
@@ -922,6 +933,7 @@ function initSetupGreenMapper() {
       b.classList.toggle("active", b.dataset.pin === "f");
     });
     refreshSetupMap(true);
+    await saveState();
   };
 
   cSel.onchange = () => refreshSetupMap(false);
