@@ -1,4 +1,4 @@
-const CACHE_NAME = "thememorial-v15";
+const CACHE_NAME = "thememorial-v16";
 const ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
@@ -15,6 +15,14 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
-  if (e.request.url.includes("supabase.co") || e.request.url.includes("arcgisonline.com")) return;
-  e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
+  if (
+    e.request.url.includes("supabase.co") ||
+    e.request.url.includes("arcgisonline.com") ||
+    e.request.url.includes("google.com")
+  ) {
+    return;
+  }
+  e.respondWith(
+    caches.match(e.request).then((res) => res || fetch(e.request)).catch(() => new Response("", { status: 404 }))
+  );
 });
