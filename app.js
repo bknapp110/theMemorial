@@ -326,7 +326,6 @@ async function connectRoom(code) {
     alert("Database error: " + err.message);
   }
 }
-
 function renderAll() {
   if (!state) return;
   ensureGreenPins();
@@ -403,6 +402,9 @@ function initHoleSatelliteMap(courseKey, holeNum) {
   const prefix = courseKey.split("-")[0];
   const green = (state.greenPins[prefix] && state.greenPins[prefix][holeNum]) || null;
   const focus = (green && (green.c || green.f || green.b)) || COURSE_CENTERS[prefix] || [43.19623, -79.02281];
+  const startZoom = (green && green.zoom)
+    ? parseInt(green.zoom, 10)
+    : (green && (green.c || green.f || green.b) ? 17 : 16);
 
   targetPos = null;
   if (holeMap) {
@@ -415,7 +417,7 @@ function initHoleSatelliteMap(courseKey, holeNum) {
 
   holeMap = L.map("hole-satellite-map", {
     center: focus,
-    zoom: green && (green.c || green.f || green.b) ? 18 : 16,
+    zoom: startZoom,
     zoomControl: false,
     attributionControl: false
   });
@@ -846,10 +848,12 @@ function initSetupGreenMapper() {
     const prefix = cSel.value;
     const hNum = parseInt(hSel.value, 10);
     const pins = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || {};
+    const hasPins = Boolean(pins.c || pins.f || pins.b);
     const center = (pins.c || pins.f || pins.b) || COURSE_CENTERS[prefix] || [43.19623, -79.02281];
+    const defaultZoom = pins.zoom ? parseInt(pins.zoom, 10) : (hasPins ? 17 : 16);
 
     const prevCenter = setupMap && keepView ? setupMap.getCenter() : center;
-    const prevZoom = setupMap && keepView ? setupMap.getZoom() : ((pins.c || pins.f || pins.b) ? 18 : 16);
+    const prevZoom = setupMap && keepView ? setupMap.getZoom() : defaultZoom;
 
     if (setupMap) {
       setupMap.remove();
@@ -868,8 +872,19 @@ function initSetupGreenMapper() {
     if (pins.c) L.circleMarker(pins.c, { radius: 7, color: "#fff", weight: 2, fillColor: "#22c55e", fillOpacity: 1 }).addTo(setupMap);
     if (pins.b) L.circleMarker(pins.b, { radius: 6, color: "#fff", weight: 2, fillColor: "#ef4444", fillOpacity: 1 }).addTo(setupMap);
 
-    const count = ["f", "c", "b"].filter(k => pins[k]).length;
-    statusEl.textContent = `Hole ${hNum}: ${count}/3 pins set`;
+    const updateStatus = () => {
+      const currentPins = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || {};
+      const count = ["f", "c", "b"].filter(k => currentPins[k]).length;
+      statusEl.textContent = `Hole ${hNum}: ${count}/3 pins • Zoom ${setupMap.getZoom()}`;
+    };
+
+    updateStatus();
+
+    setupMap.on("zoomend", () => {
+      if (!state.greenPins[prefix][hNum]) state.greenPins[prefix][hNum] = {};
+      state.greenPins[prefix][hNum].zoom = setupMap.getZoom();
+      updateStatus();
+    });
 
     setupMap.on("click", (e) => {
       if (!state.greenPins[prefix][hNum]) state.greenPins[prefix][hNum] = {};
@@ -877,6 +892,7 @@ function initSetupGreenMapper() {
         Number(e.latlng.lat.toFixed(6)),
         Number(e.latlng.lng.toFixed(6))
       ];
+      state.greenPins[prefix][hNum].zoom = setupMap.getZoom();
 
       const order = ["f", "c", "b"];
       const nextIdx = (order.indexOf(activePinType) + 1) % 3;
