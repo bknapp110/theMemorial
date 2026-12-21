@@ -989,39 +989,6 @@ function initSetupGreenMapper() {
   const mapDiv = document.getElementById("setup-satellite-map");
   let zoomSaveTimer = null;
 
-  // Inject Lat/Lng Jump Bar right above the Setup map if not already present
-  if (mapDiv && !document.getElementById("latlng-jump-bar")) {
-    const jumpBar = document.createElement("div");
-    jumpBar.id = "latlng-jump-bar";
-    jumpBar.style.cssText = "display:flex; gap:6px; margin:8px 0;";
-    jumpBar.innerHTML = `
-      <input type="text" id="latlng-jump-input" placeholder="Lat, Lng (e.g. 43.1669, -78.6683)" style="flex:1; margin:0; padding:8px 10px; font-size:14px;" />
-      <button type="button" id="latlng-jump-btn" style="padding:0 14px; border:none; border-radius:8px; background:var(--green); color:#fff; font-weight:800; font-size:13px; cursor:pointer; white-space:nowrap;">Go</button>
-    `;
-    mapDiv.parentNode.insertBefore(jumpBar, mapDiv);
-
-    const jumpToCoords = () => {
-      const raw = document.getElementById("latlng-jump-input").value.trim();
-      const parts = raw.split(/[\s,]+/).map(Number).filter(n => !isNaN(n));
-      if (parts.length >= 2 && Math.abs(parts[0]) <= 90 && Math.abs(parts[1]) <= 180) {
-        if (setupMap) {
-          setupMap.setView([parts[0], parts[1]], 18);
-          statusEl.textContent = `Jumped to ${parts[0].toFixed(5)}, ${parts[1].toFixed(5)} • Zoom 18`;
-        }
-      } else {
-        alert("Enter valid coordinates like: 43.16694, -78.66833");
-      }
-    };
-
-    document.getElementById("latlng-jump-btn").addEventListener("click", jumpToCoords);
-    document.getElementById("latlng-jump-input").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        jumpToCoords();
-      }
-    });
-  }
-
   const mapCourses = [
     { val: "shs",  label: "Seneca Hickory Stick" },
     { val: "hh",   label: "Harvest Hill" },
@@ -1043,13 +1010,34 @@ function initSetupGreenMapper() {
     }
   }
 
+  // Inject Center Pin Coordinate Bar right above the Setup map
+  if (mapDiv && !document.getElementById("center-coord-bar")) {
+    const coordBar = document.createElement("div");
+    coordBar.id = "center-coord-bar";
+    coordBar.style.cssText = "display:flex; gap:6px; margin:8px 0;";
+    coordBar.innerHTML = `
+      <input type="text" id="center-coord-input" placeholder="Center Pin Lat, Lng (e.g. 43.16694, -78.66833)" style="flex:1; margin:0; padding:8px 10px; font-size:14px;" />
+      <button type="button" id="set-center-coord-btn" style="padding:0 12px; border:none; border-radius:8px; background:var(--green); color:#fff; font-weight:800; font-size:13px; cursor:pointer; white-space:nowrap;">Set Center</button>
+    `;
+    mapDiv.parentNode.insertBefore(coordBar, mapDiv);
+  }
+
+  const syncCenterCoordInput = () => {
+    const inp = document.getElementById("center-coord-input");
+    if (!inp) return;
+    const prefix = cSel.value;
+    const hNum = parseInt(hSel.value, 10);
+    const pins = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || {};
+    inp.value = pins.c ? `${pins.c[0]}, ${pins.c[1]}` : "";
+  };
+
   const refreshSetupMap = (keepView = false) => {
     const prefix = cSel.value;
     const hNum = parseInt(hSel.value, 10);
     const pins = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || {};
     const hasPins = Boolean(pins.c || pins.f || pins.b);
     const center = (pins.c || pins.f || pins.b) || COURSE_CENTERS[prefix] || [43.19623, -79.02281];
-    const defaultZoom = pins.zoom ? parseInt(pins.zoom, 10) : (hasPins ? 17 : 16);
+    const defaultZoom = pins.zoom ? parseInt(pins.zoom, 10) : (hasPins ? 18 : 16);
 
     const prevCenter = setupMap && keepView ? setupMap.getCenter() : center;
     const prevZoom = setupMap && keepView ? setupMap.getZoom() : defaultZoom;
@@ -1099,6 +1087,8 @@ function initSetupGreenMapper() {
       ];
       state.greenPins[prefix][hNum].zoom = setupMap.getZoom();
 
+      syncCenterCoordInput();
+
       const order = ["f", "c", "b"];
       const nextIdx = (order.indexOf(activePinType) + 1) % 3;
       activePinType = order[nextIdx];
@@ -1112,6 +1102,49 @@ function initSetupGreenMapper() {
       updateStatus(" (Saved ✓)");
     });
   };
+
+  const applyCenterCoords = async () => {
+    const inp = document.getElementById("center-coord-input");
+    if (!inp) return;
+    const raw = inp.value.trim();
+    const parts = raw.split(/[\s,]+/).map(Number).filter(n => !isNaN(n));
+    if (parts.length < 2 || Math.abs(parts[0]) > 90 || Math.abs(parts[1]) > 180) {
+      alert("Enter valid coordinates like: 43.16694, -78.66833");
+      return;
+    }
+
+    const prefix = cSel.value;
+    const hNum = parseInt(hSel.value, 10);
+    if (!state.greenPins[prefix][hNum]) state.greenPins[prefix][hNum] = {};
+    state.greenPins[prefix][hNum].c = [
+      Number(parts[0].toFixed(6)),
+      Number(parts[1].toFixed(6))
+    ];
+    state.greenPins[prefix][hNum].zoom = 18;
+
+    activePinType = "f";
+    document.querySelectorAll(".pin-mode-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.pin === "f");
+    });
+
+    syncCenterCoordInput();
+    refreshSetupMap(false);
+    statusEl.textContent = `Hole ${hNum}: Saving Center pin...`;
+    await saveState();
+    statusEl.textContent = `Hole ${hNum}: Center Saved ✓ • Zoom 18`;
+  };
+
+  const setCenterBtn = document.getElementById("set-center-coord-btn");
+  const centerInp = document.getElementById("center-coord-input");
+  if (setCenterBtn) setCenterBtn.onclick = applyCenterCoords;
+  if (centerInp) {
+    centerInp.onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        applyCenterCoords();
+      }
+    };
+  }
 
   document.querySelectorAll(".pin-mode-btn").forEach(btn => {
     btn.onclick = () => {
@@ -1129,13 +1162,21 @@ function initSetupGreenMapper() {
     document.querySelectorAll(".pin-mode-btn").forEach(b => {
       b.classList.toggle("active", b.dataset.pin === "f");
     });
+    syncCenterCoordInput();
     refreshSetupMap(true);
     await saveState();
   };
 
-  cSel.onchange = () => refreshSetupMap(false);
-  hSel.onchange = () => refreshSetupMap(false);
+  cSel.onchange = () => {
+    syncCenterCoordInput();
+    refreshSetupMap(false);
+  };
+  hSel.onchange = () => {
+    syncCenterCoordInput();
+    refreshSetupMap(false);
+  };
 
+  syncCenterCoordInput();
   setTimeout(() => refreshSetupMap(false), 50);
 }
 
