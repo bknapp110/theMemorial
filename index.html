@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b2518" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Golf Cup Live Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+
+<body>
+
+  <!-- JOIN SCREEN -->
+  <div id="join-screen" class="screen">
+    <div class="card center">
+      <h1 style="margin-top:0; color:var(--green);">⛳ Golf Cup Live</h1>
+      <p style="color:#64748b; font-size:14px;">Enter your tournament room code to join or create a live leaderboard.</p>
+      <input type="text" id="room-code-input" placeholder="e.g. CUP2027" autocapitalize="characters" />
+      <button id="join-btn" class="primary-btn">Enter Room</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP SCREEN -->
+  <div id="app-screen" class="screen hidden">
+    <header class="scoreboard-header">
+      <div class="room-bar">
+        <span id="display-room-code">ROOM: ---</span>
+        <button id="switch-room-btn" class="text-btn">Switch Room</button>
+      </div>
+      <div class="cup-tally">
+        <div class="team-box team-a-bg">
+          <div id="header-team-a" class="team-name">Team A</div>
+          <div id="total-pts-a" class="team-pts">0</div>
+        </div>
+        <div class="vs-divider">
+          RETAIN: 5<br />
+          WIN: 5.5
+        </div>
+        <div class="team-box team-b-bg">
+          <div id="header-team-b" class="team-name">Team B</div>
+          <div id="total-pts-b" class="team-pts">0</div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="sun-f9">Sun Front 9</button>
+      <button class="tab-btn" data-tab="sun-b9">Sun Back 9</button>
+      <button class="tab-btn" data-tab="mon-f9">Mon Front 9</button>
+      <button class="tab-btn" data-tab="mon-b9">Mon Back 9</button>
+      <button class="tab-btn" data-tab="setup">⚙ Setup</button>
+    </nav>
+
+    <main id="matches-container"></main>
+
+    <section id="setup-container" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Courses & Tees</h3>
+        <label style="font-size:12px; font-weight:700; color:#475569;">Sunday Course</label>
+        <select id="sun-course-select"></select>
+        <select id="sun-tee-select"></select>
+
+        <label style="font-size:12px; font-weight:700; color:#475569; display:block; margin-top:10px;">Monday Course</label>
+        <select id="mon-course-select"></select>
+        <select id="mon-tee-select"></select>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Teams & Rosters</h3>
+        <div class="grid-2">
+          <div>
+            <label style="font-size:12px; font-weight:700; color:var(--team-a);">Team A Name</label>
+            <input type="text" id="teamA-name" />
+            <input type="text" id="pA0" placeholder="Player 1" />
+            <input type="text" id="pA1" placeholder="Player 2" />
+            <input type="text" id="pA2" placeholder="Player 3" />
+            <input type="text" id="pA3" placeholder="Player 4" />
+          </div>
+          <div>
+            <label style="font-size:12px; font-weight:700; color:var(--team-b);">Team B Name</label>
+            <input type="text" id="teamB-name" />
+            <input type="text" id="pB0" placeholder="Player 1" />
+            <input type="text" id="pB1" placeholder="Player 2" />
+            <input type="text" id="pB2" placeholder="Player 3" />
+            <input type="text" id="pB3" placeholder="Player 4" />
+          </div>
+        </div>
+      </div>
+
+      <div id="pairings-editor"></div>
+
+      <div style="padding:0 12px;">
+        <button id="save-setup-btn" class="primary-btn">Save Courses, Rosters & Lineups</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
