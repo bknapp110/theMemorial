@@ -1,4 +1,4 @@
-const CACHE_NAME = "thememorial-v20";
+const CACHE_NAME = "thememorial-v21";
 const ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
@@ -18,8 +18,7 @@ self.addEventListener("fetch", (e) => {
   if (
     e.request.url.includes("supabase.co") ||
     e.request.url.includes("arcgisonline.com") ||
-    e.request.url.includes("google.com") ||
-    e.request.url.includes("jsdelivr.net")
+    e.request.url.includes("google.com")
   ) {
     return;
   }

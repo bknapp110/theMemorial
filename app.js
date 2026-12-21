@@ -3,26 +3,6 @@ const SUPABASE_ANON_KEY = "sb_publishable_6Os7FyQ05EHVMW1POffQEA_eMoC1hl4";
 
 const SAT_TILE_URL = "https://mt1." + String.fromCharCode(103, 111, 111, 103, 108, 101) + ".com/vt/lyrs=s&x={x}&y={y}&z={z}";
 
-// Dynamically load leaflet-rotate plugin so native map rotation works without editing index.html
-let leafletRotateReady = false;
-function loadLeafletRotate() {
-  if (leafletRotateReady || typeof L === "undefined") return;
-  if (L.Map && L.Map.prototype && typeof L.Map.prototype.setBearing === "function") {
-    leafletRotateReady = true;
-    return;
-  }
-  const s = document.createElement("script");
-  s.src = "https://cdn." + String.fromCharCode(106, 115, 100, 101, 108, 105, 118, 114) + ".net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js";
-  s.onload = () => {
-    leafletRotateReady = true;
-    if (activeModal && holeMap) {
-      renderHoleModal();
-    }
-  };
-  document.head.appendChild(s);
-}
-loadLeafletRotate();
-
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
 }
@@ -133,7 +113,6 @@ let playerMarker = null;
 let targetMarker = null;
 let targetLine = null;
 let targetPos = null;
-let userAdjustedMap = false;
 let setupMap = null;
 let activePinType = "f";
 
@@ -187,17 +166,6 @@ function calcYards(lat1, lon1, lat2, lon2) {
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
   const meters = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return Math.round(meters * 1.09361);
-}
-
-function calcBearing(lat1, lon1, lat2, lon2) {
-  const toRad = (deg) => (deg * Math.PI) / 180;
-  const toDeg = (rad) => (rad * 180) / Math.PI;
-  const phi1 = toRad(lat1);
-  const phi2 = toRad(lat2);
-  const dLon = toRad(lon2 - lon1);
-  const y = Math.sin(dLon) * Math.cos(phi2);
-  const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLon);
-  return (toDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
 function startGpsTracking() {
@@ -419,7 +387,6 @@ function openHoleModal(sessionId, mIdx) {
 function closeHoleModal() {
   activeModal = null;
   targetPos = null;
-  userAdjustedMap = false;
   stopGpsTracking();
   if (holeMap) {
     holeMap.remove();
@@ -432,16 +399,8 @@ function closeHoleModal() {
   if (existing) existing.remove();
 }
 
-function getZoomForYards(yds) {
-  if (yds <= 110) return 18;
-  if (yds <= 230) return 17;
-  if (yds <= 440) return 16;
-  return 15;
-}
-
 function initHoleSatelliteMap(courseKey, holeNum) {
   if (typeof L === "undefined") return;
-  loadLeafletRotate();
   startGpsTracking();
 
   const prefix = courseKey.split("-")[0];
@@ -452,7 +411,6 @@ function initHoleSatelliteMap(courseKey, holeNum) {
     : (green && (green.c || green.f || green.b) ? 17 : 16);
 
   targetPos = null;
-  userAdjustedMap = false;
   if (holeMap) {
     holeMap.remove();
     holeMap = null;
@@ -464,9 +422,6 @@ function initHoleSatelliteMap(courseKey, holeNum) {
   holeMap = L.map("hole-satellite-map", {
     center: focus,
     zoom: startZoom,
-    rotate: true,
-    touchRotate: false,
-    rotateControl: false,
     zoomControl: false,
     attributionControl: false
   });
@@ -478,12 +433,6 @@ function initHoleSatelliteMap(courseKey, holeNum) {
     if (green.c) L.circleMarker(green.c, { radius: 6, color: "#fff", weight: 2, fillColor: "#22c55e", fillOpacity: 1 }).addTo(holeMap);
     if (green.b) L.circleMarker(green.b, { radius: 5, color: "#fff", weight: 1.5, fillColor: "#ef4444", fillOpacity: 1 }).addTo(holeMap);
   }
-
-  holeMap.on("dragstart zoomstart", (e) => {
-    if (e.originalEvent) {
-      userAdjustedMap = true;
-    }
-  });
 
   holeMap.on("click", (e) => {
     targetPos = { lat: e.latlng.lat, lng: e.latlng.lng };
@@ -500,11 +449,10 @@ function updateGpsOverlay(courseKey, holeNum) {
   const hNum = holeNum || (session.startHole + activeModal.holeIdx);
   const prefix = cKey.split("-")[0];
   const green = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || null;
-  const greenPin = green && (green.c || green.f || green.b);
 
   const targetPill = document.getElementById("target-yardage-pill");
-  const statusEl = document.getElementById("gps-status-text");
 
+  const statusEl = document.getElementById("gps-status-text");
   if (!userPos) {
     if (statusEl) statusEl.textContent = green ? "Waiting for phone GPS..." : "Green not mapped yet • Waiting for GPS";
   } else if (statusEl) {
@@ -520,25 +468,6 @@ function updateGpsOverlay(courseKey, holeNum) {
       } else {
         playerMarker.setLatLng([userPos.lat, userPos.lng]);
       }
-
-      if (greenPin) {
-        const bearing = calcBearing(userPos.lat, userPos.lng, greenPin[0], greenPin[1]);
-        if (typeof holeMap.setBearing === "function") {
-          holeMap.setBearing(-bearing);
-        }
-
-        const distYds = calcYards(userPos.lat, userPos.lng, greenPin[0], greenPin[1]);
-        if (!userAdjustedMap && distYds <= 750) {
-          const midLat = (userPos.lat + greenPin[0]) / 2;
-          const midLng = (userPos.lng + greenPin[1]) / 2;
-          const idealZoom = getZoomForYards(distYds);
-          holeMap.setView([midLat, midLng], idealZoom, { animate: false });
-        }
-      } else if (typeof holeMap.setBearing === "function") {
-        holeMap.setBearing(0);
-      }
-    } else if (typeof holeMap.setBearing === "function") {
-      holeMap.setBearing(0);
     }
 
     if (targetPos) {
@@ -566,6 +495,7 @@ function updateGpsOverlay(courseKey, holeNum) {
         }
 
         const toTargetYds = calcYards(userPos.lat, userPos.lng, targetPos.lat, targetPos.lng);
+        const greenPin = green && (green.c || green.f || green.b);
         if (greenPin && targetPill) {
           const leftYds = calcYards(targetPos.lat, targetPos.lng, greenPin[0], greenPin[1]);
           targetPill.textContent = `Target: ${toTargetYds}y (${leftYds}y left) ✕`;
@@ -706,7 +636,6 @@ function renderHoleModal() {
           <div id="hole-satellite-map"></div>
           <div class="target-yardage-pill" id="target-yardage-pill">Tap map to measure target</div>
           <div class="map-top-right-controls">
-            <button type="button" class="map-fullscreen-btn" id="recenter-map-btn">⌖ Aim</button>
             <button type="button" class="map-fullscreen-btn" id="toggle-map-fullscreen">⛶ Full</button>
           </div>
           <div class="gps-status-pill" id="gps-status-text">Locating GPS...</div>
@@ -745,12 +674,6 @@ function renderHoleModal() {
 
   overlay.querySelector("#close-hole-modal").addEventListener("click", closeHoleModal);
 
-  overlay.querySelector("#recenter-map-btn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    userAdjustedMap = false;
-    updateGpsOverlay(courseKey, holeNum);
-  });
-
   const mapWrapEl = overlay.querySelector("#hole-map-wrap");
   const fsBtn = overlay.querySelector("#toggle-map-fullscreen");
   fsBtn.addEventListener("click", (e) => {
@@ -758,10 +681,7 @@ function renderHoleModal() {
     const isFs = mapWrapEl.classList.toggle("is-fullscreen");
     fsBtn.textContent = isFs ? "✕ Exit" : "⛶ Full";
     if (holeMap) {
-      setTimeout(() => {
-        holeMap.invalidateSize();
-        updateGpsOverlay(courseKey, holeNum);
-      }, 50);
+      setTimeout(() => holeMap.invalidateSize(), 50);
     }
   });
 
