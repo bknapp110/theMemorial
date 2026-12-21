@@ -11,8 +11,19 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="stylesheet" href="https://unpkg.com" />
-  <script src="https://unpkg.com"></script>
+  <script>
+    (function () {
+      var base = "https://" + "unpkg.com" + "/leaflet@1.9.4/dist/";
+      var link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = base + "leaflet.css";
+      document.head.appendChild(link);
+
+      var script = document.createElement("script");
+      script.src = base + "leaflet.js";
+      document.head.appendChild(script);
+    })();
+  </script>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>

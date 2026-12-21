@@ -1,6 +1,10 @@
 const SUPABASE_URL = "https://" + "nkbpxrrkthjtvsqnghja" + ".supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_6Os7FyQ05EHVMW1POffQEA_eMoC1hl4";
 
+const ESRI_SAT_URL =
+  "https://" +
+  "arcgisonline.com{z}/{y}/{x}";
+
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
 }
@@ -405,10 +409,7 @@ function initHoleSatelliteMap(courseKey, holeNum) {
     attributionControl: false
   });
 
-  L.tileLayer(
-    "https://arcgisonline.com{z}/{y}/{x}"
-    { maxZoom: 19 }
-  ).addTo(holeMap);
+  L.tileLayer(ESRI_SAT_URL, { maxZoom: 19 }).addTo(holeMap);
 
   if (green) {
     if (green.f) L.circleMarker(green.f, { radius: 5, color: "#fff", weight: 1.5, fillColor: "#3b82f6", fillOpacity: 1 }).addTo(holeMap);
@@ -799,10 +800,7 @@ function initSetupGreenMapper() {
       attributionControl: false
     });
 
-    L.tileLayer(
-      "https://arcgisonline.com{z}/{y}/{x}",
-      { maxZoom: 19 }
-    ).addTo(setupMap);
+    L.tileLayer(ESRI_SAT_URL, { maxZoom: 19 }).addTo(setupMap);
 
     if (pins.f) L.circleMarker(pins.f, { radius: 6, color: "#fff", weight: 2, fillColor: "#3b82f6", fillOpacity: 1 }).addTo(setupMap);
     if (pins.c) L.circleMarker(pins.c, { radius: 7, color: "#fff", weight: 2, fillColor: "#22c55e", fillOpacity: 1 }).addTo(setupMap);
