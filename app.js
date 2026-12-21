@@ -114,6 +114,9 @@ let userPos = null;
 let gpsWatchId = null;
 let holeMap = null;
 let playerMarker = null;
+let targetMarker = null;
+let targetLine = null;
+let targetPos = null;
 let setupMap = null;
 let activePinType = "f";
 
@@ -381,10 +384,13 @@ function openHoleModal(sessionId, mIdx) {
 
 function closeHoleModal() {
   activeModal = null;
+  targetPos = null;
   if (holeMap) {
     holeMap.remove();
     holeMap = null;
     playerMarker = null;
+    targetMarker = null;
+    targetLine = null;
   }
   const existing = document.getElementById("hole-modal-overlay");
   if (existing) existing.remove();
@@ -396,12 +402,15 @@ function initHoleSatelliteMap(courseKey, holeNum) {
 
   const prefix = courseKey.split("-")[0];
   const green = (state.greenPins[prefix] && state.greenPins[prefix][holeNum]) || null;
-  const focus = (green && (green.c || green.f || green.b)) || COURSE_CENTERS[prefix] || [43.1786, -78.9936];
+  const focus = (green && (green.c || green.f || green.b)) || COURSE_CENTERS[prefix] || [43.19623, -79.02281];
 
+  targetPos = null;
   if (holeMap) {
     holeMap.remove();
     holeMap = null;
     playerMarker = null;
+    targetMarker = null;
+    targetLine = null;
   }
 
   holeMap = L.map("hole-satellite-map", {
@@ -419,6 +428,11 @@ function initHoleSatelliteMap(courseKey, holeNum) {
     if (green.b) L.circleMarker(green.b, { radius: 5, color: "#fff", weight: 1.5, fillColor: "#ef4444", fillOpacity: 1 }).addTo(holeMap);
   }
 
+  holeMap.on("click", (e) => {
+    targetPos = { lat: e.latlng.lat, lng: e.latlng.lng };
+    updateGpsOverlay(courseKey, holeNum);
+  });
+
   updateGpsOverlay(courseKey, holeNum);
 }
 
@@ -430,30 +444,76 @@ function updateGpsOverlay(courseKey, holeNum) {
   const prefix = cKey.split("-")[0];
   const green = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || null;
 
+  const mapWrap = document.querySelector("#hole-modal-overlay .hole-map-wrap");
+  let targetPill = document.getElementById("target-yardage-pill");
+  if (!targetPill && mapWrap) {
+    targetPill = document.createElement("div");
+    targetPill.id = "target-yardage-pill";
+    targetPill.className = "target-yardage-pill";
+    targetPill.textContent = "Tap map to measure target";
+    mapWrap.appendChild(targetPill);
+  }
+
   const statusEl = document.getElementById("gps-status-text");
   if (!userPos) {
     if (statusEl) statusEl.textContent = green ? "Waiting for phone GPS..." : "Green not mapped yet • Waiting for GPS";
-    return;
-  }
-
-  if (statusEl) {
+  } else if (statusEl) {
     statusEl.textContent = green ? `GPS ±${userPos.acc} yds` : `GPS ±${userPos.acc} yds (Map green in Setup)`;
   }
 
   if (holeMap && typeof L !== "undefined") {
-    if (!playerMarker) {
-      playerMarker = L.circleMarker([userPos.lat, userPos.lng], {
-        radius: 7, color: "#ffffff", weight: 2, fillColor: "#2563eb", fillOpacity: 1
-      }).addTo(holeMap);
-    } else {
-      playerMarker.setLatLng([userPos.lat, userPos.lng]);
+    if (userPos) {
+      if (!playerMarker) {
+        playerMarker = L.circleMarker([userPos.lat, userPos.lng], {
+          radius: 7, color: "#ffffff", weight: 2, fillColor: "#2563eb", fillOpacity: 1
+        }).addTo(holeMap);
+      } else {
+        playerMarker.setLatLng([userPos.lat, userPos.lng]);
+      }
+    }
+
+    if (targetPos) {
+      if (!targetMarker) {
+        targetMarker = L.circleMarker([targetPos.lat, targetPos.lng], {
+          radius: 7, color: "#ffffff", weight: 2, fillColor: "#f59e0b", fillOpacity: 1
+        }).addTo(holeMap);
+        targetMarker.on("click", (ev) => {
+          L.DomEvent.stopPropagation(ev);
+          targetPos = null;
+          if (targetMarker) { targetMarker.remove(); targetMarker = null; }
+          if (targetLine) { targetLine.remove(); targetLine = null; }
+          if (targetPill) targetPill.textContent = "Tap map to measure target";
+        });
+      } else {
+        targetMarker.setLatLng([targetPos.lat, targetPos.lng]);
+      }
+
+      if (userPos) {
+        const linePts = [[userPos.lat, userPos.lng], [targetPos.lat, targetPos.lng]];
+        if (!targetLine) {
+          targetLine = L.polyline(linePts, { color: "#fbbf24", weight: 2.5, dashArray: "6, 6" }).addTo(holeMap);
+        } else {
+          targetLine.setLatLngs(linePts);
+        }
+
+        const toTargetYds = calcYards(userPos.lat, userPos.lng, targetPos.lat, targetPos.lng);
+        const greenPin = green && (green.c || green.f || green.b);
+        if (greenPin && targetPill) {
+          const leftYds = calcYards(targetPos.lat, targetPos.lng, greenPin[0], greenPin[1]);
+          targetPill.textContent = `Target: ${toTargetYds}y (${leftYds}y left) ✕`;
+        } else if (targetPill) {
+          targetPill.textContent = `Target: ${toTargetYds}y ✕`;
+        }
+      } else if (targetPill) {
+        targetPill.textContent = "Target pinned • Waiting for GPS ✕";
+      }
     }
   }
 
   const fEl = document.getElementById("gps-front");
   const cEl = document.getElementById("gps-center");
   const bEl = document.getElementById("gps-back");
-  if (green && fEl && cEl && bEl) {
+  if (userPos && green && fEl && cEl && bEl) {
     fEl.textContent = green.f ? calcYards(userPos.lat, userPos.lng, green.f[0], green.f[1]) + "y" : "--";
     cEl.textContent = green.c ? calcYards(userPos.lat, userPos.lng, green.c[0], green.c[1]) + "y" : "--";
     bEl.textContent = green.b ? calcYards(userPos.lat, userPos.lng, green.b[0], green.b[1]) + "y" : "--";
@@ -786,7 +846,7 @@ function initSetupGreenMapper() {
     const prefix = cSel.value;
     const hNum = parseInt(hSel.value, 10);
     const pins = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || {};
-    const center = (pins.c || pins.f || pins.b) || COURSE_CENTERS[prefix] || [43.1786, -78.9936];
+    const center = (pins.c || pins.f || pins.b) || COURSE_CENTERS[prefix] || [43.19623, -79.02281];
 
     const prevCenter = setupMap && keepView ? setupMap.getCenter() : center;
     const prevZoom = setupMap && keepView ? setupMap.getZoom() : ((pins.c || pins.f || pins.b) ? 18 : 16);
@@ -818,7 +878,6 @@ function initSetupGreenMapper() {
         Number(e.latlng.lng.toFixed(6))
       ];
 
-      // Auto-advance pin selector: Front -> Center -> Back
       const order = ["f", "c", "b"];
       const nextIdx = (order.indexOf(activePinType) + 1) % 3;
       activePinType = order[nextIdx];
