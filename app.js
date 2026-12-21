@@ -1010,25 +1010,31 @@ function initSetupGreenMapper() {
     }
   }
 
-  // Inject Center Pin Coordinate Bar right above the Setup map
+  // Always show Center Pin Coordinate Bar right above the Setup map
   if (mapDiv && !document.getElementById("center-coord-bar")) {
     const coordBar = document.createElement("div");
     coordBar.id = "center-coord-bar";
     coordBar.style.cssText = "display:flex; gap:6px; margin:8px 0;";
     coordBar.innerHTML = `
-      <input type="text" id="center-coord-input" placeholder="Center Pin Lat, Lng (e.g. 43.16694, -78.66833)" style="flex:1; margin:0; padding:8px 10px; font-size:14px;" />
-      <button type="button" id="set-center-coord-btn" style="padding:0 12px; border:none; border-radius:8px; background:var(--green); color:#fff; font-weight:800; font-size:13px; cursor:pointer; white-space:nowrap;">Set Center</button>
+      <input type="text" id="center-coord-input" placeholder="Hole 1 Center Lat, Lng" style="flex:1; min-width:0; margin:0; padding:8px 10px; font-size:14px;" />
+      <button type="button" id="paste-center-coord-btn" style="padding:0 10px; border:1px solid var(--border); border-radius:8px; background:#f8fafc; color:#0f172a; font-weight:800; font-size:12px; cursor:pointer; white-space:nowrap;">Paste & Set</button>
+      <button type="button" id="set-center-coord-btn" style="padding:0 12px; border:none; border-radius:8px; background:var(--green); color:#fff; font-weight:800; font-size:12px; cursor:pointer; white-space:nowrap;">Set</button>
     `;
     mapDiv.parentNode.insertBefore(coordBar, mapDiv);
   }
 
-  const syncCenterCoordInput = () => {
+  const syncCenterCoordInput = (shouldFocus = false) => {
     const inp = document.getElementById("center-coord-input");
     if (!inp) return;
     const prefix = cSel.value;
     const hNum = parseInt(hSel.value, 10);
     const pins = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || {};
+    inp.placeholder = `Hole ${hNum} Center Lat, Lng`;
     inp.value = pins.c ? `${pins.c[0]}, ${pins.c[1]}` : "";
+    if (shouldFocus) {
+      inp.focus();
+      if (inp.value) inp.select();
+    }
   };
 
   const refreshSetupMap = (keepView = false) => {
@@ -1087,7 +1093,7 @@ function initSetupGreenMapper() {
       ];
       state.greenPins[prefix][hNum].zoom = setupMap.getZoom();
 
-      syncCenterCoordInput();
+      syncCenterCoordInput(false);
 
       const order = ["f", "c", "b"];
       const nextIdx = (order.indexOf(activePinType) + 1) % 3;
@@ -1103,10 +1109,10 @@ function initSetupGreenMapper() {
     });
   };
 
-  const applyCenterCoords = async () => {
+  const applyCenterCoords = async (overrideText) => {
     const inp = document.getElementById("center-coord-input");
     if (!inp) return;
-    const raw = inp.value.trim();
+    const raw = (typeof overrideText === "string" ? overrideText : inp.value).trim();
     const parts = raw.split(/[\s,]+/).map(Number).filter(n => !isNaN(n));
     if (parts.length < 2 || Math.abs(parts[0]) > 90 || Math.abs(parts[1]) > 180) {
       alert("Enter valid coordinates like: 43.16694, -78.66833");
@@ -1127,16 +1133,35 @@ function initSetupGreenMapper() {
       b.classList.toggle("active", b.dataset.pin === "f");
     });
 
-    syncCenterCoordInput();
+    syncCenterCoordInput(false);
     refreshSetupMap(false);
     statusEl.textContent = `Hole ${hNum}: Saving Center pin...`;
     await saveState();
     statusEl.textContent = `Hole ${hNum}: Center Saved ✓ • Zoom 18`;
   };
 
+  const pasteBtn = document.getElementById("paste-center-coord-btn");
   const setCenterBtn = document.getElementById("set-center-coord-btn");
   const centerInp = document.getElementById("center-coord-input");
-  if (setCenterBtn) setCenterBtn.onclick = applyCenterCoords;
+
+  if (pasteBtn) {
+    pasteBtn.onclick = async () => {
+      try {
+        const clipText = await navigator.clipboard.readText();
+        if (clipText) {
+          centerInp.value = clipText.trim();
+          await applyCenterCoords(clipText);
+        } else {
+          centerInp.focus();
+        }
+      } catch (err) {
+        centerInp.focus();
+        if (centerInp.value) centerInp.select();
+      }
+    };
+  }
+
+  if (setCenterBtn) setCenterBtn.onclick = () => applyCenterCoords();
   if (centerInp) {
     centerInp.onkeydown = (e) => {
       if (e.key === "Enter") {
@@ -1162,21 +1187,21 @@ function initSetupGreenMapper() {
     document.querySelectorAll(".pin-mode-btn").forEach(b => {
       b.classList.toggle("active", b.dataset.pin === "f");
     });
-    syncCenterCoordInput();
+    syncCenterCoordInput(false);
     refreshSetupMap(true);
     await saveState();
   };
 
   cSel.onchange = () => {
-    syncCenterCoordInput();
+    syncCenterCoordInput(true);
     refreshSetupMap(false);
   };
   hSel.onchange = () => {
-    syncCenterCoordInput();
+    syncCenterCoordInput(true);
     refreshSetupMap(false);
   };
 
-  syncCenterCoordInput();
+  syncCenterCoordInput(false);
   setTimeout(() => refreshSetupMap(false), 50);
 }
 
