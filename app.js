@@ -261,43 +261,65 @@ function smoothClosedPolygon(points, iterations = 3) {
 }
 
 function applyHalftoneMask(map, layer) {
-  if (!map || !layer || !layer._path) return;
-  const svg = map.getPanes().overlayPane.querySelector("svg");
-  if (!svg) return;
-  const ns = "http://w3.org";
-  let defs = svg.querySelector("defs");
-  if (!defs) {
-    defs = document.createElementNS(ns, "defs");
-    svg.insertBefore(defs, svg.firstChild);
+  if (!map || !layer) return;
+  const attachPattern = () => {
+    const path = layer._path;
+    const svg = path && path.ownerSVGElement;
+    if (!path || !svg) return;
+
+    const ns = svg.namespaceURI;
+    let defs = svg.querySelector("defs");
+    if (!defs) {
+      defs = document.createElementNS(ns, "defs");
+      svg.insertBefore(defs, svg.firstChild);
+    }
+
+    const patId = "hole-halftone-pat";
+    if (!svg.querySelector("#" + patId)) {
+      const pat = document.createElementNS(ns, "pattern");
+      pat.setAttribute("id", patId);
+      pat.setAttribute("width", "8");
+      pat.setAttribute("height", "8");
+      pat.setAttribute("patternUnits", "userSpaceOnUse");
+      pat.setAttribute("patternTransform", "rotate(45)");
+
+      const bg = document.createElementNS(ns, "rect");
+      bg.setAttribute("width", "8");
+      bg.setAttribute("height", "8");
+      bg.setAttribute("fill", "#0b1912");
+      bg.setAttribute("fill-opacity", "0.18");
+
+      const dot = document.createElementNS(ns, "circle");
+      dot.setAttribute("cx", "4");
+      dot.setAttribute("cy", "4");
+      dot.setAttribute("r", "2.4");
+      dot.setAttribute("fill", "#050d09");
+      dot.setAttribute("fill-opacity", "0.92");
+
+      pat.appendChild(bg);
+      pat.appendChild(dot);
+      defs.appendChild(pat);
+    }
+
+    const desiredFill = `url(#${patId})`;
+    if (path.getAttribute("fill") !== desiredFill) {
+      path.setAttribute("fill", desiredFill);
+    }
+    if (path.getAttribute("fill-opacity") !== "1") {
+      path.setAttribute("fill-opacity", "1");
+    }
+  };
+
+  attachPattern();
+  setTimeout(attachPattern, 50);
+
+  if (layer._path && !layer._halftoneObserver) {
+    layer._halftoneObserver = new MutationObserver(attachPattern);
+    layer._halftoneObserver.observe(layer._path, {
+      attributes: true,
+      attributeFilter: ["fill", "fill-opacity"]
+    });
   }
-  const patId = "hole-halftone-pat";
-  if (!svg.querySelector("#" + patId)) {
-    const pat = document.createElementNS(ns, "pattern");
-    pat.setAttribute("id", patId);
-    pat.setAttribute("width", "6");
-    pat.setAttribute("height", "6");
-    pat.setAttribute("patternUnits", "userSpaceOnUse");
-    pat.setAttribute("patternTransform", "rotate(45)");
-
-    const bg = document.createElementNS(ns, "rect");
-    bg.setAttribute("width", "6");
-    bg.setAttribute("height", "6");
-    bg.setAttribute("fill", "#0b1912");
-    bg.setAttribute("fill-opacity", "0.35");
-
-    const dot = document.createElementNS(ns, "circle");
-    dot.setAttribute("cx", "3");
-    dot.setAttribute("cy", "3");
-    dot.setAttribute("r", "1.75");
-    dot.setAttribute("fill", "#0b1912");
-    dot.setAttribute("fill-opacity", "0.88");
-
-    pat.appendChild(bg);
-    pat.appendChild(dot);
-    defs.appendChild(pat);
-  }
-  layer._path.setAttribute("fill", `url(#${patId})`);
-  layer._path.setAttribute("fill-opacity", "1");
 }
 
 function calcYards(lat1, lon1, lat2, lon2) {
@@ -592,7 +614,7 @@ function initHoleSatelliteMap(courseKey, holeNum) {
 
   L.tileLayer(SAT_TILE_URL, { maxZoom: 20 }).addTo(holeMap);
 
-  // Smooth the irregular hole boundary and apply a halftone mask outside it
+  // Smooth the irregular hole boundary and apply a locked halftone dot mask outside it
   if (green && Array.isArray(green.poly) && green.poly.length >= 3) {
     const smoothPoly = smoothClosedPolygon(green.poly, 3);
     const worldOuter = [
@@ -604,9 +626,9 @@ function initHoleSatelliteMap(courseKey, holeNum) {
     const maskLayer = L.polygon([worldOuter, smoothPoly], {
       color: "#4ade80",
       weight: 2,
-      opacity: 0.75,
+      opacity: 0.85,
       fillColor: "#0b1912",
-      fillOpacity: 0.65,
+      fillOpacity: 0.45,
       interactive: false
     }).addTo(holeMap);
 
