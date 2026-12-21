@@ -18,9 +18,9 @@ const HEADERS = {
 };
 
 const COURSE_CENTERS = {
-  "shs": [43.1786, -78.9936], // Seneca Hickory Stick (Lewiston, NY)
-  "hh":  [42.7681, -78.7381], // Harvest Hill (Orchard Park, NY)
-  "th":  [43.0056, -78.1517]  // Terry Hills (Batavia, NY)
+  "shs": [43.19623, -79.02281], // Seneca Hickory Stick (Lewiston, NY)
+  "hh":  [42.76780, -78.73750], // Harvest Hill (Orchard Park, NY)
+  "th":  [43.00640, -78.15190]  // Terry Hills (Batavia, NY)
 };
 
 const COURSES = {
