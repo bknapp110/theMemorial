@@ -1,6 +1,6 @@
 {
-  "name": "Golf Cup Live Tracker",
-  "short_name": "Golf Cup",
+  "name": "theMemorial",
+  "short_name": "theMemorial",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0b2518",

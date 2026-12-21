@@ -11,6 +11,12 @@ const HEADERS = {
   "Content-Type": "application/json"
 };
 
+const COURSE_CENTERS = {
+  "shs": [43.1786, -78.9936], // Seneca Hickory Stick (Lewiston, NY)
+  "hh":  [42.7681, -78.7381], // Harvest Hill (Orchard Park, NY)
+  "th":  [43.0056, -78.1517]  // Terry Hills (Batavia, NY)
+};
+
 const COURSES = {
   "shs-black": {
     name: "Seneca Hickory Stick - Black",
@@ -97,6 +103,14 @@ let state = null;
 let pollTimer = null;
 let activeModal = null;
 
+// GPS & Leaflet Map State
+let userPos = null;
+let gpsWatchId = null;
+let holeMap = null;
+let playerMarker = null;
+let setupMap = null;
+let activePinType = "f";
+
 function defaultState() {
   const blank = () => Array(9).fill("");
   return {
@@ -106,6 +120,7 @@ function defaultState() {
     monCourse: "hh-gold",
     playersA: ["Bryan", "Gian", "Junke", "Nick"],
     playersB: ["Chris", "Rob", "Shaw", "Musto"],
+    greenPins: { shs: {}, hh: {}, th: {} },
     matches: {
       "sun-f9": [
         { aPlayers: [0, 1], bPlayers: [0, 1], scoresA: blank(), scoresB: blank() },
@@ -127,6 +142,44 @@ function defaultState() {
       ]
     }
   };
+}
+
+function ensureGreenPins() {
+  if (!state.greenPins) state.greenPins = { shs: {}, hh: {}, th: {} };
+  ["shs", "hh", "th"].forEach(k => {
+    if (!state.greenPins[k]) state.greenPins[k] = {};
+  });
+}
+
+function calcYards(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  const meters = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(meters * 1.09361);
+}
+
+function startGpsTracking() {
+  if (!("geolocation" in navigator) || gpsWatchId !== null) return;
+  gpsWatchId = navigator.geolocation.watchPosition(
+    (pos) => {
+      userPos = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        acc: Math.round(pos.coords.accuracy * 1.09361)
+      };
+      if (activeModal) updateGpsOverlay();
+    },
+    (err) => {
+      const statusEl = document.getElementById("gps-status-text");
+      if (statusEl) statusEl.textContent = "GPS unavailable: " + err.message;
+    },
+    { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+  );
 }
 
 function calcMatch(scoresA, scoresB) {
@@ -202,6 +255,7 @@ async function saveSingleScore(sessionId, mIdx, side, holeIdx, val) {
     const latest = await fetchRoomData(currentRoom);
     if (latest) {
       state = latest;
+      ensureGreenPins();
     }
     state.matches[sessionId][mIdx][side][holeIdx] = val;
     renderAll();
@@ -216,6 +270,7 @@ async function clearHoleScore(sessionId, mIdx, holeIdx) {
     const latest = await fetchRoomData(currentRoom);
     if (latest) {
       state = latest;
+      ensureGreenPins();
     }
     state.matches[sessionId][mIdx].scoresA[holeIdx] = "";
     state.matches[sessionId][mIdx].scoresB[holeIdx] = "";
@@ -242,6 +297,7 @@ async function connectRoom(code) {
       await saveState();
     } else {
       state = existing;
+      ensureGreenPins();
     }
     renderAll();
 
@@ -252,6 +308,7 @@ async function connectRoom(code) {
         const latest = await fetchRoomData(currentRoom);
         if (latest && JSON.stringify(latest) !== JSON.stringify(state)) {
           state = latest;
+          ensureGreenPins();
           renderAll();
         }
       } catch (e) {}
@@ -263,6 +320,7 @@ async function connectRoom(code) {
 
 function renderAll() {
   if (!state) return;
+  ensureGreenPins();
   let totalA = 0;
   let totalB = 0;
   let projTotalA = 0;
@@ -317,8 +375,86 @@ function openHoleModal(sessionId, mIdx) {
 
 function closeHoleModal() {
   activeModal = null;
+  if (holeMap) {
+    holeMap.remove();
+    holeMap = null;
+    playerMarker = null;
+  }
   const existing = document.getElementById("hole-modal-overlay");
   if (existing) existing.remove();
+}
+
+function initHoleSatelliteMap(courseKey, holeNum) {
+  if (typeof L === "undefined") return;
+  startGpsTracking();
+
+  const prefix = courseKey.split("-")[0];
+  const green = (state.greenPins[prefix] && state.greenPins[prefix][holeNum]) || null;
+  const focus = (green && (green.c || green.f || green.b)) || COURSE_CENTERS[prefix] || [43.1786, -78.9936];
+
+  if (holeMap) {
+    holeMap.remove();
+    holeMap = null;
+    playerMarker = null;
+  }
+
+  holeMap = L.map("hole-satellite-map", {
+    center: focus,
+    zoom: green && (green.c || green.f || green.b) ? 18 : 16,
+    zoomControl: false,
+    attributionControl: false
+  });
+
+  L.tileLayer(
+    "https://arcgisonline.com{z}/{y}/{x}"
+    { maxZoom: 19 }
+  ).addTo(holeMap);
+
+  if (green) {
+    if (green.f) L.circleMarker(green.f, { radius: 5, color: "#fff", weight: 1.5, fillColor: "#3b82f6", fillOpacity: 1 }).addTo(holeMap);
+    if (green.c) L.circleMarker(green.c, { radius: 6, color: "#fff", weight: 2, fillColor: "#22c55e", fillOpacity: 1 }).addTo(holeMap);
+    if (green.b) L.circleMarker(green.b, { radius: 5, color: "#fff", weight: 1.5, fillColor: "#ef4444", fillOpacity: 1 }).addTo(holeMap);
+  }
+
+  updateGpsOverlay(courseKey, holeNum);
+}
+
+function updateGpsOverlay(courseKey, holeNum) {
+  if (!activeModal || !state) return;
+  const session = SESSIONS.find(s => s.id === activeModal.sessionId);
+  const cKey = courseKey || (session.day === "sun" ? (state.sunCourse || "shs-white") : (state.monCourse || "hh-gold"));
+  const hNum = holeNum || (session.startHole + activeModal.holeIdx);
+  const prefix = cKey.split("-")[0];
+  const green = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || null;
+
+  const statusEl = document.getElementById("gps-status-text");
+  if (!userPos) {
+    if (statusEl) statusEl.textContent = green ? "Waiting for phone GPS..." : "Green not mapped yet • Waiting for GPS";
+    return;
+  }
+
+  if (statusEl) {
+    statusEl.textContent = green ? `GPS ±${userPos.acc} yds` : `GPS ±${userPos.acc} yds (Map green in Setup)`;
+  }
+
+  if (holeMap && typeof L !== "undefined") {
+    if (!playerMarker) {
+      playerMarker = L.circleMarker([userPos.lat, userPos.lng], {
+        radius: 7, color: "#ffffff", weight: 2, fillColor: "#2563eb", fillOpacity: 1
+      }).addTo(holeMap);
+    } else {
+      playerMarker.setLatLng([userPos.lat, userPos.lng]);
+    }
+  }
+
+  const fEl = document.getElementById("gps-front");
+  const cEl = document.getElementById("gps-center");
+  const bEl = document.getElementById("gps-back");
+  if (green && fEl && cEl && bEl) {
+    fEl.textContent = green.f ? calcYards(userPos.lat, userPos.lng, green.f[0], green.f[1]) + "y" : "--";
+    cEl.textContent = green.c ? calcYards(userPos.lat, userPos.lng, green.c[0], green.c[1]) + "y" : "--";
+    bEl.textContent = green.b ? calcYards(userPos.lat, userPos.lng, green.b[0], green.b[1]) + "y" : "--";
+  }
 }
 
 function renderHoleModal() {
@@ -420,6 +556,26 @@ function renderHoleModal() {
         <div class="big-hole-title">Hole ${holeNum}</div>
         <div class="big-hole-meta">Par ${holePar} • ${ydsList[holeIdx]} Yards</div>
 
+        <div class="gps-bar">
+          <div>
+            <div class="gps-cell-label">FRONT</div>
+            <div class="gps-cell-val" id="gps-front">--</div>
+          </div>
+          <div>
+            <div class="gps-cell-label">CENTER</div>
+            <div class="gps-cell-val center-pin" id="gps-center">--</div>
+          </div>
+          <div>
+            <div class="gps-cell-label">BACK</div>
+            <div class="gps-cell-val" id="gps-back">--</div>
+          </div>
+        </div>
+
+        <div class="hole-map-wrap">
+          <div id="hole-satellite-map"></div>
+          <div class="gps-status-pill" id="gps-status-text">Locating GPS...</div>
+        </div>
+
         <div class="big-score-row">
           <div class="big-team-col">
             <label style="color:var(--team-a)">${namesA}</label>
@@ -505,6 +661,8 @@ function renderHoleModal() {
       await saveSingleScore(sessionId, mIdx, side, holeIdx, val);
     });
   });
+
+  initHoleSatelliteMap(courseKey, holeNum);
 }
 
 function renderMatches() {
@@ -535,7 +693,7 @@ function renderMatches() {
     card.className = "card";
     card.innerHTML = `
       <div class="match-header">
-        <div class="match-players clickable" title="Tap for single-hole scorecard">
+        <div class="match-players clickable" title="Tap for GPS & single-hole scorecard">
           <div style="color:var(--team-a)">${namesA}</div>
           <div style="color:var(--team-b)">${namesB}</div>
         </div>
@@ -609,6 +767,94 @@ function populateCourseAndTee(courseSelId, teeSelId, savedKey) {
   courseSel.onchange = () => fillTees("");
 }
 
+function initSetupGreenMapper() {
+  if (typeof L === "undefined") return;
+  const cSel = document.getElementById("map-course-select");
+  const hSel = document.getElementById("map-hole-select");
+  const statusEl = document.getElementById("setup-map-status");
+
+  if (hSel.options.length === 0) {
+    for (let h = 1; h <= 18; h++) {
+      hSel.appendChild(new Option(`Hole ${h}`, h));
+    }
+  }
+
+  const refreshSetupMap = (keepView = false) => {
+    const prefix = cSel.value;
+    const hNum = parseInt(hSel.value, 10);
+    const pins = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || {};
+    const center = (pins.c || pins.f || pins.b) || COURSE_CENTERS[prefix] || [43.1786, -78.9936];
+
+    const prevCenter = setupMap && keepView ? setupMap.getCenter() : center;
+    const prevZoom = setupMap && keepView ? setupMap.getZoom() : ((pins.c || pins.f || pins.b) ? 18 : 16);
+
+    if (setupMap) {
+      setupMap.remove();
+      setupMap = null;
+    }
+
+    setupMap = L.map("setup-satellite-map", {
+      center: prevCenter,
+      zoom: prevZoom,
+      attributionControl: false
+    });
+
+    L.tileLayer(
+      "https://arcgisonline.com{z}/{y}/{x}",
+      { maxZoom: 19 }
+    ).addTo(setupMap);
+
+    if (pins.f) L.circleMarker(pins.f, { radius: 6, color: "#fff", weight: 2, fillColor: "#3b82f6", fillOpacity: 1 }).addTo(setupMap);
+    if (pins.c) L.circleMarker(pins.c, { radius: 7, color: "#fff", weight: 2, fillColor: "#22c55e", fillOpacity: 1 }).addTo(setupMap);
+    if (pins.b) L.circleMarker(pins.b, { radius: 6, color: "#fff", weight: 2, fillColor: "#ef4444", fillOpacity: 1 }).addTo(setupMap);
+
+    const count = ["f", "c", "b"].filter(k => pins[k]).length;
+    statusEl.textContent = `Hole ${hNum}: ${count}/3 pins set`;
+
+    setupMap.on("click", (e) => {
+      if (!state.greenPins[prefix][hNum]) state.greenPins[prefix][hNum] = {};
+      state.greenPins[prefix][hNum][activePinType] = [
+        Number(e.latlng.lat.toFixed(6)),
+        Number(e.latlng.lng.toFixed(6))
+      ];
+
+      // Auto-advance pin selector: Front -> Center -> Back
+      const order = ["f", "c", "b"];
+      const nextIdx = (order.indexOf(activePinType) + 1) % 3;
+      activePinType = order[nextIdx];
+      document.querySelectorAll(".pin-mode-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.pin === activePinType);
+      });
+
+      refreshSetupMap(true);
+    });
+  };
+
+  document.querySelectorAll(".pin-mode-btn").forEach(btn => {
+    btn.onclick = () => {
+      activePinType = btn.dataset.pin;
+      document.querySelectorAll(".pin-mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    };
+  });
+
+  document.getElementById("clear-green-pins-btn").onclick = () => {
+    const prefix = cSel.value;
+    const hNum = parseInt(hSel.value, 10);
+    if (state.greenPins[prefix]) delete state.greenPins[prefix][hNum];
+    activePinType = "f";
+    document.querySelectorAll(".pin-mode-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.pin === "f");
+    });
+    refreshSetupMap(true);
+  };
+
+  cSel.onchange = () => refreshSetupMap(false);
+  hSel.onchange = () => refreshSetupMap(false);
+
+  setTimeout(() => refreshSetupMap(false), 50);
+}
+
 function renderSetup() {
   populateCourseAndTee("sun-course-select", "sun-tee-select", state.sunCourse || "shs-white");
   populateCourseAndTee("mon-course-select", "mon-tee-select", state.monCourse || "hh-gold");
@@ -661,6 +907,8 @@ function renderSetup() {
     });
     editor.appendChild(card);
   });
+
+  initSetupGreenMapper();
 }
 
 document.getElementById("join-btn").addEventListener("click", () => {
@@ -698,7 +946,7 @@ document.getElementById("save-setup-btn").addEventListener("click", async () => 
   });
 
   await saveState();
-  alert("Courses, Rosters & Lineups Saved!");
+  alert("Courses, Rosters, Lineups & GPS Saved!");
 });
 
 if (currentRoom) {

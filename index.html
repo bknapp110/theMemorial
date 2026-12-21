@@ -7,21 +7,22 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Golf Cup Live Tracker</title>
+  <title>theMemorial</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <script src="https://unpkg.com"></script>
   <link rel="stylesheet" href="./style.css" />
 </head>
-
 <body>
 
   <!-- JOIN SCREEN -->
   <div id="join-screen" class="screen">
     <div class="card center">
-      <h1 style="margin-top:0; color:var(--green);">⛳ Golf Cup Live</h1>
+      <h1 style="margin-top:0; color:var(--green);">⛳ theMemorial</h1>
       <p style="color:#64748b; font-size:14px;">Enter your tournament room code to join or create a live leaderboard.</p>
-      <input type="text" id="room-code-input" placeholder="e.g. CUP2027" autocapitalize="characters" />
+      <input type="text" id="room-code-input" placeholder="e.g. MEM2027" autocapitalize="characters" />
       <button id="join-btn" class="primary-btn">Enter Room</button>
     </div>
   </div>
@@ -95,8 +96,32 @@
 
       <div id="pairings-editor"></div>
 
+      <!-- MAP GREENS GPS TOOL -->
+      <div class="card">
+        <h3 style="margin-top:0;">📍 Map Greens (Satellite GPS)</h3>
+        <p style="font-size:12px; color:#64748b; margin-top:-4px;">Select a course and hole, then tap the satellite map to set Front, Center, and Back green pins.</p>
+        <div class="grid-2">
+          <select id="map-course-select">
+            <option value="shs">Seneca Hickory Stick</option>
+            <option value="hh">Harvest Hill</option>
+            <option value="th">Terry Hills</option>
+          </select>
+          <select id="map-hole-select"></select>
+        </div>
+        <div class="pin-mode-bar">
+          <button type="button" class="pin-mode-btn active" data-pin="f">1. Front (Blue)</button>
+          <button type="button" class="pin-mode-btn" data-pin="c">2. Center (Green)</button>
+          <button type="button" class="pin-mode-btn" data-pin="b">3. Back (Red)</button>
+        </div>
+        <div class="hole-map-wrap">
+          <div id="setup-satellite-map"></div>
+          <div class="gps-status-pill" id="setup-map-status">Tap map to drop pin</div>
+        </div>
+        <button type="button" id="clear-green-pins-btn" class="clear-hole-btn" style="margin-bottom:0;">Reset Pins for This Hole</button>
+      </div>
+
       <div style="padding:0 12px;">
-        <button id="save-setup-btn" class="primary-btn">Save Courses, Rosters & Lineups</button>
+        <button id="save-setup-btn" class="primary-btn">Save Courses, Rosters, Lineups & GPS</button>
       </div>
     </section>
   </div>
