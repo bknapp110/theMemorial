@@ -14,168 +14,168 @@ const HEADERS = {
 };
 
 const COURSE_CENTERS = {
-  "shs":  [43.19623, -79.02281], // Seneca Hickory Stick (Lewiston, NY)
-  "hh":   [42.76780, -78.73750], // Harvest Hill (Orchard Park, NY)
-  "th":   [43.00640, -78.15190], // Terry Hills (Batavia, NY)
-  "wbns": [43.16694, -78.66833], // Willowbrook North/South (Lockport, NY)
-  "wbnw": [43.16694, -78.66833], // Willowbrook North/West (Lockport, NY)
-  "wbsw": [43.16694, -78.66833]  // Willowbrook South/West (Lockport, NY)
+  "shs":  [ 43.19623, -79.02281 ], // Seneca Hickory Stick (Lewiston, NY)
+  "hh":   [ 42.76780, -78.73750 ], // Harvest Hill (Orchard Park, NY)
+  "th":   [ 43.00640, -78.15190 ], // Terry Hills (Batavia, NY)
+  "wbns": [ 43.16694, -78.66833 ], // Willowbrook North/South (Lockport, NY)
+  "wbnw": [ 43.16694, -78.66833 ], // Willowbrook North/West (Lockport, NY)
+  "wbsw": [ 43.16694, -78.66833 ]  // Willowbrook South/West (Lockport, NY)
 };
 
 const COURSES = {
   "shs-black": {
     name: "Seneca Hickory Stick - Black",
-    f9Yds: [399, 620, 207, 435, 400, 420, 342, 546, 152],
-    b9Yds: [444, 164, 496, 196, 580, 380, 216, 392, 578],
-    f9Par: [4, 5, 3, 4, 4, 4, 4, 5, 3],
-    b9Par: [4, 3, 5, 3, 5, 4, 3, 4, 5]
+    f9Yds: [ 399, 620, 207, 435, 400, 420, 342, 546, 152 ],
+    b9Yds: [ 444, 164, 496, 196, 580, 380, 216, 392, 578 ],
+    f9Par: [ 4, 5, 3, 4, 4, 4, 4, 5, 3 ],
+    b9Par: [ 4, 3, 5, 3, 5, 4, 3, 4, 5 ]
   },
   "shs-blue": {
     name: "Seneca Hickory Stick - Blue",
-    f9Yds: [375, 610, 178, 414, 366, 403, 324, 516, 146],
-    b9Yds: [420, 144, 476, 167, 553, 370, 201, 384, 559],
-    f9Par: [4, 5, 3, 4, 4, 4, 4, 5, 3],
-    b9Par: [4, 3, 5, 3, 5, 4, 3, 4, 5]
+    f9Yds: [ 375, 610, 178, 414, 366, 403, 324, 516, 146 ],
+    b9Yds: [ 420, 144, 476, 167, 553, 370, 201, 384, 559 ],
+    f9Par: [ 4, 5, 3, 4, 4, 4, 4, 5, 3 ],
+    b9Par: [ 4, 3, 5, 3, 5, 4, 3, 4, 5 ]
   },
   "shs-white": {
     name: "Seneca Hickory Stick - White",
-    f9Yds: [360, 540, 146, 408, 361, 384, 307, 490, 136],
-    b9Yds: [386, 131, 472, 157, 518, 359, 180, 373, 551],
-    f9Par: [4, 5, 3, 4, 4, 4, 4, 5, 3],
-    b9Par: [4, 3, 5, 3, 5, 4, 3, 4, 5]
+    f9Yds: [ 360, 540, 146, 408, 361, 384, 307, 490, 136 ],
+    b9Yds: [ 386, 131, 472, 157, 518, 359, 180, 373, 551 ],
+    f9Par: [ 4, 5, 3, 4, 4, 4, 4, 5, 3 ],
+    b9Par: [ 4, 3, 5, 3, 5, 4, 3, 4, 5 ]
   },
   "shs-green": {
     name: "Seneca Hickory Stick - Green",
-    f9Yds: [320, 532, 115, 379, 339, 358, 300, 480, 129],
-    b9Yds: [375, 118, 435, 136, 508, 310, 171, 360, 532],
-    f9Par: [4, 5, 3, 4, 4, 4, 4, 5, 3],
-    b9Par: [4, 3, 5, 3, 5, 4, 3, 4, 5]
+    f9Yds: [ 320, 532, 115, 379, 339, 358, 300, 480, 129 ],
+    b9Yds: [ 375, 118, 435, 136, 508, 310, 171, 360, 532 ],
+    f9Par: [ 4, 5, 3, 4, 4, 4, 4, 5, 3 ],
+    b9Par: [ 4, 3, 5, 3, 5, 4, 3, 4, 5 ]
   },
   "hh-black": {
     name: "Harvest Hill - Black",
-    f9Yds: [435, 550, 430, 405, 175, 510, 200, 360, 431],
-    b9Yds: [540, 410, 175, 575, 380, 210, 450, 230, 555],
-    f9Par: [4, 5, 4, 4, 3, 5, 3, 4, 4],
-    b9Par: [5, 4, 3, 5, 4, 3, 4, 3, 5]
+    f9Yds: [ 435, 550, 430, 405, 175, 510, 200, 360, 431 ],
+    b9Yds: [ 540, 410, 175, 575, 380, 210, 450, 230, 555 ],
+    f9Par: [ 4, 5, 4, 4, 3, 5, 3, 4, 4 ],
+    b9Par: [ 5, 4, 3, 5, 4, 3, 4, 3, 5 ]
   },
   "hh-gold": {
     name: "Harvest Hill - Gold",
-    f9Yds: [415, 463, 401, 353, 149, 475, 161, 331, 414],
-    b9Yds: [520, 385, 149, 546, 350, 187, 420, 200, 514],
-    f9Par: [4, 5, 4, 4, 3, 5, 3, 4, 4],
-    b9Par: [5, 4, 3, 5, 4, 3, 4, 3, 5]
+    f9Yds: [ 415, 463, 401, 353, 149, 475, 161, 331, 414 ],
+    b9Yds: [ 520, 385, 149, 546, 350, 187, 420, 200, 514 ],
+    f9Par: [ 4, 5, 4, 4, 3, 5, 3, 4, 4 ],
+    b9Par: [ 5, 4, 3, 5, 4, 3, 4, 3, 5 ]
   },
   "hh-silver": {
     name: "Harvest Hill - Silver",
-    f9Yds: [388, 440, 332, 330, 149, 447, 125, 311, 384],
-    b9Yds: [490, 353, 130, 450, 300, 163, 375, 165, 480],
-    f9Par: [4, 5, 4, 4, 3, 5, 3, 4, 4],
-    b9Par: [5, 4, 3, 5, 4, 3, 4, 3, 5]
+    f9Yds: [ 388, 440, 332, 330, 149, 447, 125, 311, 384 ],
+    b9Yds: [ 490, 353, 130, 450, 300, 163, 375, 165, 480 ],
+    f9Par: [ 4, 5, 4, 4, 3, 5, 3, 4, 4 ],
+    b9Par: [ 5, 4, 3, 5, 4, 3, 4, 3, 5 ]
   },
   "hh-bronze": {
     name: "Harvest Hill - Bronze",
-    f9Yds: [354, 398, 299, 290, 122, 350, 97, 269, 347],
-    b9Yds: [460, 276, 106, 424, 263, 142, 321, 138, 446],
-    f9Par: [4, 5, 4, 4, 3, 5, 3, 4, 4],
-    b9Par: [5, 4, 3, 5, 4, 3, 4, 3, 5]
+    f9Yds: [ 354, 398, 299, 290, 122, 350, 97, 269, 347 ],
+    b9Yds: [ 460, 276, 106, 424, 263, 142, 321, 138, 446 ],
+    f9Par: [ 4, 5, 4, 4, 3, 5, 3, 4, 4 ],
+    b9Par: [ 5, 4, 3, 5, 4, 3, 4, 3, 5 ]
   },
   "th-blue": {
     name: "Terry Hills (East/North) - Blue",
-    f9Yds: [341, 273, 120, 540, 162, 537, 182, 285, 504],
-    b9Yds: [366, 487, 184, 312, 132, 298, 433, 391, 502],
-    f9Par: [4, 4, 3, 5, 3, 5, 3, 4, 5],
-    b9Par: [4, 5, 3, 4, 3, 4, 4, 4, 5]
+    f9Yds: [ 341, 273, 120, 540, 162, 537, 182, 285, 504 ],
+    b9Yds: [ 366, 487, 184, 312, 132, 298, 433, 391, 502 ],
+    f9Par: [ 4, 4, 3, 5, 3, 5, 3, 4, 5 ],
+    b9Par: [ 4, 5, 3, 4, 3, 4, 4, 4, 5 ]
   },
   "th-white": {
     name: "Terry Hills (East/North) - White",
-    f9Yds: [335, 261, 112, 534, 150, 526, 172, 265, 494],
-    b9Yds: [337, 467, 155, 291, 120, 284, 404, 349, 485],
-    f9Par: [4, 4, 3, 5, 3, 5, 3, 4, 5],
-    b9Par: [4, 5, 3, 4, 3, 4, 4, 4, 5]
+    f9Yds: [ 335, 261, 112, 534, 150, 526, 172, 265, 494 ],
+    b9Yds: [ 337, 467, 155, 291, 120, 284, 404, 349, 485 ],
+    f9Par: [ 4, 4, 3, 5, 3, 5, 3, 4, 5 ],
+    b9Par: [ 4, 5, 3, 4, 3, 4, 4, 4, 5 ]
   },
   "wbns-black": {
     name: "Willowbrook (North/South) - Black",
-    f9Yds: [365, 202, 525, 162, 442, 383, 360, 363, 535],
-    b9Yds: [467, 374, 163, 534, 382, 308, 164, 516, 144],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
-    b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
+    f9Yds: [ 365, 202, 525, 162, 442, 383, 360, 363, 535 ],
+    b9Yds: [ 467, 374, 163, 534, 382, 308, 164, 516, 144 ],
+    f9Par: [ 4, 3, 5, 3, 4, 4, 4, 4, 5 ],
+    b9Par: [ 5, 4, 3, 5, 4, 4, 3, 5, 3 ]
   },
   "wbns-green": {
     name: "Willowbrook (North/South) - Green",
-    f9Yds: [350, 180, 491, 150, 427, 373, 348, 343, 521],
-    b9Yds: [455, 358, 150, 523, 364, 304, 152, 505, 130],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
-    b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
+    f9Yds: [ 350, 180, 491, 150, 427, 373, 348, 343, 521 ],
+    b9Yds: [ 455, 358, 150, 523, 364, 304, 152, 505, 130 ],
+    f9Par: [ 4, 3, 5, 3, 4, 4, 4, 4, 5 ],
+    b9Par: [ 5, 4, 3, 5, 4, 4, 3, 5, 3 ]
   },
   "wbns-white": {
     name: "Willowbrook (North/South) - White",
-    f9Yds: [330, 150, 480, 132, 406, 361, 336, 310, 493],
-    b9Yds: [442, 350, 140, 482, 337, 294, 134, 457, 113],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
-    b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
+    f9Yds: [ 330, 150, 480, 132, 406, 361, 336, 310, 493 ],
+    b9Yds: [ 442, 350, 140, 482, 337, 294, 134, 457, 113 ],
+    f9Par: [ 4, 3, 5, 3, 4, 4, 4, 4, 5 ],
+    b9Par: [ 5, 4, 3, 5, 4, 4, 3, 5, 3 ]
   },
   "wbns-yellow": {
     name: "Willowbrook (North/South) - Yellow",
-    f9Yds: [298, 140, 451, 108, 370, 321, 294, 283, 401],
-    b9Yds: [376, 319, 118, 439, 272, 260, 106, 368, 95],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
-    b9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3]
+    f9Yds: [ 298, 140, 451, 108, 370, 321, 294, 283, 401 ],
+    b9Yds: [ 376, 319, 118, 439, 272, 260, 106, 368, 95 ],
+    f9Par: [ 4, 3, 5, 3, 4, 4, 4, 4, 5 ],
+    b9Par: [ 5, 4, 3, 5, 4, 4, 3, 5, 3 ]
   },
   "wbnw-black": {
     name: "Willowbrook (North/West) - Black",
-    f9Yds: [365, 202, 525, 162, 442, 383, 360, 363, 535],
-    b9Yds: [526, 390, 380, 409, 368, 197, 164, 360, 394],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
-    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
+    f9Yds: [ 365, 202, 525, 162, 442, 383, 360, 363, 535 ],
+    b9Yds: [ 526, 390, 380, 409, 368, 197, 164, 360, 394 ],
+    f9Par: [ 4, 3, 5, 3, 4, 4, 4, 4, 5 ],
+    b9Par: [ 5, 4, 4, 4, 4, 3, 3, 4, 4 ]
   },
   "wbnw-green": {
     name: "Willowbrook (North/West) - Green",
-    f9Yds: [350, 180, 491, 150, 427, 373, 348, 343, 521],
-    b9Yds: [516, 375, 360, 401, 338, 182, 150, 344, 388],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
-    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
+    f9Yds: [ 350, 180, 491, 150, 427, 373, 348, 343, 521 ],
+    b9Yds: [ 516, 375, 360, 401, 338, 182, 150, 344, 388 ],
+    f9Par: [ 4, 3, 5, 3, 4, 4, 4, 4, 5 ],
+    b9Par: [ 5, 4, 4, 4, 4, 3, 3, 4, 4 ]
   },
   "wbnw-white": {
     name: "Willowbrook (North/West) - White",
-    f9Yds: [330, 150, 480, 132, 406, 361, 336, 310, 493],
-    b9Yds: [504, 320, 340, 353, 328, 167, 142, 333, 323],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
-    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
+    f9Yds: [ 330, 150, 480, 132, 406, 361, 336, 310, 493 ],
+    b9Yds: [ 504, 320, 340, 353, 328, 167, 142, 333, 323 ],
+    f9Par: [ 4, 3, 5, 3, 4, 4, 4, 4, 5 ],
+    b9Par: [ 5, 4, 4, 4, 4, 3, 3, 4, 4 ]
   },
   "wbnw-yellow": {
     name: "Willowbrook (North/West) - Yellow",
-    f9Yds: [298, 140, 451, 108, 370, 321, 294, 283, 401],
-    b9Yds: [451, 278, 269, 322, 272, 136, 130, 275, 307],
-    f9Par: [4, 3, 5, 3, 4, 4, 4, 4, 5],
-    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
+    f9Yds: [ 298, 140, 451, 108, 370, 321, 294, 283, 401 ],
+    b9Yds: [ 451, 278, 269, 322, 272, 136, 130, 275, 307 ],
+    f9Par: [ 4, 3, 5, 3, 4, 4, 4, 4, 5 ],
+    b9Par: [ 5, 4, 4, 4, 4, 3, 3, 4, 4 ]
   },
   "wbsw-black": {
     name: "Willowbrook (South/West) - Black",
-    f9Yds: [467, 374, 163, 534, 382, 308, 164, 516, 144],
-    b9Yds: [526, 390, 380, 409, 368, 197, 164, 360, 394],
-    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3],
-    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
+    f9Yds: [ 467, 374, 163, 534, 382, 308, 164, 516, 144 ],
+    b9Yds: [ 526, 390, 380, 409, 368, 197, 164, 360, 394 ],
+    f9Par: [ 5, 4, 3, 5, 4, 4, 3, 5, 3 ],
+    b9Par: [ 5, 4, 4, 4, 4, 3, 3, 4, 4 ]
   },
   "wbsw-green": {
     name: "Willowbrook (South/West) - Green",
-    f9Yds: [455, 358, 150, 523, 364, 304, 152, 505, 130],
-    b9Yds: [516, 375, 360, 401, 338, 182, 150, 344, 388],
-    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3],
-    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
+    f9Yds: [ 455, 358, 150, 523, 364, 304, 152, 505, 130 ],
+    b9Yds: [ 516, 375, 360, 401, 338, 182, 150, 344, 388 ],
+    f9Par: [ 5, 4, 3, 5, 4, 4, 3, 5, 3 ],
+    b9Par: [ 5, 4, 4, 4, 4, 3, 3, 4, 4 ]
   },
   "wbsw-white": {
     name: "Willowbrook (South/West) - White",
-    f9Yds: [442, 350, 140, 482, 337, 294, 134, 457, 113],
-    b9Yds: [504, 320, 340, 353, 328, 167, 142, 333, 323],
-    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3],
-    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
+    f9Yds: [ 442, 350, 140, 482, 337, 294, 134, 457, 113 ],
+    b9Yds: [ 504, 320, 340, 353, 328, 167, 142, 333, 323 ],
+    f9Par: [ 5, 4, 3, 5, 4, 4, 3, 5, 3 ],
+    b9Par: [ 5, 4, 4, 4, 4, 3, 3, 4, 4 ]
   },
   "wbsw-yellow": {
     name: "Willowbrook (South/West) - Yellow",
-    f9Yds: [376, 319, 118, 439, 272, 260, 106, 368, 95],
-    b9Yds: [451, 278, 269, 322, 272, 136, 130, 275, 307],
-    f9Par: [5, 4, 3, 5, 4, 4, 3, 5, 3],
-    b9Par: [5, 4, 4, 4, 4, 3, 3, 4, 4]
+    f9Yds: [ 376, 319, 118, 439, 272, 260, 106, 368, 95 ],
+    b9Yds: [ 451, 278, 269, 322, 272, 136, 130, 275, 307 ],
+    f9Par: [ 5, 4, 3, 5, 4, 4, 3, 5, 3 ],
+    b9Par: [ 5, 4, 4, 4, 4, 3, 3, 4, 4 ]
   }
 };
 
@@ -212,30 +212,38 @@ function defaultState() {
     teamB: "Team Fungi's",
     sunCourse: "shs-white",
     monCourse: "hh-gold",
-    playersA: ["Bryan", "Gian", "Junke", "Nick"],
-    playersB: ["Chris", "Rob", "Shaw", "Musto"],
+    playersA: [ "Bryan", "Gian", "Junke", "Nick" ],
+    playersB: [ "Chris", "Rob", "Shaw", "Musto" ],
     greenPins: { shs: {}, hh: {}, th: {}, wbns: {}, wbnw: {}, wbsw: {} },
     matches: {
       "sun-f9": [
-        { aPlayers: [0, 1], bPlayers: [0, 1], scoresA: blank(), scoresB: blank() },
-        { aPlayers: [2, 3], bPlayers: [2, 3], scoresA: blank(), scoresB: blank() }
+        { aPlayers: [ 0, 1 ], bPlayers: [ 0, 1 ], scoresA: blank(), scoresB: blank() },
+        { aPlayers: [ 2, 3 ], bPlayers: [ 2, 3 ], scoresA: blank(), scoresB: blank() }
       ],
       "sun-b9": [
-        { aPlayers: [0, 2], bPlayers: [0, 2], scoresA: blank(), scoresB: blank() },
-        { aPlayers: [1, 3], bPlayers: [1, 3], scoresA: blank(), scoresB: blank() }
+        { aPlayers: [ 0, 2 ], bPlayers: [ 0, 2 ], scoresA: blank(), scoresB: blank() },
+        { aPlayers: [ 1, 3 ], bPlayers: [ 1, 3 ], scoresA: blank(), scoresB: blank() }
       ],
       "mon-f9": [
-        { aPlayers: [0, 3], bPlayers: [0, 3], scoresA: blank(), scoresB: blank() },
-        { aPlayers: [1, 2], bPlayers: [1, 2], scoresA: blank(), scoresB: blank() }
+        { aPlayers: [ 0, 3 ], bPlayers: [ 0, 3 ], scoresA: blank(), scoresB: blank() },
+        { aPlayers: [ 1, 2 ], bPlayers: [ 1, 2 ], scoresA: blank(), scoresB: blank() }
       ],
       "mon-b9": [
-        { aPlayers: [0], bPlayers: [0], scoresA: blank(), scoresB: blank() },
-        { aPlayers: [1], bPlayers: [2], scoresA: blank(), scoresB: blank() },
-        { aPlayers: [3], bPlayers: [1], scoresA: blank(), scoresB: blank() },
-        { aPlayers: [2], bPlayers: [3], scoresA: blank(), scoresB: blank() }
+        { aPlayers: [ 0 ], bPlayers: [ 0 ], scoresA: blank(), scoresB: blank() },
+        { aPlayers: [ 1 ], bPlayers: [ 2 ], scoresA: blank(), scoresB: blank() },
+        { aPlayers: [ 3 ], bPlayers: [ 1 ], scoresA: blank(), scoresB: blank() },
+        { aPlayers: [ 2 ], bPlayers: [ 3 ], scoresA: blank(), scoresB: blank() }
       ]
     }
   };
+}
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function ensureGreenPins() {
@@ -283,6 +291,14 @@ function stopGpsTracking() {
   }
 }
 
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    stopGpsTracking();
+  } else if (activeModal) {
+    startGpsTracking();
+  }
+});
+
 function parseHoleScore(raw) {
   if (raw === null || raw === undefined) return null;
   const str = String(raw).trim().toUpperCase();
@@ -304,7 +320,6 @@ function compareHoleScores(rawA, rawB) {
   if (b < a) return -1;
   return 0;
 }
-
 function calcMatch(scoresA, scoresB) {
   let diff = 0;
   let played = 0;
@@ -394,8 +409,8 @@ function saveSingleScore(sessionId, mIdx, side, holeIdx, val) {
   }, 400);
 }
 
-
 async function clearHoleScore(sessionId, mIdx, holeIdx) {
+  isSaving = true;
   try {
     const latest = await fetchRoomData(currentRoom);
     if (latest) {
@@ -408,6 +423,8 @@ async function clearHoleScore(sessionId, mIdx, holeIdx) {
     await saveState();
   } catch (err) {
     alert("Sync error: " + err.message);
+  } finally {
+    isSaving = false;
   }
 }
 
@@ -448,7 +465,10 @@ async function connectRoom(code) {
         }
       } catch (e) {}
     }, 3000);
-
+  } catch (err) {
+    alert("Database error: " + err.message);
+  }
+}
 function renderAll() {
   if (!state) return;
   ensureGreenPins();
@@ -456,9 +476,11 @@ function renderAll() {
   let totalB = 0;
   let projTotalA = 0;
   let projTotalB = 0;
+  let totalMatches = 0;
 
   SESSIONS.forEach(s => {
     state.matches[s.id].forEach(m => {
+      totalMatches++;
       const res = calcMatch(m.scoresA || Array(9).fill(""), m.scoresB || Array(9).fill(""));
       totalA += res.ptsA;
       totalB += res.ptsB;
@@ -466,6 +488,13 @@ function renderAll() {
       projTotalB += res.projB;
     });
   });
+
+  const retainPts = totalMatches / 2;
+  const winPts = retainPts + 0.5;
+  const vsDivider = document.querySelector(".vs-divider");
+  if (vsDivider) {
+    vsDivider.innerHTML = `RETAIN: ${retainPts}<br>WIN: ${winPts}`;
+  }
 
   document.getElementById("header-team-a").textContent = state.teamA;
   document.getElementById("header-team-b").textContent = state.teamB;
@@ -521,14 +550,13 @@ function closeHoleModal() {
   if (existing) existing.remove();
 }
 
-
 function initHoleSatelliteMap(courseKey, holeNum) {
   if (typeof L === "undefined") return;
   startGpsTracking();
 
   const prefix = courseKey.split("-")[0];
   const green = (state.greenPins[prefix] && state.greenPins[prefix][holeNum]) || null;
-  const focus = (green && (green.c || green.f || green.b)) || COURSE_CENTERS[prefix] || [43.19623, -79.02281];
+  const focus = (green && (green.c || green.f || green.b)) || COURSE_CENTERS[prefix] || [ 43.19623, -79.02281 ];
   const startZoom = (green && green.zoom)
     ? parseInt(green.zoom, 10)
     : (green && (green.c || green.f || green.b) ? 17 : 16);
@@ -549,8 +577,7 @@ function initHoleSatelliteMap(courseKey, holeNum) {
     attributionControl: false
   });
 
-    L.tileLayer(SAT_TILE_URL, { maxNativeZoom: 19, maxZoom: 20 }).addTo(holeMap);
-
+  L.tileLayer(SAT_TILE_URL, { maxNativeZoom: 19, maxZoom: 20 }).addTo(holeMap);
 
   if (green) {
     if (green.f) L.circleMarker(green.f, { radius: 5, color: "#fff", weight: 1.5, fillColor: "#3b82f6", fillOpacity: 1 }).addTo(holeMap);
@@ -565,7 +592,6 @@ function initHoleSatelliteMap(courseKey, holeNum) {
 
   updateGpsOverlay(courseKey, holeNum);
 }
-
 function updateGpsOverlay(courseKey, holeNum) {
   if (!activeModal || !state) return;
   const session = SESSIONS.find(s => s.id === activeModal.sessionId);
@@ -586,17 +612,17 @@ function updateGpsOverlay(courseKey, holeNum) {
   if (holeMap && typeof L !== "undefined") {
     if (userPos) {
       if (!playerMarker) {
-        playerMarker = L.circleMarker([userPos.lat, userPos.lng], {
+        playerMarker = L.circleMarker([ userPos.lat, userPos.lng ], {
           radius: 7, color: "#ffffff", weight: 2, fillColor: "#2563eb", fillOpacity: 1
         }).addTo(holeMap);
       } else {
-        playerMarker.setLatLng([userPos.lat, userPos.lng]);
+        playerMarker.setLatLng([ userPos.lat, userPos.lng ]);
       }
     }
 
     if (targetPos) {
       if (!targetMarker) {
-        targetMarker = L.circleMarker([targetPos.lat, targetPos.lng], {
+        targetMarker = L.circleMarker([ targetPos.lat, targetPos.lng ], {
           radius: 7, color: "#ffffff", weight: 2, fillColor: "#f59e0b", fillOpacity: 1
         }).addTo(holeMap);
         targetMarker.on("click", (ev) => {
@@ -607,11 +633,11 @@ function updateGpsOverlay(courseKey, holeNum) {
           if (targetPill) targetPill.textContent = "Tap map to measure target";
         });
       } else {
-        targetMarker.setLatLng([targetPos.lat, targetPos.lng]);
+        targetMarker.setLatLng([ targetPos.lat, targetPos.lng ]);
       }
 
       if (userPos) {
-        const linePts = [[userPos.lat, userPos.lng], [targetPos.lat, targetPos.lng]];
+        const linePts = [ [ userPos.lat, userPos.lng ], [ targetPos.lat, targetPos.lng ] ];
         if (!targetLine) {
           targetLine = L.polyline(linePts, { color: "#fbbf24", weight: 2.5, dashArray: "6, 6" }).addTo(holeMap);
         } else {
@@ -657,8 +683,8 @@ function renderHoleModal() {
   const scoresB = match.scoresB || Array(9).fill("");
   const res = calcMatch(scoresA, scoresB);
 
-  const namesA = match.aPlayers.map(i => state.playersA[i]).join(" & ");
-  const namesB = match.bPlayers.map(i => state.playersB[i]).join(" & ");
+  const namesA = escapeHtml(match.aPlayers.map(i => state.playersA[i]).join(" & "));
+  const namesB = escapeHtml(match.bPlayers.map(i => state.playersB[i]).join(" & "));
   const holeNum = session.startHole + holeIdx;
   const hasAnyScore = scoresA[holeIdx] !== "" || scoresB[holeIdx] !== "";
 
@@ -702,8 +728,8 @@ function renderHoleModal() {
       const oScoresA = om.scoresA || Array(9).fill("");
       const oScoresB = om.scoresB || Array(9).fill("");
       const oRes = calcMatch(oScoresA, oScoresB);
-      const oNamesA = om.aPlayers.map(i => state.playersA[i]).join(" & ");
-      const oNamesB = om.bPlayers.map(i => state.playersB[i]).join(" & ");
+      const oNamesA = escapeHtml(om.aPlayers.map(i => state.playersA[i]).join(" & "));
+      const oNamesB = escapeHtml(om.bPlayers.map(i => state.playersB[i]).join(" & "));
       let oBadge = "status-badge";
       if (oRes.winner === "A") oBadge += " status-a";
       if (oRes.winner === "B") oBadge += " status-b";
@@ -720,7 +746,6 @@ function renderHoleModal() {
     });
     othersHtml += `</div>`;
   }
-
   overlay.innerHTML = `
     <div class="modal-sheet">
       <div class="modal-top">
@@ -817,7 +842,6 @@ function renderHoleModal() {
     }
   });
 
-
   overlay.querySelector("#clear-hole-btn").addEventListener("click", async () => {
     state.matches[sessionId][mIdx].scoresA[holeIdx] = "";
     state.matches[sessionId][mIdx].scoresB[holeIdx] = "";
@@ -847,7 +871,7 @@ function renderHoleModal() {
   });
 
   overlay.querySelectorAll(".step-btn").forEach(btn => {
-    btn.addEventListener("click", async () => {
+    btn.addEventListener("click", () => {
       const side = btn.dataset.side;
       const delta = parseInt(btn.dataset.delta, 10);
       const parsed = parseHoleScore(state.matches[sessionId][mIdx][side][holeIdx]);
@@ -870,7 +894,7 @@ function renderHoleModal() {
   });
 
   overlay.querySelectorAll(".big-score-input").forEach(inp => {
-    inp.addEventListener("change", async (e) => {
+    inp.addEventListener("change", (e) => {
       const side = e.target.dataset.side;
       const parsed = parseHoleScore(e.target.value);
       const val = parsed === null ? "" : parsed;
@@ -899,8 +923,8 @@ function renderMatches() {
     const scoresB = match.scoresB || Array(9).fill("");
     const res = calcMatch(scoresA, scoresB);
 
-    const namesA = match.aPlayers.map(i => state.playersA[i]).join(" & ");
-    const namesB = match.bPlayers.map(i => state.playersB[i]).join(" & ");
+    const namesA = escapeHtml(match.aPlayers.map(i => state.playersA[i]).join(" & "));
+    const namesB = escapeHtml(match.bPlayers.map(i => state.playersB[i]).join(" & "));
 
     let badgeClass = "status-badge";
     if (res.winner === "A") badgeClass += " status-a";
@@ -937,7 +961,7 @@ function renderMatches() {
       `;
 
       box.querySelectorAll("input").forEach(inp => {
-        inp.addEventListener("change", async (e) => {
+        inp.addEventListener("change", (e) => {
           const side = e.target.dataset.side;
           const holeIdx = parseInt(e.target.dataset.hole, 10);
           const parsed = parseHoleScore(e.target.value);
@@ -984,6 +1008,7 @@ function populateCourseAndTee(courseSelId, teeSelId, savedKey) {
   fillTees(savedKey);
   courseSel.onchange = () => fillTees("");
 }
+
 function initSetupGreenMapper() {
   if (typeof L === "undefined") return;
   const cSel = document.getElementById("map-course-select");
@@ -1008,7 +1033,7 @@ function initSetupGreenMapper() {
       const parts = raw.split(/[\s,]+/).map(Number).filter(n => !isNaN(n));
       if (parts.length >= 2 && Math.abs(parts[0]) <= 90 && Math.abs(parts[1]) <= 180) {
         if (setupMap) {
-          setupMap.setView([parts[0], parts[1]], 18);
+          setupMap.setView([ parts[0], parts[1] ], 18);
           statusEl.textContent = `Jumped to ${parts[0].toFixed(5)}, ${parts[1].toFixed(5)} • Zoom 18`;
         }
       } else {
@@ -1024,7 +1049,6 @@ function initSetupGreenMapper() {
       }
     });
   }
-
   const mapCourses = [
     { val: "shs",  label: "Seneca Hickory Stick" },
     { val: "hh",   label: "Harvest Hill" },
@@ -1051,7 +1075,7 @@ function initSetupGreenMapper() {
     const hNum = parseInt(hSel.value, 10);
     const pins = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || {};
     const hasPins = Boolean(pins.c || pins.f || pins.b);
-    const center = (pins.c || pins.f || pins.b) || COURSE_CENTERS[prefix] || [43.19623, -79.02281];
+    const center = (pins.c || pins.f || pins.b) || COURSE_CENTERS[prefix] || [ 43.19623, -79.02281 ];
     const defaultZoom = pins.zoom ? parseInt(pins.zoom, 10) : (hasPins ? 17 : 16);
 
     const prevCenter = setupMap && keepView ? setupMap.getCenter() : center;
@@ -1068,8 +1092,7 @@ function initSetupGreenMapper() {
       attributionControl: false
     });
 
-        L.tileLayer(SAT_TILE_URL, { maxNativeZoom: 19, maxZoom: 20 }).addTo(setupMap);
-
+    L.tileLayer(SAT_TILE_URL, { maxNativeZoom: 19, maxZoom: 20 }).addTo(setupMap);
 
     if (pins.f) L.circleMarker(pins.f, { radius: 6, color: "#fff", weight: 2, fillColor: "#3b82f6", fillOpacity: 1 }).addTo(setupMap);
     if (pins.c) L.circleMarker(pins.c, { radius: 7, color: "#fff", weight: 2, fillColor: "#22c55e", fillOpacity: 1 }).addTo(setupMap);
@@ -1077,7 +1100,7 @@ function initSetupGreenMapper() {
 
     const updateStatus = (extra = "") => {
       const currentPins = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || {};
-      const count = ["f", "c", "b"].filter(k => currentPins[k]).length;
+      const count = [ "f", "c", "b" ].filter(k => currentPins[k]).length;
       statusEl.textContent = `Hole ${hNum}: ${count}/3 pins • Zoom ${setupMap.getZoom()}${extra}`;
     };
 
@@ -1103,7 +1126,7 @@ function initSetupGreenMapper() {
       ];
       state.greenPins[prefix][hNum].zoom = setupMap.getZoom();
 
-      const order = ["f", "c", "b"];
+      const order = [ "f", "c", "b" ];
       const nextIdx = (order.indexOf(activePinType) + 1) % 3;
       activePinType = order[nextIdx];
       document.querySelectorAll(".pin-mode-btn").forEach(b => {
@@ -1168,7 +1191,7 @@ function renderSetup() {
       row.innerHTML = "<strong>Match " + (mIdx + 1) + "</strong><div class='grid-2' id='pair-" + s.id + "-" + mIdx + "'></div>";
       const grid = row.querySelector("#pair-" + s.id + "-" + mIdx);
 
-      ["A", "B"].forEach(side => {
+      [ "A", "B" ].forEach(side => {
         const col = document.createElement("div");
         const arr = side === "A" ? m.aPlayers : m.bPlayers;
         const roster = side === "A" ? state.playersA : state.playersB;
@@ -1222,8 +1245,8 @@ document.getElementById("save-setup-btn").addEventListener("click", async () => 
   state.monCourse = document.getElementById("mon-tee-select").value;
   state.teamA = document.getElementById("teamA-name").value || "the Memorial Men";
   state.teamB = document.getElementById("teamB-name").value || "Team Fungi's";
-  state.playersA = [0, 1, 2, 3].map(i => document.getElementById("pA" + i).value || "Player A" + (i + 1));
-  state.playersB = [0, 1, 2, 3].map(i => document.getElementById("pB" + i).value || "Player B" + (i + 1));
+  state.playersA = [ 0, 1, 2, 3 ].map(i => document.getElementById("pA" + i).value || "Player A" + (i + 1));
+  state.playersB = [ 0, 1, 2, 3 ].map(i => document.getElementById("pB" + i).value || "Player B" + (i + 1));
 
   document.querySelectorAll("#pairings-editor select").forEach(sel => {
     const sId = sel.getAttribute("data-session");
