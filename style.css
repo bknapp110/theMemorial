@@ -164,8 +164,8 @@ input, select { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid var
   bottom: max(14px, env(safe-area-inset-bottom));
 }
 
-/* Setup Pin Mode Buttons */
-.pin-mode-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+/* Setup Pin & Hole Shape Mode Buttons */
+.pin-mode-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
 .pin-mode-btn {
   padding: 8px 4px; border-radius: 8px; border: 2px solid var(--border);
   background: #f8fafc; font-size: 11px; font-weight: 800; color: #334155; cursor: pointer;
