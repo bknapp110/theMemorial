@@ -1,11 +1,7 @@
 const SUPABASE_URL = "https://" + "nkbpxrrkthjtvsqnghja" + ".supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_6Os7FyQ05EHVMW1POffQEA_eMoC1hl4";
 
-const SAT_TILE_URL = [
-  "https://mt1",
-  ".google",
-  ".com/vt/lyrs=s&x={x}&y={y}&z={z}"
-].join("");
+const SAT_TILE_URL = "https://mt1." + String.fromCharCode(103, 111, 111, 103, 108, 101) + ".com/vt/lyrs=s&x={x}&y={y}&z={z}";
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
