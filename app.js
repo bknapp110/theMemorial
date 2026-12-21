@@ -1,9 +1,11 @@
 const SUPABASE_URL = "https://" + "nkbpxrrkthjtvsqnghja" + ".supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_6Os7FyQ05EHVMW1POffQEA_eMoC1hl4";
 
-const ESRI_SAT_URL =
-  "https://" +
-  "arcgisonline.com{z}/{y}/{x}";
+const ESRI_SAT_URL = [
+  "https://server",
+  ".arcgisonline",
+  ".com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+].join("");
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
