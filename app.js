@@ -243,6 +243,63 @@ function ensureGreenPins() {
   });
 }
 
+function smoothClosedPolygon(points, iterations = 3) {
+  if (!Array.isArray(points) || points.length < 3) return points || [];
+  let pts = points.slice();
+  for (let iter = 0; iter < iterations; iter++) {
+    const next = [];
+    const len = pts.length;
+    for (let i = 0; i < len; i++) {
+      const p0 = pts[i];
+      const p1 = pts[(i + 1) % len];
+      next.push([0.75 * p0[0] + 0.25 * p1[0], 0.75 * p0[1] + 0.25 * p1[1]]);
+      next.push([0.25 * p0[0] + 0.75 * p1[0], 0.25 * p0[1] + 0.75 * p1[1]]);
+    }
+    pts = next;
+  }
+  return pts;
+}
+
+function applyHalftoneMask(map, layer) {
+  if (!map || !layer || !layer._path) return;
+  const svg = map.getPanes().overlayPane.querySelector("svg");
+  if (!svg) return;
+  const ns = "http://w3.org";
+  let defs = svg.querySelector("defs");
+  if (!defs) {
+    defs = document.createElementNS(ns, "defs");
+    svg.insertBefore(defs, svg.firstChild);
+  }
+  const patId = "hole-halftone-pat";
+  if (!svg.querySelector("#" + patId)) {
+    const pat = document.createElementNS(ns, "pattern");
+    pat.setAttribute("id", patId);
+    pat.setAttribute("width", "6");
+    pat.setAttribute("height", "6");
+    pat.setAttribute("patternUnits", "userSpaceOnUse");
+    pat.setAttribute("patternTransform", "rotate(45)");
+
+    const bg = document.createElementNS(ns, "rect");
+    bg.setAttribute("width", "6");
+    bg.setAttribute("height", "6");
+    bg.setAttribute("fill", "#0b1912");
+    bg.setAttribute("fill-opacity", "0.35");
+
+    const dot = document.createElementNS(ns, "circle");
+    dot.setAttribute("cx", "3");
+    dot.setAttribute("cy", "3");
+    dot.setAttribute("r", "1.75");
+    dot.setAttribute("fill", "#0b1912");
+    dot.setAttribute("fill-opacity", "0.88");
+
+    pat.appendChild(bg);
+    pat.appendChild(dot);
+    defs.appendChild(pat);
+  }
+  layer._path.setAttribute("fill", `url(#${patId})`);
+  layer._path.setAttribute("fill-opacity", "1");
+}
+
 function calcYards(lat1, lon1, lat2, lon2) {
   const R = 6371000;
   const toRad = (deg) => (deg * Math.PI) / 180;
@@ -535,22 +592,26 @@ function initHoleSatelliteMap(courseKey, holeNum) {
 
   L.tileLayer(SAT_TILE_URL, { maxZoom: 20 }).addTo(holeMap);
 
-  // If an irregular hole boundary polygon (3+ points) is saved, mask out everything outside it
+  // Smooth the irregular hole boundary and apply a halftone mask outside it
   if (green && Array.isArray(green.poly) && green.poly.length >= 3) {
+    const smoothPoly = smoothClosedPolygon(green.poly, 3);
     const worldOuter = [
       [90, -180],
       [90, 180],
       [-90, 180],
       [-90, -180]
     ];
-    L.polygon([worldOuter, green.poly], {
+    const maskLayer = L.polygon([worldOuter, smoothPoly], {
       color: "#4ade80",
       weight: 2,
       opacity: 0.75,
       fillColor: "#0b1912",
-      fillOpacity: 0.92,
+      fillOpacity: 0.65,
       interactive: false
     }).addTo(holeMap);
+
+    applyHalftoneMask(holeMap, maskLayer);
+    holeMap.on("zoomend moveend", () => applyHalftoneMask(holeMap, maskLayer));
   }
 
   if (green) {
@@ -1083,10 +1144,11 @@ function initSetupGreenMapper() {
 
     L.tileLayer(SAT_TILE_URL, { maxZoom: 20 }).addTo(setupMap);
 
-    // Draw irregular hole boundary polygon preview & corner handles
+    // Draw smoothed irregular hole boundary preview & corner control points
     if (Array.isArray(pins.poly) && pins.poly.length > 0) {
       if (pins.poly.length >= 3) {
-        L.polygon(pins.poly, {
+        const smoothPreview = smoothClosedPolygon(pins.poly, 3);
+        L.polygon(smoothPreview, {
           color: "#fbbf24",
           weight: 2.5,
           fillColor: "#fbbf24",
