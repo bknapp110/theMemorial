@@ -1,7 +1,7 @@
 const SUPABASE_URL = "https://" + "nkbpxrrkthjtvsqnghja" + ".supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_6Os7FyQ05EHVMW1POffQEA_eMoC1hl4";
 const SAT_TILE_URL = "https://" + "server.arcgisonline.com" + "/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
-const APP_VERSION = "v52";
+let APP_VERSION = "v52"
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
@@ -829,8 +829,19 @@ async function loadAppVersion() {
   } catch (e) {}
 }
 
+async function connectRoom(code) {
+  currentRoom = code.trim().toUpperCase();
+  if (!currentRoom) return;
+  localStorage.setItem("golfRoomCode", currentRoom);
+
+  document.getElementById("join-screen").classList.add("hidden");
+  document.getElementById("app-screen").classList.remove("hidden");
+  document.getElementById("display-room-code").textContent = `ROOM: ${currentRoom} • ${APP_VERSION}`;
+  loadAppVersion();
+
   try {
     const existing = await fetchRoomData(currentRoom);
+
     if (!existing) {
       state = defaultState();
       await saveState();
