@@ -1111,8 +1111,39 @@ function initHoleSatelliteMap(courseKey, holeNum, holePar) {
     center: focus,
     zoom: startZoom,
     zoomControl: false,
-    attributionControl: false
+    attributionControl: false,
+    dragging: !L.Browser.touch,
+    touchZoom: true
   });
+
+  if (L.Browser.touch) {
+    const mapContainer = holeMap.getContainer();
+    let twoFingerPanLast = null;
+
+    mapContainer.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        twoFingerPanLast = {
+          x: (e.touches[0].clientX + e.touches[1].clientX) / 2,
+          y: (e.touches[0].clientY + e.touches[1].clientY) / 2
+        };
+      } else {
+        twoFingerPanLast = null;
+      }
+    }, { passive: true });
+
+    mapContainer.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && twoFingerPanLast) {
+        const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        holeMap.panBy([ twoFingerPanLast.x - midX, twoFingerPanLast.y - midY ], { animate: false });
+        twoFingerPanLast = { x: midX, y: midY };
+      }
+    }, { passive: true });
+
+    mapContainer.addEventListener("touchend", () => {
+      twoFingerPanLast = null;
+    }, { passive: true });
+  }
 
   if (green && green.t && refGreen && !green.zoom) {
     const padLat = 0.00082; // ~100 yards North/South
@@ -1160,6 +1191,15 @@ function clearCarryPins() {
   if (targetPill) targetPill.textContent = "Tap front of hazard/green";
   const cBar = document.getElementById("carry-bar");
   if (cBar) cBar.classList.add("hidden");
+}
+
+function makeCarryPinIcon(num) {
+  return L.divIcon({
+    className: "",
+    html: `<div class="carry-drag-pin pin-${num}">${num}</div>`,
+    iconSize: [ 24, 24 ],
+    iconAnchor: [ 12, 12 ]
+  });
 }
 
 function updateGpsOverlay(courseKey, holeNum) {
@@ -1215,30 +1255,32 @@ function updateGpsOverlay(courseKey, holeNum) {
 
     if (targetPos) {
       if (!targetMarker) {
-        targetMarker = L.circleMarker([ targetPos.lat, targetPos.lng ], {
-          radius: 7, color: "#ffffff", weight: 2, fillColor: "#facc15", fillOpacity: 1
+        targetMarker = L.marker([ targetPos.lat, targetPos.lng ], {
+          draggable: true,
+          icon: makeCarryPinIcon(1)
         }).addTo(holeMap);
-        targetMarker.on("click", (ev) => {
-          L.DomEvent.stopPropagation(ev);
-          targetPos = null;
-          targetBackPos = null;
-          if (targetMarker) { targetMarker.remove(); targetMarker = null; }
-          if (targetBackMarker) { targetBackMarker.remove(); targetBackMarker = null; }
-          if (targetLine) { targetLine.remove(); targetLine = null; }
-          if (targetPill) targetPill.textContent = "Tap front of hazard/green";
-          const cBar = document.getElementById("carry-bar");
-          if (cBar) cBar.classList.add("hidden");
-        });
 
+        targetMarker.on("drag", (ev) => {
+          const ll = ev.target.getLatLng();
+          targetPos = { lat: ll.lat, lng: ll.lng };
+          updateGpsOverlay(courseKey, holeNum);
+        });
       } else {
         targetMarker.setLatLng([ targetPos.lat, targetPos.lng ]);
       }
 
       if (targetBackPos) {
         if (!targetBackMarker) {
-          targetBackMarker = L.circleMarker([ targetBackPos.lat, targetBackPos.lng ], {
-            radius: 7, color: "#ffffff", weight: 2, fillColor: "#f97316", fillOpacity: 1
+          targetBackMarker = L.marker([ targetBackPos.lat, targetBackPos.lng ], {
+            draggable: true,
+            icon: makeCarryPinIcon(2)
           }).addTo(holeMap);
+
+          targetBackMarker.on("drag", (ev) => {
+            const ll = ev.target.getLatLng();
+            targetBackPos = { lat: ll.lat, lng: ll.lng };
+            updateGpsOverlay(courseKey, holeNum);
+          });
         } else {
           targetBackMarker.setLatLng([ targetBackPos.lat, targetBackPos.lng ]);
         }
