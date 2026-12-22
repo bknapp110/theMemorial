@@ -21,8 +21,8 @@ const COURSE_CENTERS = {
   "thse": [ 43.00640, -78.15190 ], // Terry Hills South/East (Batavia, NY)
   "wbns": [ 43.16694, -78.66833 ], // Willowbrook North/South (Lockport, NY)
   "wbnw": [ 43.16694, -78.66833 ], // Willowbrook North/West (Lockport, NY)
-  "wbsw": [ 43.16694, -78.66833 ]  // Willowbrook South/West (Lockport, NY)
-  "go":   [ 43.00560, -78.73220 ], // Glen Oak Golf Course (East Amherst, NY)
+  "wbsw": [ 43.16694, -78.66833 ],  // Willowbrook South/West (Lockport, NY)
+  "go":   [ 43.00560, -78.73220 ] // Glen Oak Golf Course (East Amherst, NY)
 };
 
 const COURSES = {
