@@ -720,13 +720,6 @@ function renderAll() {
     });
   });
 
-  const retainPts = totalMatches / 2;
-  const winPts = retainPts + 0.5;
-  const vsDivider = document.querySelector(".vs-divider");
-  if (vsDivider) {
-    vsDivider.innerHTML = `RETAIN: ${retainPts}<br>WIN: ${winPts}`;
-  }
-
   document.getElementById("header-team-a").textContent = state.teamA;
   document.getElementById("header-team-b").textContent = state.teamB;
   document.getElementById("total-pts-a").innerHTML = `${totalA}<div class="proj-pts">PROJ: ${projTotalA}</div>`;
