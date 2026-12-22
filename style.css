@@ -444,3 +444,45 @@ header {
   white-space: nowrap;
   flex-shrink: 0;
 }
+/* Hole Winner Highlights on the 3x3 Match Card */
+.hole-box.won-a {
+  border: 2px solid var(--team-a);
+  background: #fef2f2;
+}
+
+.hole-box.won-a .inp-a {
+  background: var(--team-a);
+  border-color: var(--team-a);
+  color: #ffffff;
+  font-weight: 900;
+}
+
+.hole-box.won-a .inp-b {
+  opacity: 0.45;
+}
+
+.hole-box.won-b {
+  border: 2px solid var(--team-b);
+  background: #eff6ff;
+}
+
+.hole-box.won-b .inp-b {
+  background: var(--team-b);
+  border-color: var(--team-b);
+  color: #ffffff;
+  font-weight: 900;
+}
+
+.hole-box.won-b .inp-a {
+  opacity: 0.45;
+}
+
+.hole-box.tied {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.hole-box.tied .inp-a,
+.hole-box.tied .inp-b {
+  opacity: 0.55;
+}
