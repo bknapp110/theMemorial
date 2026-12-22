@@ -1108,8 +1108,6 @@ function initHoleSatelliteMap(courseKey, holeNum, holePar) {
     ? parseInt(green.zoom, 10)
     : (holePar === 3 ? 17 : 16);
 
-  targetPos = null;
-  targetBackPos = null;
   if (holeMap) {
     holeMap.remove();
     holeMap = null;
@@ -1117,6 +1115,24 @@ function initHoleSatelliteMap(courseKey, holeNum, holePar) {
     targetMarker = null;
     targetBackMarker = null;
     targetLine = null;
+  }
+
+  const startOrigin = (green && green.t)
+    ? { lat: green.t[0], lng: green.t[1] }
+    : userPos;
+
+  if (startOrigin && refGreen) {
+    targetPos = {
+      lat: (startOrigin.lat + refGreen[0]) / 2,
+      lng: (startOrigin.lng + refGreen[1]) / 2
+    };
+    targetBackPos = {
+      lat: refGreen[0],
+      lng: refGreen[1]
+    };
+  } else {
+    targetPos = null;
+    targetBackPos = null;
   }
 
   holeMap = L.map("hole-satellite-map", {
@@ -1158,8 +1174,8 @@ function initHoleSatelliteMap(courseKey, holeNum, holePar) {
   }
 
   if (green && green.t && refGreen && !green.zoom) {
-    const padLat = 0.00082; // ~100 yards North/South
-    const padLng = 0.00112; // ~100 yards East/West at ~43°N
+    const padLat = 0.00082;
+    const padLng = 0.00112;
     const minLat = Math.min(green.t[0], refGreen[0]) - padLat;
     const maxLat = Math.max(green.t[0], refGreen[0]) + padLat;
     const minLng = Math.min(green.t[1], refGreen[1]) - padLng;
@@ -1179,16 +1195,16 @@ function initHoleSatelliteMap(courseKey, holeNum, holePar) {
     if (green.b) L.circleMarker(green.b, { radius: 5, color: "#fff", weight: 1.5, fillColor: "#ef4444", fillOpacity: 1 }).addTo(holeMap);
   }
 
-holeMap.on("click", (e) => {
-  if (!targetPos || (targetPos && targetBackPos)) {
-    targetPos = { lat: e.latlng.lat, lng: e.latlng.lng };
-    targetBackPos = null;
-    if (targetBackMarker) { targetBackMarker.remove(); targetBackMarker = null; }
-  } else {
-    targetBackPos = { lat: e.latlng.lat, lng: e.latlng.lng };
-  }
-  updateGpsOverlay(courseKey, holeNum);
-});
+  holeMap.on("click", (e) => {
+    if (!targetPos || (targetPos && targetBackPos)) {
+      targetPos = { lat: e.latlng.lat, lng: e.latlng.lng };
+      targetBackPos = null;
+      if (targetBackMarker) { targetBackMarker.remove(); targetBackMarker = null; }
+    } else {
+      targetBackPos = { lat: e.latlng.lat, lng: e.latlng.lng };
+    }
+    updateGpsOverlay(courseKey, holeNum);
+  });
 
   updateGpsOverlay(courseKey, holeNum);
 }
