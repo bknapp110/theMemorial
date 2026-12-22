@@ -1065,9 +1065,20 @@ function openHoleModal(sessionId, mIdx) {
 
 function closeHoleModal() {
   activeModal = null;
-  targetPos = null;
-  targetBackPos = null;
-  stopGpsTracking();
+  if (green && green.t && refGreen) {
+    targetPos = {
+      lat: (green.t[0] + refGreen[0]) / 2,
+      lng: (green.t[1] + refGreen[1]) / 2
+    };
+    targetBackPos = {
+      lat: refGreen[0],
+      lng: refGreen[1]
+    };
+  } else {
+    targetPos = null;
+    targetBackPos = null;
+  }
+
   if (holeMap) {
     holeMap.remove();
     holeMap = null;
@@ -1076,6 +1087,7 @@ function closeHoleModal() {
     targetBackMarker = null;
     targetLine = null;
   }
+
   const fsMap = document.getElementById("hole-map-wrap");
   if (fsMap && fsMap.parentElement === document.body) fsMap.remove();
   const fsCarry = document.getElementById("carry-bar");
