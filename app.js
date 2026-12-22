@@ -1078,6 +1078,8 @@ function closeHoleModal() {
   }
   const fsMap = document.getElementById("hole-map-wrap");
   if (fsMap && fsMap.parentElement === document.body) fsMap.remove();
+  const fsCarry = document.getElementById("carry-bar");
+  if (fsCarry && fsCarry.parentElement === document.body) fsCarry.remove();
   const existing = document.getElementById("hole-modal-overlay");
   if (existing) existing.remove();
 }
@@ -1146,6 +1148,18 @@ holeMap.on("click", (e) => {
 });
 
   updateGpsOverlay(courseKey, holeNum);
+}
+
+function clearCarryPins() {
+  targetPos = null;
+  targetBackPos = null;
+  if (targetMarker) { targetMarker.remove(); targetMarker = null; }
+  if (targetBackMarker) { targetBackMarker.remove(); targetBackMarker = null; }
+  if (targetLine) { targetLine.remove(); targetLine = null; }
+  const targetPill = document.getElementById("target-yardage-pill");
+  if (targetPill) targetPill.textContent = "Tap front of hazard/green";
+  const cBar = document.getElementById("carry-bar");
+  if (cBar) cBar.classList.add("hidden");
 }
 
 function updateGpsOverlay(courseKey, holeNum) {
@@ -1407,6 +1421,7 @@ function renderHoleModal() {
             <div class="gps-cell-label">CARRY 2</div>
             <div class="gps-cell-val carry-val-2" id="gps-carry-2">--</div>
           </div>
+          <button type="button" class="clear-carries-btn" id="clear-carries-btn">✕ Clear</button>
         </div>
 
         <div class="hole-map-wrap" id="hole-map-wrap">
@@ -1457,14 +1472,27 @@ function renderHoleModal() {
   mapPlaceholder.style.display = "none";
   mapWrapEl.parentNode.insertBefore(mapPlaceholder, mapWrapEl);
 
+  const carryBarEl = overlay.querySelector("#carry-bar");
+  const carryPlaceholder = document.createElement("div");
+  carryPlaceholder.style.display = "none";
+  carryBarEl.parentNode.insertBefore(carryPlaceholder, carryBarEl);
+
+  overlay.querySelector("#clear-carries-btn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    clearCarryPins();
+  });
+
   fsBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const isFs = mapWrapEl.classList.toggle("is-fullscreen");
     fsBtn.textContent = isFs ? "✕ Exit" : "⛶ Full";
+    carryBarEl.classList.toggle("is-fullscreen-bar", isFs);
     if (isFs) {
       document.body.appendChild(mapWrapEl);
-    } else if (mapPlaceholder.parentNode) {
-      mapPlaceholder.parentNode.insertBefore(mapWrapEl, mapPlaceholder);
+      document.body.appendChild(carryBarEl);
+    } else {
+      if (mapPlaceholder.parentNode) mapPlaceholder.parentNode.insertBefore(mapWrapEl, mapPlaceholder);
+      if (carryPlaceholder.parentNode) carryPlaceholder.parentNode.insertBefore(carryBarEl, carryPlaceholder);
     }
     if (holeMap) {
       setTimeout(() => {
