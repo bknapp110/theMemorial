@@ -1127,26 +1127,27 @@ function renderHoleModal() {
   let othersHtml = "";
   if (otherMatches.length > 0) {
     othersHtml = `<div class="other-matches-box"><div class="other-matches-title">Other Matches (${session.label.split(" (")[0]})</div>`;
-    otherMatches.forEach(({ om }) => {
-      const oScoresA = om.scoresA || Array(9).fill("");
-      const oScoresB = om.scoresB || Array(9).fill("");
-      const oRes = calcMatch(oScoresA, oScoresB);
-      const oNamesA = escapeHtml(om.aPlayers.map(i => state.playersA[i]).join(" & "));
-      const oNamesB = escapeHtml(om.bPlayers.map(i => state.playersB[i]).join(" & "));
-      let oBadge = "status-badge";
-      if (oRes.winner === "A") oBadge += " status-a";
-      if (oRes.winner === "B") oBadge += " status-b";
+  otherMatches.forEach(({ om, idx }) => {
+    const oScoresA = om.scoresA || Array(9).fill("");
+    const oScoresB = om.scoresB || Array(9).fill("");
+    const oRes = calcMatch(oScoresA, oScoresB);
+    const oNamesA = escapeHtml(om.aPlayers.map(i => state.playersA[i]).join(" & "));
+    const oNamesB = escapeHtml(om.bPlayers.map(i => state.playersB[i]).join(" & "));
+    let oBadge = "status-badge";
+    if (oRes.winner === "A") oBadge += " status-a";
+    if (oRes.winner === "B") oBadge += " status-b";
 
-      othersHtml += `
-        <div class="other-match-row">
-          <div class="other-match-names">
-            <div style="color:var(--team-a)">${oNamesA}</div>
-            <div style="color:var(--team-b)">${oNamesB}</div>
-          </div>
-          <div class="${oBadge}">${oRes.text}</div>
+    othersHtml += `
+      <div class="other-match-row clickable" data-switch-match="${idx}" title="Tap to switch to this match">
+        <div class="other-match-names">
+          <div style="color:var(--team-a)">${oNamesA}</div>
+          <div style="color:var(--team-b)">${oNamesB}</div>
         </div>
-      `;
-    });
+        <div class="${oBadge}">${oRes.text}</div>
+      </div>
+    `;
+  });
+
     othersHtml += `</div>`;
   }
   overlay.innerHTML = `
@@ -1271,6 +1272,13 @@ function renderHoleModal() {
       activeModal.holeIdx++;
       renderHoleModal();
     }
+  });
+
+    overlay.querySelectorAll("[data-switch-match]").forEach(row => {
+    row.addEventListener("click", () => {
+      activeModal.mIdx = parseInt(row.dataset.switchMatch, 10);
+      renderHoleModal();
+    });
   });
 
   overlay.querySelectorAll(".step-btn").forEach(btn => {
