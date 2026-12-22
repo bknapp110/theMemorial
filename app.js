@@ -1326,20 +1326,28 @@ function updateGpsOverlay(courseKey, holeNum) {
   const carryBar = document.getElementById("carry-bar");
   const c1El = document.getElementById("gps-carry-1");
   const c2El = document.getElementById("gps-carry-2");
+  const cDiffEl = document.getElementById("gps-carry-diff");
   if (carryBar && c1El && c2El) {
     if (targetPos && activeOrigin) {
       carryBar.classList.remove("hidden");
-      c1El.textContent = calcYards(activeOrigin.lat, activeOrigin.lng, targetPos.lat, targetPos.lng) + "y";
-      c2El.textContent = targetBackPos
-        ? calcYards(activeOrigin.lat, activeOrigin.lng, targetBackPos.lat, targetBackPos.lng) + "y"
-        : "--";
+      const c1Yds = calcYards(activeOrigin.lat, activeOrigin.lng, targetPos.lat, targetPos.lng);
+      c1El.textContent = c1Yds + "y";
+      if (targetBackPos) {
+        const c2Yds = calcYards(activeOrigin.lat, activeOrigin.lng, targetBackPos.lat, targetBackPos.lng);
+        const diffYds = c2Yds - c1Yds;
+        c2El.textContent = c2Yds + "y";
+        if (cDiffEl) cDiffEl.textContent = `(${diffYds >= 0 ? "+" : ""}${diffYds}y)`;
+      } else {
+        c2El.textContent = "--";
+        if (cDiffEl) cDiffEl.textContent = "";
+      }
     } else {
       carryBar.classList.add("hidden");
       c1El.textContent = "--";
       c2El.textContent = "--";
+      if (cDiffEl) cDiffEl.textContent = "";
     }
   }
-}
 
 function renderHoleModal() {
   if (!activeModal || !state) return;
@@ -1462,7 +1470,9 @@ function renderHoleModal() {
           <div>
             <div class="gps-cell-label">CARRY 2</div>
             <div class="gps-cell-val carry-val-2" id="gps-carry-2">--</div>
+            <div class="carry-sub" id="gps-carry-diff"></div>
           </div>
+
           <button type="button" class="clear-carries-btn" id="clear-carries-btn">✕ Clear</button>
         </div>
 
