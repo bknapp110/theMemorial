@@ -564,7 +564,7 @@ const SESSIONS = [
 ];
 
 let currentRoom = localStorage.getItem("golfRoomCode") || "";
-let activeTab = "sun-f9";
+let activeTab = "home";
 let state = null;
 let pollTimer = null;
 let activeModal = null;
@@ -878,13 +878,22 @@ function renderAll() {
   document.getElementById("total-pts-a").innerHTML = `${totalA}<div class="proj-pts">PROJ: ${projTotalA}</div>`;
   document.getElementById("total-pts-b").innerHTML = `${totalB}<div class="proj-pts">PROJ: ${projTotalB}</div>`;
 
-  if (activeTab === "setup") {
-    document.getElementById("matches-container").classList.add("hidden");
-    document.getElementById("setup-container").classList.remove("hidden");
+  const homeEl = document.getElementById("home-container");
+  const matchesEl = document.getElementById("matches-container");
+  const setupEl = document.getElementById("setup-container");
+
+  if (homeEl) homeEl.classList.add("hidden");
+  matchesEl.classList.add("hidden");
+  setupEl.classList.add("hidden");
+
+  if (activeTab === "home" && homeEl) {
+    homeEl.classList.remove("hidden");
+    renderHome();
+  } else if (activeTab === "setup") {
+    setupEl.classList.remove("hidden");
     renderSetup();
   } else {
-    document.getElementById("setup-container").classList.add("hidden");
-    document.getElementById("matches-container").classList.remove("hidden");
+    matchesEl.classList.remove("hidden");
     renderMatches();
   }
 
@@ -1280,6 +1289,117 @@ function renderHoleModal() {
   });
 
   initHoleSatelliteMap(courseKey, holeNum);
+}
+function renderHome() {
+  const container = document.getElementById("home-container");
+  if (!container || !state) return;
+
+  const statsA = state.playersA.map(name => ({ name, w: 0, l: 0, t: 0, pts: 0 }));
+  const statsB = state.playersB.map(name => ({ name, w: 0, l: 0, t: 0, pts: 0 }));
+
+  let html = "";
+
+  SESSIONS.forEach(session => {
+    let sessPtsA = 0;
+    let sessPtsB = 0;
+    let rowsHtml = "";
+
+    state.matches[session.id].forEach((match, mIdx) => {
+      const scoresA = match.scoresA || Array(9).fill("");
+      const scoresB = match.scoresB || Array(9).fill("");
+      const res = calcMatch(scoresA, scoresB);
+
+      sessPtsA += res.ptsA;
+      sessPtsB += res.ptsB;
+
+      // Tally official W-L-T & points for completed matches
+      const isFinal = res.ptsA + res.ptsB === 1;
+      if (isFinal) {
+        match.aPlayers.forEach(pIdx => {
+          if (!statsA[pIdx]) return;
+          statsA[pIdx].pts += res.ptsA;
+          if (res.winner === "A") statsA[pIdx].w++;
+          else if (res.winner === "B") statsA[pIdx].l++;
+          else statsA[pIdx].t++;
+        });
+        match.bPlayers.forEach(pIdx => {
+          if (!statsB[pIdx]) return;
+          statsB[pIdx].pts += res.ptsB;
+          if (res.winner === "B") statsB[pIdx].w++;
+          else if (res.winner === "A") statsB[pIdx].l++;
+          else statsB[pIdx].t++;
+        });
+      }
+
+      const namesA = escapeHtml(match.aPlayers.map(i => state.playersA[i]).join(" & "));
+      const namesB = escapeHtml(match.bPlayers.map(i => state.playersB[i]).join(" & "));
+
+      let badgeClass = "status-badge";
+      if (res.winner === "A") badgeClass += " status-a";
+      if (res.winner === "B") badgeClass += " status-b";
+
+      rowsHtml += `
+        <div class="home-match-row" data-session="${session.id}" data-match="${mIdx}">
+          <div class="home-match-names">
+            <div style="color:var(--team-a)">${namesA}</div>
+            <div style="color:var(--team-b)">${namesB}</div>
+          </div>
+          <div class="${badgeClass}">${res.text}</div>
+        </div>
+      `;
+    });
+
+    html += `
+      <div class="card home-session-card">
+        <div class="home-session-header">
+          <span class="home-session-title">${session.label}</span>
+          <span class="home-session-pts">${sessPtsA} – ${sessPtsB}</span>
+        </div>
+        ${rowsHtml}
+      </div>
+    `;
+  });
+
+  const sortPlayers = (arr) => [...arr].sort((a, b) => b.pts - a.pts || b.w - a.w);
+  const renderCol = (list, teamName, colorVar) => `
+    <div class="record-team-col">
+      <h4 style="color:${colorVar}">${escapeHtml(teamName)}</h4>
+      ${sortPlayers(list).map(p => `
+        <div class="record-player-row">
+          <span class="record-player-name">${escapeHtml(p.name)}</span>
+          <span class="record-player-stat">${p.w}-${p.l}-${p.t} (${p.pts})</span>
+        </div>
+      `).join("")}
+    </div>
+  `;
+
+  html += `
+    <div class="card home-session-card">
+      <div class="home-session-header">
+        <span class="home-session-title">Player Records (W-L-T)</span>
+        <span class="home-session-pts">Official Pts</span>
+      </div>
+      <div class="records-grid">
+        ${renderCol(statsA, state.teamA, "var(--team-a)")}
+        ${renderCol(statsB, state.teamB, "var(--team-b)")}
+      </div>
+    </div>
+  `;
+
+  container.innerHTML = html;
+
+  container.querySelectorAll(".home-match-row").forEach(row => {
+    row.addEventListener("click", () => {
+      const sId = row.dataset.session;
+      const mIdx = parseInt(row.dataset.match, 10);
+      activeTab = sId;
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === sId);
+      });
+      renderAll();
+      openHoleModal(sId, mIdx);
+    });
+  });
 }
 function renderMatches() {
   const session = SESSIONS.find(s => s.id === activeTab);
