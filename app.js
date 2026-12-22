@@ -26,8 +26,31 @@ const COURSE_CENTERS = {
   "ah":   [ 43.00140, -78.52840 ], // Arrowhead Golf Club (Akron, NY)
   "dh":   [ 42.93170, -78.73270 ], // Diamond Hawk Golf Club (Cheektowaga, NY)
   "ir":   [ 43.00580, -78.54530 ] // Links at Ivy Ridge (Akron, NY)
-
 };
+
+const HARDCODED_GREENS = {
+  "wbns": {
+    1:  { c: [ 43.211608, -78.683211 ] },
+    2:  { c: [ 43.212380, -78.682126 ] },
+    3:  { c: [ 43.212585, -78.689348 ] },
+    4:  { c: [ 43.211587, -78.689065 ] },
+    5:  { c: [ 43.208950, -78.690092 ] },
+    6:  { c: [ 43.210302, -78.689227 ] },
+    7:  { c: [ 43.211616, -78.685730 ] },
+    8:  { c: [ 43.209592, -78.688099 ] },
+    9:  { c: [ 43.209909, -78.682282 ] },
+    10: { c: [ 43.204873, -78.684236 ] },
+    11: { c: [ 43.204677, -78.689697 ] },
+    12: { c: [ 43.203327, -78.689901 ] },
+    13: { c: [ 43.201992, -78.685691 ] },
+    14: { c: [ 43.204061, -78.689211 ] },
+    15: { c: [ 43.203773, -78.686159 ] },
+    16: { c: [ 43.204297, -78.685632 ] },
+    17: { c: [ 43.207117, -78.680867 ] },
+    18: { c: [ 43.209367, -78.681208 ] }
+  }
+};
+
 
 const COURSES = {
   "shs-black": {
@@ -484,6 +507,13 @@ function ensureGreenPins() {
   });
 }
 
+function getGreenPins(prefix, holeNum) {
+  const hard = (HARDCODED_GREENS[prefix] && HARDCODED_GREENS[prefix][holeNum]) || {};
+  const saved = (state.greenPins && state.greenPins[prefix] && state.greenPins[prefix][holeNum]) || {};
+  const merged = { ...saved, ...hard };
+  return (merged.f || merged.c || merged.b || merged.zoom) ? merged : null;
+}
+
 function calcYards(lat1, lon1, lat2, lon2) {
   const R = 6371000;
   const toRad = (deg) => (deg * Math.PI) / 180;
@@ -779,7 +809,7 @@ function initHoleSatelliteMap(courseKey, holeNum) {
   startGpsTracking();
 
   const prefix = courseKey.split("-")[0];
-  const green = (state.greenPins[prefix] && state.greenPins[prefix][holeNum]) || null;
+  const green = getGreenPins(prefix, holeNum);
   const focus = (green && (green.c || green.f || green.b)) || COURSE_CENTERS[prefix] || [ 43.19623, -79.02281 ];
   const startZoom = (green && green.zoom)
     ? parseInt(green.zoom, 10)
@@ -822,10 +852,8 @@ function updateGpsOverlay(courseKey, holeNum) {
   const cKey = courseKey || (session.day === "sun" ? (state.sunCourse || "shs-white") : (state.monCourse || "hh-gold"));
   const hNum = holeNum || (session.startHole + activeModal.holeIdx);
   const prefix = cKey.split("-")[0];
-  const green = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || null;
-
+  const green = getGreenPins(prefix, hNum);
   const targetPill = document.getElementById("target-yardage-pill");
-
   const statusEl = document.getElementById("gps-status-text");
   if (!userPos) {
     if (statusEl) statusEl.textContent = green ? "Waiting for phone GPS..." : "Green not mapped yet • Waiting for GPS";
@@ -1303,7 +1331,7 @@ function initSetupGreenMapper() {
   const refreshSetupMap = (keepView = false) => {
     const prefix = cSel.value;
     const hNum = parseInt(hSel.value, 10);
-    const pins = (state.greenPins[prefix] && state.greenPins[prefix][hNum]) || {};
+    const pins = getGreenPins(prefix, hNum) || {};
     const hasPins = Boolean(pins.c || pins.f || pins.b);
     const center = (pins.c || pins.f || pins.b) || COURSE_CENTERS[prefix] || [ 43.19623, -79.02281 ];
     const defaultZoom = pins.zoom ? parseInt(pins.zoom, 10) : (hasPins ? 17 : 16);
