@@ -1297,7 +1297,31 @@ function renderHome() {
   const statsA = state.playersA.map(name => ({ name, w: 0, l: 0, t: 0, pts: 0 }));
   const statsB = state.playersB.map(name => ({ name, w: 0, l: 0, t: 0, pts: 0 }));
 
-  let html = "";
+  const formatCourseRow = (dayLabel, courseKey, targetTab) => {
+    const c = COURSES[courseKey] || COURSES["shs-white"];
+    const totalYds = c.f9Yds.reduce((a, b) => a + b, 0) + c.b9Yds.reduce((a, b) => a + b, 0);
+    const totalPar = c.f9Par.reduce((a, b) => a + b, 0) + c.b9Par.reduce((a, b) => a + b, 0);
+    const displayName = c.name.replace(" - ", " • ") + " Tees";
+    return `
+      <div class="course-summary-row" data-jump-tab="${targetTab}">
+        <div class="course-summary-left">
+          <span class="day-pill">${dayLabel}</span>
+          <span class="course-summary-name">${escapeHtml(displayName)}</span>
+        </div>
+        <span class="course-summary-meta">${totalYds.toLocaleString()} yds • Par ${totalPar}</span>
+      </div>
+    `;
+  };
+
+  let html = `
+    <div class="card home-session-card">
+      <div class="home-session-header">
+        <span class="home-session-title">Tournament Schedule & Courses</span>
+      </div>
+      ${formatCourseRow("Sunday", state.sunCourse || "shs-white", "sun-f9")}
+      ${formatCourseRow("Monday", state.monCourse || "hh-gold", "mon-f9")}
+    </div>
+  `;
 
   SESSIONS.forEach(session => {
     let sessPtsA = 0;
@@ -1401,6 +1425,17 @@ function renderHome() {
     });
   });
 }
+  container.querySelectorAll(".course-summary-row").forEach(row => {
+    row.addEventListener("click", () => {
+      const targetTab = row.dataset.jumpTab;
+      activeTab = targetTab;
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === targetTab);
+      });
+      renderAll();
+    });
+  });
+
 function renderMatches() {
   const session = SESSIONS.find(s => s.id === activeTab);
   const courseKey = session.day === "sun" ? (state.sunCourse || "shs-white") : (state.monCourse || "hh-gold");
