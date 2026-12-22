@@ -1424,7 +1424,7 @@ function renderHome() {
       openHoleModal(sId, mIdx);
     });
   });
-}
+
   container.querySelectorAll(".course-summary-row").forEach(row => {
     row.addEventListener("click", () => {
       const targetTab = row.dataset.jumpTab;
@@ -1435,6 +1435,7 @@ function renderHome() {
       renderAll();
     });
   });
+}
 
 function renderMatches() {
   const session = SESSIONS.find(s => s.id === activeTab);
