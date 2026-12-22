@@ -57,14 +57,7 @@
       </div>
     </header>
 
-<nav class="tabs">
-  <button class="tab-btn active" data-tab="home">Home</button>
-  <button class="tab-btn" data-tab="sun-f9">Sunday<br>Front 9</button>
-  <button class="tab-btn" data-tab="sun-b9">Sunday<br>Back 9</button>
-  <button class="tab-btn" data-tab="mon-f9">Monday<br>Front 9</button>
-  <button class="tab-btn" data-tab="mon-b9">Monday<br>Back 9</button>
-  <button class="tab-btn" data-tab="setup">Setup</button>
-</nav>
+
 
     <section id="home-container"></section>
 
@@ -127,16 +120,20 @@
           <div id="setup-satellite-map"></div>
           <div class="gps-status-pill" id="setup-map-status">Tap map to drop pin</div>
         </div>
-        <button type="button" id="clear-green-pins-btn" class="clear-hole-btn" style="margin-bottom:0;">Reset Pins for This Hole</button>
-        <button type="button" id="wipe-all-pins-btn" class="clear-hole-btn" style="margin-top:8px;">Wipe All Saved Green Pins</button>
-      </div>
-
-      <div style="padding:0 12px;">
-        <button id="save-setup-btn" class="primary-btn">Save Courses, Rosters, Lineups & GPS</button>
-      </div>
+              <button type="button" id="save-setup-btn" class="primary-btn">Save Courses, Rosters & Lineups</button>
     </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="home">Home</button>
+      <button class="tab-btn" data-tab="sun-f9">Sunday<br>Front 9</button>
+      <button class="tab-btn" data-tab="sun-b9">Sunday<br>Back 9</button>
+      <button class="tab-btn" data-tab="mon-f9">Monday<br>Front 9</button>
+      <button class="tab-btn" data-tab="mon-b9">Monday<br>Back 9</button>
+      <button class="tab-btn" data-tab="setup">Setup</button>
+    </nav>
   </div>
 
-  <script src="./app.js"></script>
+  <script src="https://unpkg.com"></script>
+  <script src="app.js"></script>
 </body>
 </html>
