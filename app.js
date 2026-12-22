@@ -5,6 +5,13 @@ let APP_VERSION = "v52"
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!refreshing) {
+      refreshing = true;
+      window.location.reload();
+    }
+  });
 }
 
 const HEADERS = {
@@ -1216,7 +1223,7 @@ function renderHoleModal() {
 
         <div class="hole-nav-btns">
           <button type="button" class="nav-hole-btn" id="prev-hole-btn" ${holeIdx === 0 ? "disabled" : ""}>← Prev Hole</button>
-          <button type="button" class="nav-hole-btn next" id="next-hole-btn" ${holeIdx === 8 ? "disabled" : ""}>Next Hole →</button>
+          <button type="button" class="nav-hole-btn next ${scoresA[holeIdx] !== "" && scoresB[holeIdx] !== "" && holeIdx < 8 ? "ready-next" : ""}" id="next-hole-btn" ${holeIdx === 8 ? "disabled" : ""}>Next Hole →</button>
         </div>
       </div>
 
