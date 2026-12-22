@@ -726,7 +726,20 @@ function startGpsTracking() {
         lng: pos.coords.longitude,
         acc: Math.round(pos.coords.accuracy * 1.09361)
       };
-      if (activeModal) updateGpsOverlay();
+      if (activeModal) {
+        if (!targetPos && !targetBackPos && state) {
+          const s = SESSIONS.find(x => x.id === activeModal.sessionId);
+          const cKey = s.day === "sun" ? (state.sunCourse || "shs-white") : (state.monCourse || "hh-gold");
+          const g = getGreenPins(cKey.split("-")[0], s.startHole + activeModal.holeIdx);
+          const rg = g && (g.c || g.f || g.b);
+          if (rg) {
+            targetPos = { lat: (userPos.lat + rg[0]) / 2, lng: (userPos.lng + rg[1]) / 2 };
+            targetBackPos = { lat: rg[0], lng: rg[1] };
+          }
+        }
+        updateGpsOverlay();
+      }
+
     },
     (err) => {
       const statusEl = document.getElementById("gps-status-text");
