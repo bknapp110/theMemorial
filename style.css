@@ -37,7 +37,14 @@ input, select { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid var
   padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
 }
 
-/* Pinned High-Contrast Bottom Navigation Bar */
+/* Reserve extra space so the bottom card never hides behind the taller dock */
+#home-container,
+#matches-container,
+#setup-container {
+  padding-bottom: calc(105px + env(safe-area-inset-bottom, 20px));
+}
+
+/* Taller Bottom Navigation Bar with curved-corner clearance */
 .tabs {
   position: fixed;
   bottom: 0;
@@ -49,7 +56,7 @@ input, select { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid var
   gap: 4px;
   background: #0b2518;
   border-top: 2px solid #1e3a2f;
-  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) 6px;
+  padding: 10px 14px calc(24px + env(safe-area-inset-bottom, 0px)) 14px;
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.28);
 }
 
