@@ -1,4 +1,4 @@
-const CACHE_NAME = "thememorial-v59";
+const CACHE_NAME = "thememorial-v60";
 const ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
