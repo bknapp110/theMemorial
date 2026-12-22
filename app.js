@@ -1342,7 +1342,6 @@ function updateGpsOverlay(courseKey, holeNum) {
         if (cDiffEl) cDiffEl.textContent = "";
       }
     } else {
-    } else {
       carryBar.classList.add("hidden");
       c1El.textContent = "--";
       c2El.textContent = "--";
