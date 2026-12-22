@@ -812,14 +812,23 @@ async function clearHoleScore(sessionId, mIdx, holeIdx) {
   }
 }
 
-async function connectRoom(code) {
-  currentRoom = code.trim().toUpperCase();
-  if (!currentRoom) return;
-  localStorage.setItem("golfRoomCode", currentRoom);
+async function loadAppVersion() {
+  try {
+    const res = await fetch("./sw.js", { cache: "no-store" });
+    const text = await res.text();
+    const match = text.match(/CACHE_NAME\s*=\s*["']([^"']+)["']/);
+    if (match) {
+      APP_VERSION = match[1].replace(/^thememorial-/i, "");
+      const badge = document.getElementById("display-room-code");
+      if (badge && currentRoom) {
+        badge.textContent = `ROOM: ${currentRoom} • ${APP_VERSION}`;
+      }
+      const verEl = document.getElementById("setup-app-version");
+      if (verEl) verEl.textContent = APP_VERSION;
+    }
+  } catch (e) {}
+}
 
-  document.getElementById("join-screen").classList.add("hidden");
-  document.getElementById("app-screen").classList.remove("hidden");
-  document.getElementById("display-room-code").textContent = `ROOM: ${currentRoom} • ${APP_VERSION}`;
   try {
     const existing = await fetchRoomData(currentRoom);
     if (!existing) {
