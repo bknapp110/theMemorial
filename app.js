@@ -1088,21 +1088,22 @@ function initHoleSatelliteMap(courseKey, holeNum, holePar) {
 
   const prefix = courseKey.split("-")[0];
   const green = getGreenPins(prefix, holeNum);
-  const focus = (green && (green.c || green.f || green.b)) || COURSE_CENTERS[prefix] || [ 43.19623, -79.02281 ];
+  const refGreen = green && (green.c || green.f || green.b);
+  const focus = refGreen || COURSE_CENTERS[prefix] || [ 43.19623, -79.02281 ];
   const startZoom = (green && green.zoom)
     ? parseInt(green.zoom, 10)
     : (holePar === 3 ? 17 : 16);
 
-targetPos = null;
-targetBackPos = null;
-if (holeMap) {
-  holeMap.remove();
-  holeMap = null;
-  playerMarker = null;
-  targetMarker = null;
-  targetBackMarker = null;
-  targetLine = null;
-}
+  targetPos = null;
+  targetBackPos = null;
+  if (holeMap) {
+    holeMap.remove();
+    holeMap = null;
+    playerMarker = null;
+    targetMarker = null;
+    targetBackMarker = null;
+    targetLine = null;
+  }
 
   holeMap = L.map("hole-satellite-map", {
     center: focus,
@@ -1110,6 +1111,20 @@ if (holeMap) {
     zoomControl: false,
     attributionControl: false
   });
+
+  if (green && green.t && refGreen && !green.zoom) {
+    const padLat = 0.00082; // ~100 yards North/South
+    const padLng = 0.00112; // ~100 yards East/West at ~43°N
+    const minLat = Math.min(green.t[0], refGreen[0]) - padLat;
+    const maxLat = Math.max(green.t[0], refGreen[0]) + padLat;
+    const minLng = Math.min(green.t[1], refGreen[1]) - padLng;
+    const maxLng = Math.max(green.t[1], refGreen[1]) + padLng;
+
+    holeMap.fitBounds([ [ minLat, minLng ], [ maxLat, maxLng ] ], {
+      maxZoom: 18,
+      animate: false
+    });
+  }
 
   L.tileLayer(SAT_TILE_URL, { maxNativeZoom: 19, maxZoom: 20 }).addTo(holeMap);
 
@@ -1421,7 +1436,20 @@ function renderHoleModal() {
       mapPlaceholder.parentNode.insertBefore(mapWrapEl, mapPlaceholder);
     }
     if (holeMap) {
-      setTimeout(() => holeMap.invalidateSize(), 50);
+      setTimeout(() => {
+        holeMap.invalidateSize();
+        const pfx = courseKey.split("-")[0];
+        const g = getGreenPins(pfx, holeNum);
+        const rg = g && (g.c || g.f || g.b);
+        if (g && g.t && rg && !g.zoom) {
+          const padLat = 0.00082;
+          const padLng = 0.00112;
+          holeMap.fitBounds([
+            [ Math.min(g.t[0], rg[0]) - padLat, Math.min(g.t[1], rg[1]) - padLng ],
+            [ Math.max(g.t[0], rg[0]) + padLat, Math.max(g.t[1], rg[1]) + padLng ]
+          ], { maxZoom: 18, animate: false });
+        }
+      }, 50);
     }
   });
 
