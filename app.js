@@ -22,6 +22,7 @@ const COURSE_CENTERS = {
   "wbns": [ 43.16694, -78.66833 ], // Willowbrook North/South (Lockport, NY)
   "wbnw": [ 43.16694, -78.66833 ], // Willowbrook North/West (Lockport, NY)
   "wbsw": [ 43.16694, -78.66833 ]  // Willowbrook South/West (Lockport, NY)
+  "go":   [ 43.00560, -78.73220 ], // Glen Oak Golf Course (East Amherst, NY)
 };
 
 const COURSES = {
@@ -52,6 +53,62 @@ const COURSES = {
     b9Yds: [ 375, 118, 435, 136, 508, 310, 171, 360, 532 ],
     f9Par: [ 4, 5, 3, 4, 4, 4, 4, 5, 3 ],
     b9Par: [ 4, 3, 5, 3, 5, 4, 3, 4, 5 ]
+  },
+    "go-1": {
+    name: "Glen Oak - Tee #1",
+    f9Yds: [ 540, 195, 445, 390, 590, 445, 365, 185, 450 ],
+    b9Yds: [ 440, 540, 210, 450, 445, 225, 420, 400, 575 ],
+    f9Par: [ 5, 3, 4, 4, 5, 4, 4, 3, 4 ],
+    b9Par: [ 4, 5, 3, 4, 4, 3, 4, 4, 5 ]
+  },
+  "go-2": {
+    name: "Glen Oak - Tee #2",
+    f9Yds: [ 505, 180, 410, 370, 540, 415, 335, 175, 400 ],
+    b9Yds: [ 410, 510, 170, 405, 385, 205, 400, 360, 545 ],
+    f9Par: [ 5, 3, 4, 4, 5, 4, 4, 3, 4 ],
+    b9Par: [ 4, 5, 3, 4, 4, 3, 4, 4, 5 ]
+  },
+  "go-3": {
+    name: "Glen Oak - Tee #3",
+    f9Yds: [ 480, 170, 375, 340, 500, 390, 310, 160, 360 ],
+    b9Yds: [ 375, 470, 155, 370, 340, 185, 370, 330, 490 ],
+    f9Par: [ 5, 3, 4, 4, 5, 4, 4, 3, 4 ],
+    b9Par: [ 4, 5, 3, 4, 4, 3, 4, 4, 5 ]
+  },
+  "go-4": {
+    name: "Glen Oak - Tee #4",
+    f9Yds: [ 450, 145, 345, 290, 450, 340, 290, 145, 320 ],
+    b9Yds: [ 340, 440, 140, 350, 320, 170, 340, 295, 450 ],
+    f9Par: [ 5, 3, 4, 4, 5, 4, 4, 3, 4 ],
+    b9Par: [ 4, 5, 3, 4, 4, 3, 4, 4, 5 ]
+  },
+  "go-5": {
+    name: "Glen Oak - Tee #5",
+    f9Yds: [ 360, 135, 300, 260, 390, 310, 260, 125, 285 ],
+    b9Yds: [ 290, 390, 120, 305, 280, 150, 305, 270, 405 ],
+    f9Par: [ 5, 3, 4, 4, 5, 4, 4, 3, 4 ],
+    b9Par: [ 4, 5, 3, 4, 4, 3, 4, 4, 5 ]
+  },
+  "go-6": {
+    name: "Glen Oak - Tee #6",
+    f9Yds: [ 315, 115, 265, 225, 335, 260, 225, 105, 250 ],
+    b9Yds: [ 260, 350, 110, 270, 250, 125, 270, 240, 355 ],
+    f9Par: [ 5, 3, 4, 4, 5, 4, 4, 3, 4 ],
+    b9Par: [ 4, 5, 3, 4, 4, 3, 4, 4, 5 ]
+  },
+  "go-7": {
+    name: "Glen Oak - Tee #7",
+    f9Yds: [ 280, 95, 225, 195, 290, 230, 200, 90, 215 ],
+    b9Yds: [ 225, 300, 95, 235, 220, 105, 235, 210, 310 ],
+    f9Par: [ 5, 3, 4, 4, 5, 4, 4, 3, 4 ],
+    b9Par: [ 4, 5, 3, 4, 4, 3, 4, 4, 5 ]
+  },
+  "go-8": {
+    name: "Glen Oak - Tee #8",
+    f9Yds: [ 225, 80, 190, 160, 250, 190, 180, 75, 185 ],
+    b9Yds: [ 190, 250, 75, 200, 185, 85, 200, 180, 260 ],
+    f9Par: [ 5, 3, 4, 4, 5, 4, 4, 3, 4 ],
+    b9Par: [ 4, 5, 3, 4, 4, 3, 4, 4, 5 ]
   },
   "hh-black": {
     name: "Harvest Hill - Black",
@@ -286,7 +343,7 @@ function defaultState() {
     monCourse: "hh-gold",
     playersA: [ "Bryan", "Gian", "Junke", "Nick" ],
     playersB: [ "Chris", "Rob", "Shaw", "Musto" ],
-   greenPins: { shs: {}, hh: {}, th: {}, thns: {}, thse: {}, wbns: {}, wbnw: {}, wbsw: {} },
+   greenPins: { go: {}, shs: {}, hh: {}, th: {}, thns: {}, thse: {}, wbns: {}, wbnw: {}, wbsw: {} },
     matches: {
       "sun-f9": [
         { aPlayers: [ 0, 1 ], bPlayers: [ 0, 1 ], scoresA: blank(), scoresB: blank() },
@@ -319,8 +376,8 @@ function escapeHtml(str) {
 }
 
 function ensureGreenPins() {
-  if (!state.greenPins) state.greenPins = { shs: {}, hh: {}, th: {}, thns: {}, thse: {}, wbns: {}, wbnw: {}, wbsw: {} };
-  [ "shs", "hh", "th", "thns", "thse", "wbns", "wbnw", "wbsw" ].forEach(k => {
+  if (!state.greenPins) state.greenPins = { go: {}, shs: {}, hh: {}, th: {}, thns: {}, thse: {}, wbns: {}, wbnw: {}, wbsw: {} };
+  [ "go", "shs", "hh", "th", "thns", "thse", "wbns", "wbnw", "wbsw" ].forEach(k => {
     if (!state.greenPins[k]) state.greenPins[k] = {};
   });
 }
@@ -1121,16 +1178,17 @@ function initSetupGreenMapper() {
       }
     });
   }
-  const mapCourses = [
-    { val: "hh",   label: "Harvest Hill" },
-    { val: "shs",  label: "Seneca Hickory Stick" },
-    { val: "th",   label: "Terry Hills (East/North)" },
-    { val: "thns", label: "Terry Hills (North/South)" },
-    { val: "thse", label: "Terry Hills (South/East)" },
-    { val: "wbns", label: "Willowbrook (North/South)" },
-    { val: "wbnw", label: "Willowbrook (North/West)" },
-    { val: "wbsw", label: "Willowbrook (South/West)" }
-  ].sort((a, b) => a.label.localeCompare(b.label));
+const mapCourses = [
+  { val: "go",   label: "Glen Oak" },
+  { val: "hh",   label: "Harvest Hill" },
+  { val: "shs",  label: "Seneca Hickory Stick" },
+  { val: "th",   label: "Terry Hills (East/North)" },
+  { val: "thns", label: "Terry Hills (North/South)" },
+  { val: "thse", label: "Terry Hills (South/East)" },
+  { val: "wbns", label: "Willowbrook (North/South)" },
+  { val: "wbnw", label: "Willowbrook (North/West)" },
+  { val: "wbsw", label: "Willowbrook (South/West)" }
+].sort((a, b) => a.label.localeCompare(b.label));
 
   const prevCourseVal = cSel.value;
   cSel.innerHTML = "";
