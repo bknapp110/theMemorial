@@ -576,7 +576,17 @@ let state = null;
 let pollTimer = null;
 let activeModal = null;
 let isSaving = false;
+let hasPendingSync = false;
+let syncStatus = "synced";
 const scoreSaveTimers = {};
+
+function updateSyncBadge(status, label) {
+  syncStatus = status;
+  const badge = document.getElementById("display-room-code");
+  if (!badge || !currentRoom) return;
+  const text = label || (status === "saving" ? "Saving..." : status === "offline" ? "Offline (Queued)" : "Synced");
+  badge.innerHTML = `ROOM: ${escapeHtml(currentRoom)} • ${escapeHtml(APP_VERSION)} <span class="sync-pill ${status}"><span class="sync-dot"></span>${text}</span>`;
+}
 
 // GPS & Leaflet Map State
 let userPos = null;
@@ -768,14 +778,84 @@ async function fetchRoomData(code) {
 }
 
 async function saveState() {
-  const url = `${SUPABASE_URL}/rest/v1/rooms`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { ...HEADERS, "Prefer": "resolution=merge-duplicates" },
-    body: JSON.stringify({ code: currentRoom, data: state })
-  });
-  if (!res.ok) alert("Save error: " + (await res.text()));
+  if (!currentRoom || !state) return false;
+  localStorage.setItem("golfBackup_" + currentRoom, JSON.stringify(state));
+  updateSyncBadge("saving");
+  try {
+    const url = `${SUPABASE_URL}/rest/v1/rooms`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { ...HEADERS, "Prefer": "resolution=merge-duplicates" },
+      body: JSON.stringify({ code: currentRoom, data: state })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    hasPendingSync = false;
+    updateSyncBadge("synced");
+    return true;
+  } catch (err) {
+    hasPendingSync = true;
+    updateSyncBadge("offline");
+    return false;
+  }
 }
+
+function saveSingleScore(sessionId, mIdx, side, holeIdx, val) {
+  const timerKey = `${sessionId}-${mIdx}-${side}-${holeIdx}`;
+  clearTimeout(scoreSaveTimers[timerKey]);
+  localStorage.setItem("golfBackup_" + currentRoom, JSON.stringify(state));
+  updateSyncBadge("saving");
+
+  scoreSaveTimers[timerKey] = setTimeout(async () => {
+    isSaving = true;
+    try {
+      if (!hasPendingSync && navigator.onLine) {
+        const latest = await fetchRoomData(currentRoom);
+        if (latest) {
+          state = latest;
+          ensureGreenPins();
+        }
+      }
+      state.matches[sessionId][mIdx][side][holeIdx] = val;
+      renderAll();
+      await saveState();
+    } catch (err) {
+      hasPendingSync = true;
+      updateSyncBadge("offline");
+    } finally {
+      isSaving = false;
+    }
+  }, 400);
+}
+
+async function clearHoleScore(sessionId, mIdx, holeIdx) {
+  isSaving = true;
+  localStorage.setItem("golfBackup_" + currentRoom, JSON.stringify(state));
+  updateSyncBadge("saving");
+  try {
+    if (!hasPendingSync && navigator.onLine) {
+      const latest = await fetchRoomData(currentRoom);
+      if (latest) {
+        state = latest;
+        ensureGreenPins();
+      }
+    }
+    state.matches[sessionId][mIdx].scoresA[holeIdx] = "";
+    state.matches[sessionId][mIdx].scoresB[holeIdx] = "";
+    renderAll();
+    await saveState();
+  } catch (err) {
+    hasPendingSync = true;
+    updateSyncBadge("offline");
+  } finally {
+    isSaving = false;
+  }
+}
+
+window.addEventListener("online", () => {
+  if (hasPendingSync && currentRoom && state) {
+    saveState();
+  }
+});
 
 function saveSingleScore(sessionId, mIdx, side, holeIdx, val) {
   const timerKey = `${sessionId}-${mIdx}-${side}-${holeIdx}`;
@@ -826,10 +906,7 @@ async function loadAppVersion() {
     const match = text.match(/CACHE_NAME\s*=\s*["']([^"']+)["']/);
     if (match) {
       APP_VERSION = match[1].replace(/^thememorial-/i, "");
-      const badge = document.getElementById("display-room-code");
-      if (badge && currentRoom) {
-        badge.textContent = `ROOM: ${currentRoom} • ${APP_VERSION}`;
-      }
+      updateSyncBadge(syncStatus);
       const verEl = document.getElementById("setup-app-version");
       if (verEl) verEl.textContent = APP_VERSION;
     }
@@ -859,6 +936,8 @@ async function connectRoom(code) {
     renderAll();
 
     if (pollTimer) clearInterval(pollTimer);
+    updateSyncBadge("synced");
+    if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(async () => {
       if (
         activeTab === "setup" ||
@@ -866,19 +945,25 @@ async function connectRoom(code) {
         isSaving ||
         document.activeElement.tagName === "INPUT"
       ) return;
+
+      if (hasPendingSync) {
+        await saveState();
+        return;
+      }
+
       try {
         const latest = await fetchRoomData(currentRoom);
+        updateSyncBadge("synced");
         if (latest && JSON.stringify(latest) !== JSON.stringify(state)) {
           state = latest;
           ensureGreenPins();
           renderAll();
         }
-      } catch (e) {}
+      } catch (e) {
+        updateSyncBadge("offline");
+      }
     }, 3000);
-  } catch (err) {
-    alert("Database error: " + err.message);
-  }
-}
+
 function renderAll() {
   if (!state) return;
   ensureGreenPins();
