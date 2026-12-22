@@ -325,3 +325,58 @@ input, select { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid var
   padding: 2px 6px;
   border-radius: 5px;
 }
+.course-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 4px;
+  border-bottom: 1px solid #f1f5f9;
+  cursor: pointer;
+}
+
+.course-summary-row:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.course-summary-row:active {
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.course-summary-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.day-pill {
+  background: #0b2518;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.course-summary-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.course-summary-meta {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
