@@ -770,9 +770,8 @@ function calcMatch(scoresA, scoresB) {
     diff,
     isDormie
   };
+}
 
-
-  
 function renderTugBarHtml(res) {
   const pct = Math.min(50, (Math.abs(res.diff || 0) / 5) * 50);
   const fillCls = res.diff > 0 ? "fill-a" : res.diff < 0 ? "fill-b" : "";
@@ -872,48 +871,6 @@ window.addEventListener("online", () => {
   }
 });
 
-function saveSingleScore(sessionId, mIdx, side, holeIdx, val) {
-  const timerKey = `${sessionId}-${mIdx}-${side}-${holeIdx}`;
-  clearTimeout(scoreSaveTimers[timerKey]);
-
-  scoreSaveTimers[timerKey] = setTimeout(async () => {
-    isSaving = true;
-    try {
-      const latest = await fetchRoomData(currentRoom);
-      if (latest) {
-        state = latest;
-        ensureGreenPins();
-      }
-      state.matches[sessionId][mIdx][side][holeIdx] = val;
-      renderAll();
-      await saveState();
-    } catch (err) {
-      alert("Sync error: " + err.message);
-    } finally {
-      isSaving = false;
-    }
-  }, 400);
-}
-
-async function clearHoleScore(sessionId, mIdx, holeIdx) {
-  isSaving = true;
-  try {
-    const latest = await fetchRoomData(currentRoom);
-    if (latest) {
-      state = latest;
-      ensureGreenPins();
-    }
-    state.matches[sessionId][mIdx].scoresA[holeIdx] = "";
-    state.matches[sessionId][mIdx].scoresB[holeIdx] = "";
-    renderAll();
-    await saveState();
-  } catch (err) {
-    alert("Sync error: " + err.message);
-  } finally {
-    isSaving = false;
-  }
-}
-
 async function loadAppVersion() {
   try {
     const res = await fetch("./sw.js", { cache: "no-store" });
@@ -978,6 +935,16 @@ async function connectRoom(code) {
         updateSyncBadge("offline");
       }
     }, 3000);
+  } catch (err) {
+    updateSyncBadge("offline");
+    const backup = localStorage.getItem("golfBackup_" + currentRoom);
+    if (backup && !state) {
+      state = JSON.parse(backup);
+      ensureGreenPins();
+      renderAll();
+    }
+  }
+}
 
 function renderAll() {
   if (!state) return;
