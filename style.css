@@ -188,6 +188,33 @@ header {
 .gps-cell-val { font-size: 18px; font-weight: 800; color: #fff; line-height: 1.2; }
 .gps-cell-val.center-pin { color: #4ade80; font-size: 22px; }
 
+.carry-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #133825;
+  color: #fff;
+  border-radius: 10px;
+  padding: 7px 8px;
+  margin-top: -4px;
+  margin-bottom: 10px;
+  text-align: center;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+}
+
+.carry-bar.hidden {
+  display: none;
+}
+
+.carry-val-1 {
+  color: #facc15;
+}
+
+.carry-val-2 {
+  color: #fb923c;
+}
+
+
 .hole-map-wrap {
   position: relative; width: 100%; height: 260px; border-radius: 12px;
   overflow: hidden; border: 1px solid var(--border); margin-bottom: 12px;
