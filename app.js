@@ -739,7 +739,6 @@ function startGpsTracking() {
         }
         updateGpsOverlay();
       }
-
     },
     (err) => {
       const statusEl = document.getElementById("gps-status-text");
@@ -1078,29 +1077,17 @@ function openHoleModal(sessionId, mIdx) {
 
 function closeHoleModal() {
   activeModal = null;
-  if (green && green.t && refGreen) {
-    targetPos = {
-      lat: (green.t[0] + refGreen[0]) / 2,
-      lng: (green.t[1] + refGreen[1]) / 2
-    };
-    targetBackPos = {
-      lat: refGreen[0],
-      lng: refGreen[1]
-    };
-  } else {
-    targetPos = null;
-    targetBackPos = null;
-  }
-
+  targetPos = null;
+  targetBackPos = null;
+  stopGpsTracking();
   if (holeMap) {
-    holeMap.remove();
+    try { holeMap.remove(); } catch (e) {}
     holeMap = null;
     playerMarker = null;
     targetMarker = null;
     targetBackMarker = null;
     targetLine = null;
   }
-
   const fsMap = document.getElementById("hole-map-wrap");
   if (fsMap && fsMap.parentElement === document.body) fsMap.remove();
   const fsCarry = document.getElementById("carry-bar");
