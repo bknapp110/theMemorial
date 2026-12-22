@@ -1212,7 +1212,10 @@ function updateGpsOverlay(courseKey, holeNum) {
           if (targetBackMarker) { targetBackMarker.remove(); targetBackMarker = null; }
           if (targetLine) { targetLine.remove(); targetLine = null; }
           if (targetPill) targetPill.textContent = "Tap front of hazard/green";
+          const cBar = document.getElementById("carry-bar");
+          if (cBar) cBar.classList.add("hidden");
         });
+
       } else {
         targetMarker.setLatLng([ targetPos.lat, targetPos.lng ]);
       }
@@ -1262,6 +1265,23 @@ function updateGpsOverlay(courseKey, holeNum) {
     fEl.textContent = green.f ? calcYards(activeOrigin.lat, activeOrigin.lng, green.f[0], green.f[1]) + "y" : "--";
     cEl.textContent = green.c ? calcYards(activeOrigin.lat, activeOrigin.lng, green.c[0], green.c[1]) + "y" : "--";
     bEl.textContent = green.b ? calcYards(activeOrigin.lat, activeOrigin.lng, green.b[0], green.b[1]) + "y" : "--";
+  }
+
+  const carryBar = document.getElementById("carry-bar");
+  const c1El = document.getElementById("gps-carry-1");
+  const c2El = document.getElementById("gps-carry-2");
+  if (carryBar && c1El && c2El) {
+    if (targetPos && activeOrigin) {
+      carryBar.classList.remove("hidden");
+      c1El.textContent = calcYards(activeOrigin.lat, activeOrigin.lng, targetPos.lat, targetPos.lng) + "y";
+      c2El.textContent = targetBackPos
+        ? calcYards(activeOrigin.lat, activeOrigin.lng, targetBackPos.lat, targetBackPos.lng) + "y"
+        : "--";
+    } else {
+      carryBar.classList.add("hidden");
+      c1El.textContent = "--";
+      c2El.textContent = "--";
+    }
   }
 }
 
@@ -1375,6 +1395,17 @@ function renderHoleModal() {
           <div>
             <div class="gps-cell-label">BACK</div>
             <div class="gps-cell-val" id="gps-back">--</div>
+          </div>
+        </div>
+
+        <div class="carry-bar hidden" id="carry-bar">
+          <div>
+            <div class="gps-cell-label">CARRY 1</div>
+            <div class="gps-cell-val carry-val-1" id="gps-carry-1">--</div>
+          </div>
+          <div>
+            <div class="gps-cell-label">CARRY 2</div>
+            <div class="gps-cell-val carry-val-2" id="gps-carry-2">--</div>
           </div>
         </div>
 
