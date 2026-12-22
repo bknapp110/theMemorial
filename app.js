@@ -1066,7 +1066,7 @@ function populateCourseAndTee(courseSelId, teeSelId, savedKey) {
 
   const activeCourse = (COURSES[savedKey] || COURSES["shs-white"]).name.split(" - ")[0];
   courseSel.innerHTML = "";
-  Object.keys(grouped).forEach(cName => {
+  Object.keys(grouped).sort((a, b) => a.localeCompare(b)).forEach(cName => {
     courseSel.appendChild(new Option(cName, cName, false, cName === activeCourse));
   });
 
@@ -1121,16 +1121,16 @@ function initSetupGreenMapper() {
       }
     });
   }
-const mapCourses = [
-  { val: "shs",  label: "Seneca Hickory Stick" },
-  { val: "hh",   label: "Harvest Hill" },
-  { val: "th",   label: "Terry Hills (East/North)" },
-  { val: "thns", label: "Terry Hills (North/South)" },
-  { val: "thse", label: "Terry Hills (South/East)" },
-  { val: "wbns", label: "Willowbrook (North/South)" },
-  { val: "wbnw", label: "Willowbrook (North/West)" },
-  { val: "wbsw", label: "Willowbrook (South/West)" }
-];
+  const mapCourses = [
+    { val: "hh",   label: "Harvest Hill" },
+    { val: "shs",  label: "Seneca Hickory Stick" },
+    { val: "th",   label: "Terry Hills (East/North)" },
+    { val: "thns", label: "Terry Hills (North/South)" },
+    { val: "thse", label: "Terry Hills (South/East)" },
+    { val: "wbns", label: "Willowbrook (North/South)" },
+    { val: "wbnw", label: "Willowbrook (North/West)" },
+    { val: "wbsw", label: "Willowbrook (South/West)" }
+  ].sort((a, b) => a.label.localeCompare(b.label));
 
   const prevCourseVal = cSel.value;
   cSel.innerHTML = "";
