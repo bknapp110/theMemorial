@@ -22,7 +22,11 @@ const COURSE_CENTERS = {
   "wbns": [ 43.16694, -78.66833 ], // Willowbrook North/South (Lockport, NY)
   "wbnw": [ 43.16694, -78.66833 ], // Willowbrook North/West (Lockport, NY)
   "wbsw": [ 43.16694, -78.66833 ],  // Willowbrook South/West (Lockport, NY)
-  "go":   [ 43.00560, -78.73220 ] // Glen Oak Golf Course (East Amherst, NY)
+  "go":   [ 43.00560, -78.73220 ], // Glen Oak Golf Course (East Amherst, NY)
+  "ah":   [ 43.00140, -78.52840 ], // Arrowhead Golf Club (Akron, NY)
+  "dh":   [ 42.93170, -78.73270 ], // Diamond Hawk Golf Club (Cheektowaga, NY)
+  "ir":   [ 43.00580, -78.54530 ] // Links at Ivy Ridge (Akron, NY)
+
 };
 
 const COURSES = {
@@ -53,6 +57,104 @@ const COURSES = {
     b9Yds: [ 375, 118, 435, 136, 508, 310, 171, 360, 532 ],
     f9Par: [ 4, 5, 3, 4, 4, 4, 4, 5, 3 ],
     b9Par: [ 4, 3, 5, 3, 5, 4, 3, 4, 5 ]
+  },
+    "ah-blue": {
+    name: "Arrowhead - Blue",
+    f9Yds: [ 555, 420, 376, 149, 371, 362, 329, 182, 480 ],
+    b9Yds: [ 488, 424, 164, 410, 317, 530, 193, 355, 415 ],
+    f9Par: [ 5, 4, 4, 3, 4, 4, 4, 3, 5 ],
+    b9Par: [ 5, 4, 3, 4, 4, 5, 3, 4, 4 ]
+  },
+  "ah-white": {
+    name: "Arrowhead - White",
+    f9Yds: [ 531, 395, 351, 121, 350, 339, 317, 166, 452 ],
+    b9Yds: [ 465, 396, 151, 392, 281, 506, 188, 320, 393 ],
+    f9Par: [ 5, 4, 4, 3, 4, 4, 4, 3, 5 ],
+    b9Par: [ 5, 4, 3, 4, 4, 5, 3, 4, 4 ]
+  },
+  "ah-gold": {
+    name: "Arrowhead - Gold",
+    f9Yds: [ 486, 356, 327, 100, 317, 305, 285, 148, 396 ],
+    b9Yds: [ 418, 365, 134, 360, 255, 470, 157, 306, 363 ],
+    f9Par: [ 5, 4, 4, 3, 4, 4, 4, 3, 5 ],
+    b9Par: [ 5, 4, 3, 4, 4, 5, 3, 4, 4 ]
+  },
+  "ah-red": {
+    name: "Arrowhead - Red",
+    f9Yds: [ 455, 323, 302, 87, 276, 280, 247, 119, 349 ],
+    b9Yds: [ 370, 339, 107, 331, 240, 430, 125, 283, 334 ],
+    f9Par: [ 5, 4, 4, 3, 4, 4, 4, 3, 5 ],
+    b9Par: [ 5, 4, 3, 4, 4, 5, 3, 4, 4 ]
+  },
+  "dh-black": {
+    name: "Diamond Hawk - Black",
+    f9Yds: [ 447, 370, 230, 424, 589, 185, 391, 415, 511 ],
+    b9Yds: [ 540, 418, 352, 158, 575, 381, 392, 224, 469 ],
+    f9Par: [ 4, 4, 3, 4, 5, 3, 4, 4, 5 ],
+    b9Par: [ 5, 4, 4, 3, 5, 4, 4, 3, 4 ]
+  },
+  "dh-gold": {
+    name: "Diamond Hawk - Gold",
+    f9Yds: [ 425, 348, 216, 402, 567, 170, 369, 393, 489 ],
+    b9Yds: [ 518, 396, 330, 145, 553, 359, 370, 209, 434 ],
+    f9Par: [ 4, 4, 3, 4, 5, 3, 4, 4, 5 ],
+    b9Par: [ 5, 4, 4, 3, 5, 4, 4, 3, 4 ]
+  },
+  "dh-green": {
+    name: "Diamond Hawk - Green",
+    f9Yds: [ 397, 320, 201, 374, 539, 150, 341, 365, 461 ],
+    b9Yds: [ 490, 368, 302, 126, 525, 331, 342, 189, 434 ],
+    f9Par: [ 4, 4, 3, 4, 5, 3, 4, 4, 5 ],
+    b9Par: [ 5, 4, 4, 3, 5, 4, 4, 3, 4 ]
+  },
+  "dh-silver": {
+    name: "Diamond Hawk - Silver",
+    f9Yds: [ 365, 288, 181, 342, 507, 128, 309, 333, 429 ],
+    b9Yds: [ 458, 336, 270, 103, 493, 299, 310, 167, 374 ],
+    f9Par: [ 4, 4, 3, 4, 5, 3, 4, 4, 5 ],
+    b9Par: [ 5, 4, 4, 3, 5, 4, 4, 3, 4 ]
+  },
+  "ir-blue": {
+    name: "Links at Ivy Ridge - Blue",
+    f9Yds: [ 392, 448, 516, 386, 197, 607, 406, 164, 434 ],
+    b9Yds: [ 397, 338, 217, 548, 511, 180, 422, 429, 413 ],
+    f9Par: [ 4, 4, 5, 4, 3, 5, 4, 3, 4 ],
+    b9Par: [ 4, 4, 3, 5, 5, 3, 4, 4, 4 ]
+  },
+  "ir-white": {
+    name: "Links at Ivy Ridge - White",
+    f9Yds: [ 359, 409, 478, 362, 172, 566, 368, 144, 390 ],
+    b9Yds: [ 370, 308, 184, 516, 480, 174, 396, 402, 368 ],
+    f9Par: [ 4, 4, 5, 4, 3, 5, 4, 3, 4 ],
+    b9Par: [ 4, 4, 3, 5, 5, 3, 4, 4, 4 ]
+  },
+  "ir-white-gold": {
+    name: "Links at Ivy Ridge - White/Gold",
+    f9Yds: [ 328, 374, 478, 362, 172, 506, 368, 144, 352 ],
+    b9Yds: [ 326, 308, 184, 450, 480, 146, 358, 402, 368 ],
+    f9Par: [ 4, 4, 5, 4, 3, 5, 4, 3, 4 ],
+    b9Par: [ 4, 4, 3, 5, 5, 3, 4, 4, 4 ]
+  },
+  "ir-gold": {
+    name: "Links at Ivy Ridge - Gold",
+    f9Yds: [ 328, 374, 434, 328, 159, 506, 334, 124, 352 ],
+    b9Yds: [ 326, 282, 159, 450, 430, 146, 358, 358, 336 ],
+    f9Par: [ 4, 4, 5, 4, 3, 5, 4, 3, 4 ],
+    b9Par: [ 4, 4, 3, 5, 5, 3, 4, 4, 4 ]
+  },
+  "ir-gold-red": {
+    name: "Links at Ivy Ridge - Gold/Red",
+    f9Yds: [ 282, 313, 381, 328, 159, 450, 334, 124, 320 ],
+    b9Yds: [ 290, 282, 159, 410, 430, 146, 358, 336, 336 ],
+    f9Par: [ 4, 4, 5, 4, 3, 5, 4, 3, 4 ],
+    b9Par: [ 4, 4, 3, 5, 5, 3, 4, 4, 4 ]
+  },
+  "ir-red": {
+    name: "Links at Ivy Ridge - Red",
+    f9Yds: [ 282, 313, 381, 300, 148, 450, 296, 108, 320 ],
+    b9Yds: [ 290, 252, 147, 410, 397, 130, 303, 330, 297 ],
+    f9Par: [ 4, 4, 5, 4, 3, 5, 4, 3, 4 ],
+    b9Par: [ 4, 4, 3, 5, 5, 3, 4, 4, 4 ]
   },
     "go-1": {
     name: "Glen Oak - Tee #1",
@@ -343,7 +445,7 @@ function defaultState() {
     monCourse: "hh-gold",
     playersA: [ "Bryan", "Gian", "Junke", "Nick" ],
     playersB: [ "Chris", "Rob", "Shaw", "Musto" ],
-   greenPins: { go: {}, shs: {}, hh: {}, th: {}, thns: {}, thse: {}, wbns: {}, wbnw: {}, wbsw: {} },
+    greenPins: { ah: {}, dh: {}, go: {}, hh: {}, ir: {}, shs: {}, th: {}, thns: {}, thse: {}, wbns: {}, wbnw: {}, wbsw: {} },
     matches: {
       "sun-f9": [
         { aPlayers: [ 0, 1 ], bPlayers: [ 0, 1 ], scoresA: blank(), scoresB: blank() },
@@ -376,8 +478,8 @@ function escapeHtml(str) {
 }
 
 function ensureGreenPins() {
-  if (!state.greenPins) state.greenPins = { go: {}, shs: {}, hh: {}, th: {}, thns: {}, thse: {}, wbns: {}, wbnw: {}, wbsw: {} };
-  [ "go", "shs", "hh", "th", "thns", "thse", "wbns", "wbnw", "wbsw" ].forEach(k => {
+  if (!state.greenPins) state.greenPins = { ah: {}, dh: {}, go: {}, hh: {}, ir: {}, shs: {}, th: {}, thns: {}, thse: {}, wbns: {}, wbnw: {}, wbsw: {} };
+  [ "ah", "dh", "go", "hh", "ir", "shs", "th", "thns", "thse", "wbns", "wbnw", "wbsw" ].forEach(k => {
     if (!state.greenPins[k]) state.greenPins[k] = {};
   });
 }
@@ -1178,17 +1280,20 @@ function initSetupGreenMapper() {
       }
     });
   }
-const mapCourses = [
-  { val: "go",   label: "Glen Oak" },
-  { val: "hh",   label: "Harvest Hill" },
-  { val: "shs",  label: "Seneca Hickory Stick" },
-  { val: "th",   label: "Terry Hills (East/North)" },
-  { val: "thns", label: "Terry Hills (North/South)" },
-  { val: "thse", label: "Terry Hills (South/East)" },
-  { val: "wbns", label: "Willowbrook (North/South)" },
-  { val: "wbnw", label: "Willowbrook (North/West)" },
-  { val: "wbsw", label: "Willowbrook (South/West)" }
-].sort((a, b) => a.label.localeCompare(b.label));
+  const mapCourses = [
+    { val: "ah",   label: "Arrowhead" },
+    { val: "dh",   label: "Diamond Hawk" },
+    { val: "go",   label: "Glen Oak" },
+    { val: "hh",   label: "Harvest Hill" },
+    { val: "ir",   label: "Links at Ivy Ridge" },
+    { val: "shs",  label: "Seneca Hickory Stick" },
+    { val: "th",   label: "Terry Hills (East/North)" },
+    { val: "thns", label: "Terry Hills (North/South)" },
+    { val: "thse", label: "Terry Hills (South/East)" },
+    { val: "wbns", label: "Willowbrook (North/South)" },
+    { val: "wbnw", label: "Willowbrook (North/West)" },
+    { val: "wbsw", label: "Willowbrook (South/West)" }
+  ].sort((a, b) => a.label.localeCompare(b.label));
 
   const prevCourseVal = cSel.value;
   cSel.innerHTML = "";
