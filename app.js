@@ -596,6 +596,8 @@ let playerMarker = null;
 let targetMarker = null;
 let targetLine = null;
 let targetPos = null;
+let targetBackPos = null;
+let targetBackMarker = null;
 let setupMap = null;
 let activePinType = "f";
 
@@ -1015,12 +1017,14 @@ function openHoleModal(sessionId, mIdx) {
 function closeHoleModal() {
   activeModal = null;
   targetPos = null;
+  targetBackPos = null;
   stopGpsTracking();
   if (holeMap) {
     holeMap.remove();
     holeMap = null;
     playerMarker = null;
     targetMarker = null;
+    targetBackMarker = null;
     targetLine = null;
   }
   const fsMap = document.getElementById("hole-map-wrap");
@@ -1040,14 +1044,16 @@ function initHoleSatelliteMap(courseKey, holeNum, holePar) {
     ? parseInt(green.zoom, 10)
     : (holePar === 3 ? 17 : 16);
 
-  targetPos = null;
-  if (holeMap) {
-    holeMap.remove();
-    holeMap = null;
-    playerMarker = null;
-    targetMarker = null;
-    targetLine = null;
-  }
+targetPos = null;
+targetBackPos = null;
+if (holeMap) {
+  holeMap.remove();
+  holeMap = null;
+  playerMarker = null;
+  targetMarker = null;
+  targetBackMarker = null;
+  targetLine = null;
+}
 
   holeMap = L.map("hole-satellite-map", {
     center: focus,
@@ -1064,13 +1070,20 @@ function initHoleSatelliteMap(courseKey, holeNum, holePar) {
     if (green.b) L.circleMarker(green.b, { radius: 5, color: "#fff", weight: 1.5, fillColor: "#ef4444", fillOpacity: 1 }).addTo(holeMap);
   }
 
-  holeMap.on("click", (e) => {
+holeMap.on("click", (e) => {
+  if (!targetPos || (targetPos && targetBackPos)) {
     targetPos = { lat: e.latlng.lat, lng: e.latlng.lng };
-    updateGpsOverlay(courseKey, holeNum);
-  });
+    targetBackPos = null;
+    if (targetBackMarker) { targetBackMarker.remove(); targetBackMarker = null; }
+  } else {
+    targetBackPos = { lat: e.latlng.lat, lng: e.latlng.lng };
+  }
+  updateGpsOverlay(courseKey, holeNum);
+});
 
   updateGpsOverlay(courseKey, holeNum);
 }
+
 function updateGpsOverlay(courseKey, holeNum) {
   if (!activeModal || !state) return;
   const session = SESSIONS.find(s => s.id === activeModal.sessionId);
@@ -1100,40 +1113,59 @@ function updateGpsOverlay(courseKey, holeNum) {
     if (targetPos) {
       if (!targetMarker) {
         targetMarker = L.circleMarker([ targetPos.lat, targetPos.lng ], {
-          radius: 7, color: "#ffffff", weight: 2, fillColor: "#f59e0b", fillOpacity: 1
+          radius: 7, color: "#ffffff", weight: 2, fillColor: "#facc15", fillOpacity: 1
         }).addTo(holeMap);
         targetMarker.on("click", (ev) => {
           L.DomEvent.stopPropagation(ev);
           targetPos = null;
+          targetBackPos = null;
           if (targetMarker) { targetMarker.remove(); targetMarker = null; }
+          if (targetBackMarker) { targetBackMarker.remove(); targetBackMarker = null; }
           if (targetLine) { targetLine.remove(); targetLine = null; }
-          if (targetPill) targetPill.textContent = "Tap map to measure target";
+          if (targetPill) targetPill.textContent = "Tap front of hazard/green";
         });
       } else {
         targetMarker.setLatLng([ targetPos.lat, targetPos.lng ]);
       }
 
+      if (targetBackPos) {
+        if (!targetBackMarker) {
+          targetBackMarker = L.circleMarker([ targetBackPos.lat, targetBackPos.lng ], {
+            radius: 7, color: "#ffffff", weight: 2, fillColor: "#f97316", fillOpacity: 1
+          }).addTo(holeMap);
+        } else {
+          targetBackMarker.setLatLng([ targetBackPos.lat, targetBackPos.lng ]);
+        }
+      }
+
       if (userPos) {
-        const linePts = [ [ userPos.lat, userPos.lng ], [ targetPos.lat, targetPos.lng ] ];
+        const linePts = targetBackPos
+          ? [ [ userPos.lat, userPos.lng ], [ targetPos.lat, targetPos.lng ], [ targetBackPos.lat, targetBackPos.lng ] ]
+          : [ [ userPos.lat, userPos.lng ], [ targetPos.lat, targetPos.lng ] ];
+
         if (!targetLine) {
           targetLine = L.polyline(linePts, { color: "#fbbf24", weight: 2.5, dashArray: "6, 6" }).addTo(holeMap);
         } else {
           targetLine.setLatLngs(linePts);
         }
 
-        const toTargetYds = calcYards(userPos.lat, userPos.lng, targetPos.lat, targetPos.lng);
-        const greenPin = green && (green.c || green.f || green.b);
-        if (greenPin && targetPill) {
-          const leftYds = calcYards(targetPos.lat, targetPos.lng, greenPin[0], greenPin[1]);
-          targetPill.textContent = `Target: ${toTargetYds}y (${leftYds}y left) ✕`;
+        const frontYds = calcYards(userPos.lat, userPos.lng, targetPos.lat, targetPos.lng);
+        if (targetBackPos && targetPill) {
+          const backYds = calcYards(userPos.lat, userPos.lng, targetBackPos.lat, targetBackPos.lng);
+          const depthYds = calcYards(targetPos.lat, targetPos.lng, targetBackPos.lat, targetBackPos.lng);
+          targetPill.textContent = `Front: ${frontYds}y • Back: ${backYds}y (${depthYds}y) ✕`;
         } else if (targetPill) {
-          targetPill.textContent = `Target: ${toTargetYds}y ✕`;
+          const greenPin = green && (green.c || green.f || green.b);
+          const leftStr = greenPin ? ` (${calcYards(targetPos.lat, targetPos.lng, greenPin[0], greenPin[1])}y left)` : "";
+          targetPill.textContent = `Front: ${frontYds}y${leftStr} • Tap back ✕`;
         }
       } else if (targetPill) {
-        targetPill.textContent = "Target pinned • Waiting for GPS ✕";
+        targetPill.textContent = targetBackPos
+          ? `Depth: ${calcYards(targetPos.lat, targetPos.lng, targetBackPos.lat, targetBackPos.lng)}y • Waiting for GPS ✕`
+          : "Front pinned • Tap back edge ✕";
       }
     }
-  }
+
 
   const fEl = document.getElementById("gps-front");
   const cEl = document.getElementById("gps-center");
