@@ -25,7 +25,7 @@ header {
   padding-top: calc(14px + env(safe-area-inset-top, 20px));
 }
 .room-bar { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
-.cup-tally { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cup-tally { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px;}
 .team-box { flex: 1; padding: 16px 10px; border-radius: 8px; text-align: center; }
 .team-a-bg { background: var(--team-a); }
 .team-b-bg { background: var(--team-b); }
