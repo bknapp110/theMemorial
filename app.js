@@ -1500,8 +1500,14 @@ function renderMatches() {
     const grid = card.querySelector(`#grid-${session.id}-${mIdx}`);
     for (let h = 0; h < 9; h++) {
       const holeNum = session.startHole + h;
+      const outcome = compareHoleScores(scoresA[h], scoresB[h]);
+      let winClass = "";
+      if (outcome === 1) winClass = " won-a";
+      else if (outcome === -1) winClass = " won-b";
+      else if (outcome === 0) winClass = " tied";
+
       const box = document.createElement("div");
-      box.className = "hole-box";
+      box.className = "hole-box" + winClass;
       box.innerHTML = `
         <div class="hole-num">H${holeNum} • P${parList[h]} • ${ydsList[h]}y</div>
         <div class="score-inputs">
