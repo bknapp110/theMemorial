@@ -1479,7 +1479,10 @@ function renderHoleModal() {
 
         <div class="hole-map-wrap" id="hole-map-wrap">
           <div id="hole-satellite-map"></div>
-          <div class="target-yardage-pill" id="target-yardage-pill">Tap map to measure target</div>
+          <div class="map-top-left-stack">
+            <div class="target-yardage-pill" id="target-yardage-pill">Tap map to measure target</div>
+            <div class="hole-info-pill" id="hole-info-pill">Hole: ${holeNum} • Par: ${holePar} • Yds: ${ydsList[holeIdx]}</div>
+          </div>
           <div class="map-top-right-controls">
             <button type="button" class="map-fullscreen-btn" id="toggle-map-fullscreen">⛶ Full</button>
           </div>
