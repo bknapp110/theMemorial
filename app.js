@@ -1342,12 +1342,14 @@ function updateGpsOverlay(courseKey, holeNum) {
         if (cDiffEl) cDiffEl.textContent = "";
       }
     } else {
+    } else {
       carryBar.classList.add("hidden");
       c1El.textContent = "--";
       c2El.textContent = "--";
       if (cDiffEl) cDiffEl.textContent = "";
     }
   }
+}
 
 function renderHoleModal() {
   if (!activeModal || !state) return;
