@@ -1165,7 +1165,7 @@ function updateGpsOverlay(courseKey, holeNum) {
           : "Front pinned • Tap back edge ✕";
       }
     }
-
+  }
 
   const fEl = document.getElementById("gps-front");
   const cEl = document.getElementById("gps-center");
