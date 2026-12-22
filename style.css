@@ -486,3 +486,13 @@ header {
 .hole-box.tied .inp-b {
   opacity: 0.55;
 }
+.other-match-row.clickable {
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 8px 6px;
+  transition: background 0.15s ease;
+}
+
+.other-match-row.clickable:active {
+  background: #f1f5f9;
+}
