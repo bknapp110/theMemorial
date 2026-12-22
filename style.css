@@ -53,10 +53,10 @@ header {
 #home-container,
 #matches-container,
 #setup-container {
-  padding-bottom: calc(92px + env(safe-area-inset-bottom, 14px));
+  padding-bottom: calc(86px + env(safe-area-inset-bottom, 8px));
 }
 
-/* Bottom Navigation Bar balanced above curved screen edges */
+/* Bottom Navigation Bar nudged slightly lower */
 .tabs {
   position: fixed;
   bottom: 0;
@@ -68,7 +68,7 @@ header {
   gap: 4px;
   background: #0b2518;
   border-top: 2px solid #1e3a2f;
-  padding: 8px 14px calc(14px + env(safe-area-inset-bottom, 0px)) 14px;
+  padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px)) 14px;
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.28);
 }
 
