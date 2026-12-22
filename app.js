@@ -16,7 +16,9 @@ const HEADERS = {
 const COURSE_CENTERS = {
   "shs":  [ 43.19623, -79.02281 ], // Seneca Hickory Stick (Lewiston, NY)
   "hh":   [ 42.76780, -78.73750 ], // Harvest Hill (Orchard Park, NY)
-  "th":   [ 43.00640, -78.15190 ], // Terry Hills (Batavia, NY)
+  "th":   [ 43.00640, -78.15190 ], // Terry Hills East/North (Batavia, NY)
+  "thns": [ 43.00640, -78.15190 ], // Terry Hills North/South (Batavia, NY)
+  "thse": [ 43.00640, -78.15190 ], // Terry Hills South/East (Batavia, NY)
   "wbns": [ 43.16694, -78.66833 ], // Willowbrook North/South (Lockport, NY)
   "wbnw": [ 43.16694, -78.66833 ], // Willowbrook North/West (Lockport, NY)
   "wbsw": [ 43.16694, -78.66833 ]  // Willowbrook South/West (Lockport, NY)
@@ -106,6 +108,62 @@ const COURSES = {
     b9Yds: [ 287, 417, 117, 250, 96, 257, 337, 324, 398 ],
     f9Par: [ 4, 4, 3, 5, 3, 5, 3, 4, 5 ],
     b9Par: [ 4, 5, 3, 4, 3, 4, 4, 4, 5 ]
+  },
+    "thns-blue": {
+    name: "Terry Hills (North/South) - Blue",
+    f9Yds: [ 366, 487, 184, 312, 132, 298, 433, 391, 502 ],
+    b9Yds: [ 316, 521, 366, 134, 346, 486, 157, 403, 333 ],
+    f9Par: [ 4, 5, 3, 4, 3, 4, 4, 4, 5 ],
+    b9Par: [ 4, 5, 4, 3, 4, 5, 3, 4, 4 ]
+  },
+  "thns-white": {
+    name: "Terry Hills (North/South) - White",
+    f9Yds: [ 337, 467, 155, 291, 120, 284, 404, 349, 485 ],
+    b9Yds: [ 306, 500, 335, 127, 339, 457, 137, 390, 318 ],
+    f9Par: [ 4, 5, 3, 4, 3, 4, 4, 4, 5 ],
+    b9Par: [ 4, 5, 4, 3, 4, 5, 3, 4, 4 ]
+  },
+  "thns-gold": {
+    name: "Terry Hills (North/South) - Gold",
+    f9Yds: [ 298, 425, 125, 257, 102, 263, 345, 333, 404 ],
+    b9Yds: [ 296, 470, 288, 120, 280, 389, 120, 336, 303 ],
+    f9Par: [ 4, 5, 3, 4, 3, 4, 4, 4, 5 ],
+    b9Par: [ 4, 5, 4, 3, 4, 5, 3, 4, 4 ]
+  },
+  "thns-red": {
+    name: "Terry Hills (North/South) - Red",
+    f9Yds: [ 287, 417, 117, 250, 96, 257, 337, 324, 398 ],
+    b9Yds: [ 286, 460, 283, 113, 275, 383, 112, 328, 267 ],
+    f9Par: [ 4, 5, 3, 4, 3, 4, 4, 4, 5 ],
+    b9Par: [ 4, 5, 4, 3, 4, 5, 3, 4, 4 ]
+  },
+  "thse-blue": {
+    name: "Terry Hills (South/East) - Blue",
+    f9Yds: [ 316, 521, 366, 134, 346, 486, 157, 403, 333 ],
+    b9Yds: [ 341, 273, 120, 540, 162, 537, 182, 285, 504 ],
+    f9Par: [ 4, 5, 4, 3, 4, 5, 3, 4, 4 ],
+    b9Par: [ 4, 4, 3, 5, 3, 5, 3, 4, 5 ]
+  },
+  "thse-white": {
+    name: "Terry Hills (South/East) - White",
+    f9Yds: [ 306, 500, 335, 127, 339, 457, 137, 390, 318 ],
+    b9Yds: [ 335, 261, 112, 534, 150, 526, 172, 265, 494 ],
+    f9Par: [ 4, 5, 4, 3, 4, 5, 3, 4, 4 ],
+    b9Par: [ 4, 4, 3, 5, 3, 5, 3, 4, 5 ]
+  },
+  "thse-gold": {
+    name: "Terry Hills (South/East) - Gold",
+    f9Yds: [ 296, 470, 288, 120, 280, 389, 120, 336, 303 ],
+    b9Yds: [ 329, 248, 104, 509, 138, 472, 162, 256, 369 ],
+    f9Par: [ 4, 5, 4, 3, 4, 5, 3, 4, 4 ],
+    b9Par: [ 4, 4, 3, 5, 3, 5, 3, 4, 5 ]
+  },
+  "thse-red": {
+    name: "Terry Hills (South/East) - Red",
+    f9Yds: [ 286, 460, 283, 113, 275, 383, 112, 328, 267 ],
+    b9Yds: [ 320, 243, 96, 505, 126, 467, 152, 247, 364 ],
+    f9Par: [ 4, 5, 4, 3, 4, 5, 3, 4, 4 ],
+    b9Par: [ 4, 4, 3, 5, 3, 5, 3, 4, 5 ]
   },
   "wbns-black": {
     name: "Willowbrook (North/South) - Black",
@@ -228,7 +286,7 @@ function defaultState() {
     monCourse: "hh-gold",
     playersA: [ "Bryan", "Gian", "Junke", "Nick" ],
     playersB: [ "Chris", "Rob", "Shaw", "Musto" ],
-    greenPins: { shs: {}, hh: {}, th: {}, wbns: {}, wbnw: {}, wbsw: {} },
+   greenPins: { shs: {}, hh: {}, th: {}, thns: {}, thse: {}, wbns: {}, wbnw: {}, wbsw: {} },
     matches: {
       "sun-f9": [
         { aPlayers: [ 0, 1 ], bPlayers: [ 0, 1 ], scoresA: blank(), scoresB: blank() },
@@ -261,8 +319,8 @@ function escapeHtml(str) {
 }
 
 function ensureGreenPins() {
-  if (!state.greenPins) state.greenPins = { shs: {}, hh: {}, th: {}, wbns: {}, wbnw: {}, wbsw: {} };
-  ["shs", "hh", "th", "wbns", "wbnw", "wbsw"].forEach(k => {
+  if (!state.greenPins) state.greenPins = { shs: {}, hh: {}, th: {}, thns: {}, thse: {}, wbns: {}, wbnw: {}, wbsw: {} };
+  [ "shs", "hh", "th", "thns", "thse", "wbns", "wbnw", "wbsw" ].forEach(k => {
     if (!state.greenPins[k]) state.greenPins[k] = {};
   });
 }
@@ -1063,14 +1121,16 @@ function initSetupGreenMapper() {
       }
     });
   }
-  const mapCourses = [
-    { val: "shs",  label: "Seneca Hickory Stick" },
-    { val: "hh",   label: "Harvest Hill" },
-    { val: "th",   label: "Terry Hills (East/North)" },
-    { val: "wbns", label: "Willowbrook (North/South)" },
-    { val: "wbnw", label: "Willowbrook (North/West)" },
-    { val: "wbsw", label: "Willowbrook (South/West)" }
-  ];
+const mapCourses = [
+  { val: "shs",  label: "Seneca Hickory Stick" },
+  { val: "hh",   label: "Harvest Hill" },
+  { val: "th",   label: "Terry Hills (East/North)" },
+  { val: "thns", label: "Terry Hills (North/South)" },
+  { val: "thse", label: "Terry Hills (South/East)" },
+  { val: "wbns", label: "Willowbrook (North/South)" },
+  { val: "wbnw", label: "Willowbrook (North/West)" },
+  { val: "wbsw", label: "Willowbrook (South/West)" }
+];
 
   const prevCourseVal = cSel.value;
   cSel.innerHTML = "";
