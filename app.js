@@ -738,35 +738,50 @@ function calcMatch(scoresA, scoresB) {
         const text = remaining === 0 ? `${margin} UP` : `${margin}&${remaining}`;
         const ptsA = winner === "A" ? 1 : 0;
         const ptsB = winner === "B" ? 1 : 0;
-        return { text, winner, ptsA, ptsB, projA: ptsA, projB: ptsB };
+        return { text, winner, ptsA, ptsB, projA: ptsA, projB: ptsB, diff, isDormie: false };
       }
     }
   }
 
   if (played === 0) {
-    return { text: "NOT STARTED", winner: null, ptsA: 0, ptsB: 0, projA: 0, projB: 0 };
+    return { text: "NOT STARTED", winner: null, ptsA: 0, ptsB: 0, projA: 0, projB: 0, diff: 0, isDormie: false };
   }
   if (played === 9) {
     if (diff === 0) {
-      return { text: "HALVED (AS)", winner: "TIE", ptsA: 0.5, ptsB: 0.5, projA: 0.5, projB: 0.5 };
+      return { text: "HALVED (AS)", winner: "TIE", ptsA: 0.5, ptsB: 0.5, projA: 0.5, projB: 0.5, diff: 0, isDormie: false };
     }
     const winner = diff > 0 ? "A" : "B";
     const ptsA = winner === "A" ? 1 : 0;
     const ptsB = winner === "B" ? 1 : 0;
-    return { text: `${Math.abs(diff)} UP (FINAL)`, winner, ptsA, ptsB, projA: ptsA, projB: ptsB };
+    return { text: `${Math.abs(diff)} UP (FINAL)`, winner, ptsA, ptsB, projA: ptsA, projB: ptsB, diff, isDormie: false };
   }
   if (diff === 0) {
-    return { text: `AS (Thru ${played})`, winner: null, ptsA: 0, ptsB: 0, projA: 0.5, projB: 0.5 };
+    return { text: `AS (Thru ${played})`, winner: null, ptsA: 0, ptsB: 0, projA: 0.5, projB: 0.5, diff: 0, isDormie: false };
   }
   const leader = diff > 0 ? "A" : "B";
+  const isDormie = Math.abs(diff) === 9 - played;
   return {
     text: `${Math.abs(diff)} UP (Thru ${played})`,
     winner: leader,
     ptsA: 0,
     ptsB: 0,
     projA: leader === "A" ? 1 : 0,
-    projB: leader === "B" ? 1 : 0
+    projB: leader === "B" ? 1 : 0,
+    diff,
+    isDormie
   };
+
+
+  
+function renderTugBarHtml(res) {
+  const pct = Math.min(50, (Math.abs(res.diff || 0) / 5) * 50);
+  const fillCls = res.diff > 0 ? "fill-a" : res.diff < 0 ? "fill-b" : "";
+  return `
+    <div class="match-tug-bar">
+      <div class="match-tug-center"></div>
+      ${fillCls ? `<div class="match-tug-fill ${fillCls}" style="width:${pct}%"></div>` : ""}
+    </div>
+  `;
 }
 
 async function fetchRoomData(code) {
@@ -1432,7 +1447,27 @@ function renderHome() {
     `;
   };
 
+  let officialA = 0;
+  let officialB = 0;
+  let totalMatches = 0;
+  SESSIONS.forEach(s => {
+    state.matches[s.id].forEach(m => {
+      totalMatches++;
+      const r = calcMatch(m.scoresA || Array(9).fill(""), m.scoresB || Array(9).fill(""));
+      officialA += r.ptsA;
+      officialB += r.ptsB;
+    });
+  });
+  const winTarget = totalMatches / 2 + 0.5;
+  let clinchBannerHtml = "";
+  if (officialA >= winTarget) {
+    clinchBannerHtml = `<div class="cup-clinch-banner clinch-a"><div class="cup-clinch-title">🏆 ${escapeHtml(state.teamA)} Win the Cup!</div><div class="cup-clinch-sub">Clinched ${officialA} – ${officialB} (First to ${winTarget} pts)</div></div>`;
+  } else if (officialB >= winTarget) {
+    clinchBannerHtml = `<div class="cup-clinch-banner clinch-b"><div class="cup-clinch-title">🏆 ${escapeHtml(state.teamB)} Win the Cup!</div><div class="cup-clinch-sub">Clinched ${officialB} – ${officialA} (First to ${winTarget} pts)</div></div>`;
+  }
+
   let html = `
+    ${clinchBannerHtml}
     <div class="card home-session-card">
       <div class="home-session-header">
         <span class="home-session-title">Tournament Schedule & Courses</span>
@@ -1481,13 +1516,17 @@ function renderHome() {
       if (res.winner === "A") badgeClass += " status-a";
       if (res.winner === "B") badgeClass += " status-b";
 
+      const dormieHtml = res.isDormie ? `<span class="dormie-tag">DORMIE</span>` : "";
       rowsHtml += `
-        <div class="home-match-row" data-session="${session.id}" data-match="${mIdx}">
-          <div class="home-match-names">
-            <div style="color:var(--team-a)">${namesA}</div>
-            <div style="color:var(--team-b)">${namesB}</div>
+        <div class="home-match-row" data-session="${session.id}" data-match="${mIdx}" style="flex-direction:column; align-items:stretch;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div class="home-match-names">
+              <div style="color:var(--team-a)">${namesA}</div>
+              <div style="color:var(--team-b)">${namesB}</div>
+            </div>
+            <div>${dormieHtml}<span class="${badgeClass}">${res.text}</span></div>
           </div>
-          <div class="${badgeClass}">${res.text}</div>
+          ${renderTugBarHtml(res)}
         </div>
       `;
     });
@@ -1582,13 +1621,15 @@ function renderMatches() {
 
     const card = document.createElement("div");
     card.className = "card";
+    const dormieHtml = res.isDormie ? `<span class="dormie-tag">DORMIE</span>` : "";
     card.innerHTML = `
-      <div class="match-header">
+      <div class="match-header" style="flex-wrap:wrap;">
         <div class="match-players clickable" title="Tap for GPS & single-hole scorecard">
           <div style="color:var(--team-a)">${namesA}</div>
           <div style="color:var(--team-b)">${namesB}</div>
         </div>
-        <div class="${badgeClass}">${res.text}</div>
+        <div>${dormieHtml}<span class="${badgeClass}">${res.text}</span></div>
+        <div style="width:100%;">${renderTugBarHtml(res)}</div>
       </div>
       <div class="holes-grid" id="grid-${session.id}-${mIdx}"></div>
     `;
