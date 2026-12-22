@@ -21,8 +21,8 @@ const HEADERS = {
 };
 
 const COURSE_CENTERS = {
-  "ah":   [ 43.00140, -78.52840 ], // Arrowhead Golf Club (Akron, NY)
-  "dh":   [ 42.93170, -78.73270 ], // Diamond Hawk Golf Club (Cheektowaga, NY)
+  "ah":   [ 43.01620, -78.52380 ], // Arrowhead Golf Club (Akron, NY)
+  "dh":   [ 42.92850, -78.71050 ], // Diamond Hawk Golf Club (Cheektowaga, NY)
   "go":   [ 43.04780, -78.71280 ], // Glen Oak Golf Course (East Amherst, NY)
   "hh":   [ 42.80680, -78.70620 ], // Harvest Hill (Orchard Park, NY)
   "ir":   [ 43.00580, -78.54530 ], // Links at Ivy Ridge (Akron, NY)
@@ -37,125 +37,199 @@ const COURSE_CENTERS = {
 
 const HARDCODED_GREENS = {
   "wbns": {
-    1:  { c: [ 43.211608, -78.683211 ] },
-    2:  { c: [ 43.212380, -78.682126 ] },
-    3:  { c: [ 43.212585, -78.689348 ] },
-    4:  { c: [ 43.211587, -78.689065 ] },
-    5:  { c: [ 43.208950, -78.690092 ] },
-    6:  { c: [ 43.210302, -78.689227 ] },
-    7:  { c: [ 43.211616, -78.685730 ] },
-    8:  { c: [ 43.209592, -78.688099 ] },
-    9:  { c: [ 43.209909, -78.682282 ] },
-    10: { c: [ 43.204873, -78.684236 ] },
-    11: { c: [ 43.204677, -78.689697 ] },
-    12: { c: [ 43.203327, -78.689901 ] },
-    13: { c: [ 43.201992, -78.685691 ] },
-    14: { c: [ 43.204061, -78.689211 ] },
-    15: { c: [ 43.203773, -78.686159 ] },
-    16: { c: [ 43.204297, -78.685632 ] },
-    17: { c: [ 43.207117, -78.680867 ] },
-    18: { c: [ 43.209367, -78.681208 ] }
+    1:  { c: [ 43.211608, -78.683211 ], t: null },
+    2:  { c: [ 43.212380, -78.682126 ], t: null },
+    3:  { c: [ 43.212585, -78.689348 ], t: null },
+    4:  { c: [ 43.211587, -78.689065 ], t: null },
+    5:  { c: [ 43.208950, -78.690092 ], t: null },
+    6:  { c: [ 43.210302, -78.689227 ], t: null },
+    7:  { c: [ 43.211616, -78.685730 ], t: null },
+    8:  { c: [ 43.209592, -78.688099 ], t: null },
+    9:  { c: [ 43.209909, -78.682282 ], t: null },
+    10: { c: [ 43.204873, -78.684236 ], t: null },
+    11: { c: [ 43.204677, -78.689697 ], t: null },
+    12: { c: [ 43.203327, -78.689901 ], t: null },
+    13: { c: [ 43.201992, -78.685691 ], t: null },
+    14: { c: [ 43.204061, -78.689211 ], t: null },
+    15: { c: [ 43.203773, -78.686159 ], t: null },
+    16: { c: [ 43.204297, -78.685632 ], t: null },
+    17: { c: [ 43.207117, -78.680867 ], t: null },
+    18: { c: [ 43.209367, -78.681208 ], t: null }
   },
   "wbnw": {
-    1:  { c: [ 43.211608, -78.683211 ] },
-    2:  { c: [ 43.212380, -78.682126 ] },
-    3:  { c: [ 43.212585, -78.689348 ] },
-    4:  { c: [ 43.211587, -78.689065 ] },
-    5:  { c: [ 43.208950, -78.690092 ] },
-    6:  { c: [ 43.210302, -78.689227 ] },
-    7:  { c: [ 43.211616, -78.685730 ] },
-    8:  { c: [ 43.209592, -78.688099 ] },
-    9:  { c: [ 43.209909, -78.682282 ] },
-    10: { c: [ 43.207982, -78.687674 ] },
-    11: { c: [ 43.206762, -78.690711 ] },
-    12: { c: [ 43.207181, -78.686479 ] },
-    13: { c: [ 43.205457, -78.690013 ] },
-    14: { c: [ 43.205313, -78.686508 ] },
-    15: { c: [ 43.206556, -78.685638 ] },
-    16: { c: [ 43.207282, -78.684325 ] },
-    17: { c: [ 43.205099, -78.685288 ] },
-    18: { c: [ 43.207469, -78.682878 ] }
+    1:  { c: [ 43.211608, -78.683211 ], t: null },
+    2:  { c: [ 43.212380, -78.682126 ], t: null },
+    3:  { c: [ 43.212585, -78.689348 ], t: null },
+    4:  { c: [ 43.211587, -78.689065 ], t: null },
+    5:  { c: [ 43.208950, -78.690092 ], t: null },
+    6:  { c: [ 43.210302, -78.689227 ], t: null },
+    7:  { c: [ 43.211616, -78.685730 ], t: null },
+    8:  { c: [ 43.209592, -78.688099 ], t: null },
+    9:  { c: [ 43.209909, -78.682282 ], t: null },
+    10: { c: [ 43.207982, -78.687674 ], t: null },
+    11: { c: [ 43.206762, -78.690711 ], t: null },
+    12: { c: [ 43.207181, -78.686479 ], t: null },
+    13: { c: [ 43.205457, -78.690013 ], t: null },
+    14: { c: [ 43.205313, -78.686508 ], t: null },
+    15: { c: [ 43.206556, -78.685638 ], t: null },
+    16: { c: [ 43.207282, -78.684325 ], t: null },
+    17: { c: [ 43.205099, -78.685288 ], t: null },
+    18: { c: [ 43.207469, -78.682878 ], t: null }
   },
   "wbsw": {
-    1:  { c: [ 43.204873, -78.684236 ] },
-    2:  { c: [ 43.204677, -78.689697 ] },
-    3:  { c: [ 43.203327, -78.689901 ] },
-    4:  { c: [ 43.201992, -78.685691 ] },
-    5:  { c: [ 43.204061, -78.689211 ] },
-    6:  { c: [ 43.203773, -78.686159 ] },
-    7:  { c: [ 43.204297, -78.685632 ] },
-    8:  { c: [ 43.207117, -78.680867 ] },
-    9:  { c: [ 43.209367, -78.681208 ] },
-    10: { c: [ 43.207982, -78.687674 ] },
-    11: { c: [ 43.206762, -78.690711 ] },
-    12: { c: [ 43.207181, -78.686479 ] },
-    13: { c: [ 43.205457, -78.690013 ] },
-    14: { c: [ 43.205313, -78.686508 ] },
-    15: { c: [ 43.206556, -78.685638 ] },
-    16: { c: [ 43.207282, -78.684325 ] },
-    17: { c: [ 43.205099, -78.685288 ] },
-    18: { c: [ 43.207469, -78.682878 ] }
+    1:  { c: [ 43.204873, -78.684236 ], t: null },
+    2:  { c: [ 43.204677, -78.689697 ], t: null },
+    3:  { c: [ 43.203327, -78.689901 ], t: null },
+    4:  { c: [ 43.201992, -78.685691 ], t: null },
+    5:  { c: [ 43.204061, -78.689211 ], t: null },
+    6:  { c: [ 43.203773, -78.686159 ], t: null },
+    7:  { c: [ 43.204297, -78.685632 ], t: null },
+    8:  { c: [ 43.207117, -78.680867 ], t: null },
+    9:  { c: [ 43.209367, -78.681208 ], t: null },
+    10: { c: [ 43.207982, -78.687674 ], t: null },
+    11: { c: [ 43.206762, -78.690711 ], t: null },
+    12: { c: [ 43.207181, -78.686479 ], t: null },
+    13: { c: [ 43.205457, -78.690013 ], t: null },
+    14: { c: [ 43.205313, -78.686508 ], t: null },
+    15: { c: [ 43.206556, -78.685638 ], t: null },
+    16: { c: [ 43.207282, -78.684325 ], t: null },
+    17: { c: [ 43.205099, -78.685288 ], t: null },
+    18: { c: [ 43.207469, -78.682878 ], t: null }
   },
   "shs": {
-    1:  { c: [ 43.191209, -79.020023 ] },
-    2:  { c: [ 43.186084, -79.020728 ] },
-    3:  { c: [ 43.187523, -79.021780 ] },
-    4:  { c: [ 43.188648, -79.025889 ] },
-    5:  { c: [ 43.189106, -79.021672 ] },
-    6:  { c: [ 43.192014, -79.023420 ] },
-    7:  { c: [ 43.189567, -79.024575 ] },
-    8:  { c: [ 43.193406, -79.025275 ] },
-    9:  { c: [ 43.193622, -79.023943 ] },
-    10: { c: [ 43.198441, -79.024196 ] },
-    11: { c: [ 43.200639, -79.024858 ] },
-    12: { c: [ 43.206347, -79.025273 ] },
-    13: { c: [ 43.205844, -79.022781 ] },
-    14: { c: [ 43.201912, -79.022206 ] },
-    15: { c: [ 43.204428, -79.023926 ] },
-    16: { c: [ 43.203132, -79.024685 ] },
-    17: { c: [ 43.198970, -79.024510 ] },
-    18: { c: [ 43.194129, -79.023843 ] }
+    1:  { c: [ 43.191209, -79.020023 ], t: null },
+    2:  { c: [ 43.186084, -79.020728 ], t: null },
+    3:  { c: [ 43.187523, -79.021780 ], t: null },
+    4:  { c: [ 43.188648, -79.025889 ], t: null },
+    5:  { c: [ 43.189106, -79.021672 ], t: null },
+    6:  { c: [ 43.192014, -79.023420 ], t: null },
+    7:  { c: [ 43.189567, -79.024575 ], t: null },
+    8:  { c: [ 43.193406, -79.025275 ], t: null },
+    9:  { c: [ 43.193622, -79.023943 ], t: null },
+    10: { c: [ 43.198441, -79.024196 ], t: null },
+    11: { c: [ 43.200639, -79.024858 ], t: null },
+    12: { c: [ 43.206347, -79.025273 ], t: null },
+    13: { c: [ 43.205844, -79.022781 ], t: null },
+    14: { c: [ 43.201912, -79.022206 ], t: null },
+    15: { c: [ 43.204428, -79.023926 ], t: null },
+    16: { c: [ 43.203132, -79.024685 ], t: null },
+    17: { c: [ 43.198970, -79.024510 ], t: null },
+    18: { c: [ 43.194129, -79.023843 ], t: null }
   },
   "hh": {
-    1:  { c: [ 42.807666, -78.699156 ] },
-    2:  { c: [ 42.808480, -78.705499 ] },
-    3:  { c: [ 42.805446, -78.706414 ] },
-    4:  { c: [ 42.808364, -78.707474 ] },
-    5:  { c: [ 42.809038, -78.709588 ] },
-    6:  { c: [ 42.810288, -78.704562 ] },
-    7:  { c: [ 42.808728, -78.704405 ] },
-    8:  { c: [ 42.807797, -78.699916 ] },
-    9:  { c: [ 42.804436, -78.698672 ] },
-    10: { c: [ 42.803562, -78.706348 ] },
-    11: { c: [ 42.806547, -78.708945 ] },
-    12: { c: [ 42.807474, -78.708956 ] },
-    13: { c: [ 42.807444, -78.714744 ] },
-    14: { c: [ 42.807706, -78.710401 ] },
-    15: { c: [ 42.806490, -78.713193 ] },
-    16: { c: [ 42.805746, -78.709884 ] },
-    17: { c: [ 42.804303, -78.708471 ] },
-    18: { c: [ 42.803564, -78.700125 ] }
+    1:  { c: [ 42.807666, -78.699156 ], t: null },
+    2:  { c: [ 42.808480, -78.705499 ], t: null },
+    3:  { c: [ 42.805446, -78.706414 ], t: null },
+    4:  { c: [ 42.808364, -78.707474 ], t: null },
+    5:  { c: [ 42.809038, -78.709588 ], t: null },
+    6:  { c: [ 42.810288, -78.704562 ], t: null },
+    7:  { c: [ 42.808728, -78.704405 ], t: null },
+    8:  { c: [ 42.807797, -78.699916 ], t: null },
+    9:  { c: [ 42.804436, -78.698672 ], t: null },
+    10: { c: [ 42.803562, -78.706348 ], t: null },
+    11: { c: [ 42.806547, -78.708945 ], t: null },
+    12: { c: [ 42.807474, -78.708956 ], t: null },
+    13: { c: [ 42.807444, -78.714744 ], t: null },
+    14: { c: [ 42.807706, -78.710401 ], t: null },
+    15: { c: [ 42.806490, -78.713193 ], t: null },
+    16: { c: [ 42.805746, -78.709884 ], t: null },
+    17: { c: [ 42.804303, -78.708471 ], t: null },
+    18: { c: [ 42.803564, -78.700125 ], t: null }
   },
   "go": {
-    1:  { c: [ 43.045295, -78.713676 ] },
-    2:  { c: [ 43.044924, -78.712874 ] },
-    3:  { c: [ 43.043797, -78.716369 ] },
-    4:  { c: [ 43.041804, -78.719635 ] },
-    5:  { c: [ 43.045583, -78.715756 ] },
-    6:  { c: [ 43.048862, -78.716581 ] },
-    7:  { c: [ 43.046977, -78.719654 ] },
-    8:  { c: [ 43.048461, -78.719817 ] },
-    9:  { c: [ 43.049748, -78.716072 ] },
-    10: { c: [ 43.048862, -78.709642 ] },
-    11: { c: [ 43.053327, -78.708032 ] },
-    12: { c: [ 43.054016, -78.705597 ] },
-    13: { c: [ 43.051086, -78.707346 ] },
-    14: { c: [ 43.049147, -78.708774 ] },
-    15: { c: [ 43.047976, -78.711623 ] },
-    16: { c: [ 43.045263, -78.708919 ] },
-    17: { c: [ 43.045261, -78.711629 ] },
-    18: { c: [ 43.049202, -78.713803 ] }
+    1:  { c: [ 43.045295, -78.713676 ], t: null },
+    2:  { c: [ 43.044924, -78.712874 ], t: null },
+    3:  { c: [ 43.043797, -78.716369 ], t: null },
+    4:  { c: [ 43.041804, -78.719635 ], t: null },
+    5:  { c: [ 43.045583, -78.715756 ], t: null },
+    6:  { c: [ 43.048862, -78.716581 ], t: null },
+    7:  { c: [ 43.046977, -78.719654 ], t: null },
+    8:  { c: [ 43.048461, -78.719817 ], t: null },
+    9:  { c: [ 43.049748, -78.716072 ], t: null },
+    10: { c: [ 43.048862, -78.709642 ], t: null },
+    11: { c: [ 43.053327, -78.708032 ], t: null },
+    12: { c: [ 43.054016, -78.705597 ], t: null },
+    13: { c: [ 43.051086, -78.707346 ], t: null },
+    14: { c: [ 43.049147, -78.708774 ], t: null },
+    15: { c: [ 43.047976, -78.711623 ], t: null },
+    16: { c: [ 43.045263, -78.708919 ], t: null },
+    17: { c: [ 43.045261, -78.711629 ], t: null },
+    18: { c: [ 43.049202, -78.713803 ], t: null }
   },
+  "ah": {
+    1:  { c: [ 43.017041, -78.523701 ], t: null },
+    2:  { c: [ 43.019232, -78.519400 ], t: null },
+    3:  { c: [ 43.018003, -78.523521 ], t: null },
+    4:  { c: [ 43.017533, -78.525460 ], t: null },
+    5:  { c: [ 43.019426, -78.521799 ], t: null },
+    6:  { c: [ 43.018868, -78.526700 ], t: null },
+    7:  { c: [ 43.019720, -78.528344 ], t: null },
+    8:  { c: [ 43.019004, -78.528378 ], t: null },
+    9:  { c: [ 43.014313, -78.527217 ], t: null },
+    10: { c: [ 43.015581, -78.523008 ], t: null },
+    11: { c: [ 43.017119, -78.521446 ], t: null },
+    12: { c: [ 43.017955, -78.519350 ], t: null },
+    13: { c: [ 43.014124, -78.519813 ], t: null },
+    14: { c: [ 43.012309, -78.521398 ], t: null },
+    15: { c: [ 43.016940, -78.520187 ], t: null },
+    16: { c: [ 43.015888, -78.522549 ], t: null },
+    17: { c: [ 43.013314, -78.522987 ], t: null },
+    18: { c: [ 43.011980, -78.526951 ], t: null }
+  },
+  "dh": {
+    1:  { c: [ 42.931949, -78.713848 ], t: [ 42.928468, -78.714429 ] },
+    2:  { c: [ 42.934485, -78.713176 ], t: [ 42.932261, -78.714473 ] },
+    3:  { c: [ 42.932588, -78.713590 ], t: [ 42.934035, -78.712556 ] },
+    4:  { c: [ 42.929218, -78.713381 ], t: [ 42.932375, -78.712764 ] },
+    5:  { c: [ 42.933933, -78.711456 ], t: [ 42.929566, -78.712293 ] },
+    6:  { c: [ 42.932603, -78.711018 ], t: [ 42.933752, -78.710925 ] },
+    7:  { c: [ 42.929235, -78.711763 ], t: [ 42.931955, -78.710825 ] },
+    8:  { c: [ 42.928757, -78.706575 ], t: [ 42.929503, -78.710391 ] },
+    9:  { c: [ 42.928534, -78.711834 ], t: [ 42.928357, -78.706689 ] },
+    10: { c: [ 42.923581, -78.708890 ], t: [ 42.927427, -78.710233 ] },
+    11: { c: [ 42.926538, -78.706197 ], t: [ 42.923787, -78.707759 ] },
+    12: { c: [ 42.924022, -78.705872 ], t: [ 42.926518, -78.705496 ] },
+    13: { c: [ 42.923775, -78.707154 ], t: [ 42.923500, -78.705517 ] },
+    14: { c: [ 42.927531, -78.709497 ], t: [ 42.923788, -78.708141 ] },
+    15: { c: [ 42.924679, -78.710262 ], t: [ 42.927317, -78.710544 ] },
+    16: { c: [ 42.922485, -78.714637 ], t: [ 42.923957, -78.711374 ] },
+    17: { c: [ 42.924068, -78.713580 ], t: [ 42.923016, -78.714928 ] },
+    18: { c: [ 42.927705, -78.713140 ], t: [ 42.924213, -78.713152 ] }
+  },
+  "th": {
+    1:  { c: null, t: null }, 2:  { c: null, t: null }, 3:  { c: null, t: null },
+    4:  { c: null, t: null }, 5:  { c: null, t: null }, 6:  { c: null, t: null },
+    7:  { c: null, t: null }, 8:  { c: null, t: null }, 9:  { c: null, t: null },
+    10: { c: null, t: null }, 11: { c: null, t: null }, 12: { c: null, t: null },
+    13: { c: null, t: null }, 14: { c: null, t: null }, 15: { c: null, t: null },
+    16: { c: null, t: null }, 17: { c: null, t: null }, 18: { c: null, t: null }
+  },
+  "thns": {
+    1:  { c: null, t: null }, 2:  { c: null, t: null }, 3:  { c: null, t: null },
+    4:  { c: null, t: null }, 5:  { c: null, t: null }, 6:  { c: null, t: null },
+    7:  { c: null, t: null }, 8:  { c: null, t: null }, 9:  { c: null, t: null },
+    10: { c: null, t: null }, 11: { c: null, t: null }, 12: { c: null, t: null },
+    13: { c: null, t: null }, 14: { c: null, t: null }, 15: { c: null, t: null },
+    16: { c: null, t: null }, 17: { c: null, t: null }, 18: { c: null, t: null }
+  },
+  "thse": {
+    1:  { c: null, t: null }, 2:  { c: null, t: null }, 3:  { c: null, t: null },
+    4:  { c: null, t: null }, 5:  { c: null, t: null }, 6:  { c: null, t: null },
+    7:  { c: null, t: null }, 8:  { c: null, t: null }, 9:  { c: null, t: null },
+    10: { c: null, t: null }, 11: { c: null, t: null }, 12: { c: null, t: null },
+    13: { c: null, t: null }, 14: { c: null, t: null }, 15: { c: null, t: null },
+    16: { c: null, t: null }, 17: { c: null, t: null }, 18: { c: null, t: null }
+  },
+  "ir": {
+    1:  { c: null, t: null }, 2:  { c: null, t: null }, 3:  { c: null, t: null },
+    4:  { c: null, t: null }, 5:  { c: null, t: null }, 6:  { c: null, t: null },
+    7:  { c: null, t: null }, 8:  { c: null, t: null }, 9:  { c: null, t: null },
+    10: { c: null, t: null }, 11: { c: null, t: null }, 12: { c: null, t: null },
+    13: { c: null, t: null }, 14: { c: null, t: null }, 15: { c: null, t: null },
+    16: { c: null, t: null }, 17: { c: null, t: null }, 18: { c: null, t: null }
+  }
+};
+
   "th": {
     1:  {}, 2:  {}, 3:  {}, 4:  {}, 5:  {}, 6:  {}, 7:  {}, 8:  {}, 9:  {},
     10: {}, 11: {}, 12: {}, 13: {}, 14: {}, 15: {}, 16: {}, 17: {}, 18: {}
@@ -653,7 +727,7 @@ function getGreenPins(prefix, holeNum) {
   const hard = (HARDCODED_GREENS[prefix] && HARDCODED_GREENS[prefix][holeNum]) || {};
   const saved = (state.greenPins && state.greenPins[prefix] && state.greenPins[prefix][holeNum]) || {};
   const merged = { ...saved, ...hard };
-  return (merged.f || merged.c || merged.b || merged.zoom) ? merged : null;
+  return (merged.f || merged.c || merged.b || merged.t || merged.zoom) ? merged : null;
 }
 
 function calcYards(lat1, lon1, lat2, lon2) {
@@ -1093,20 +1167,45 @@ function updateGpsOverlay(courseKey, holeNum) {
   const green = getGreenPins(prefix, hNum);
   const targetPill = document.getElementById("target-yardage-pill");
   const statusEl = document.getElementById("gps-status-text");
-  if (!userPos) {
-    if (statusEl) statusEl.textContent = green ? "Waiting for phone GPS..." : "Green not mapped yet • Waiting for GPS";
-  } else if (statusEl) {
-    statusEl.textContent = green ? `GPS ±${userPos.acc} yds` : `GPS ±${userPos.acc} yds (Map green in Setup)`;
+
+  const refGreen = green && (green.c || green.f || green.b);
+  let activeOrigin = null;
+  let usingTeebox = false;
+
+  if (userPos && refGreen) {
+    const distToGreen = calcYards(userPos.lat, userPos.lng, refGreen[0], refGreen[1]);
+    if (distToGreen > 1000 && green.t) {
+      activeOrigin = { lat: green.t[0], lng: green.t[1] };
+      usingTeebox = true;
+    } else {
+      activeOrigin = userPos;
+    }
+  } else if (userPos) {
+    activeOrigin = userPos;
+  } else if (green && green.t) {
+    activeOrigin = { lat: green.t[0], lng: green.t[1] };
+    usingTeebox = true;
+  }
+
+  if (statusEl) {
+    if (usingTeebox) {
+      statusEl.textContent = "Previewing from Tee Box (>1,000y away)";
+    } else if (!userPos) {
+      statusEl.textContent = green ? "Waiting for phone GPS..." : "Green not mapped yet • Waiting for GPS";
+    } else {
+      statusEl.textContent = green ? `GPS ±${userPos.acc} yds` : `GPS ±${userPos.acc} yds (Map green in Setup)`;
+    }
   }
 
   if (holeMap && typeof L !== "undefined") {
-    if (userPos) {
+    if (activeOrigin) {
       if (!playerMarker) {
-        playerMarker = L.circleMarker([ userPos.lat, userPos.lng ], {
-          radius: 7, color: "#ffffff", weight: 2, fillColor: "#2563eb", fillOpacity: 1
+        playerMarker = L.circleMarker([ activeOrigin.lat, activeOrigin.lng ], {
+          radius: 7, color: "#ffffff", weight: 2, fillColor: usingTeebox ? "#8b5cf6" : "#2563eb", fillOpacity: 1
         }).addTo(holeMap);
       } else {
-        playerMarker.setLatLng([ userPos.lat, userPos.lng ]);
+        playerMarker.setLatLng([ activeOrigin.lat, activeOrigin.lng ]);
+        playerMarker.setStyle({ fillColor: usingTeebox ? "#8b5cf6" : "#2563eb" });
       }
     }
 
@@ -1138,10 +1237,10 @@ function updateGpsOverlay(courseKey, holeNum) {
         }
       }
 
-      if (userPos) {
+      if (activeOrigin) {
         const linePts = targetBackPos
-          ? [ [ userPos.lat, userPos.lng ], [ targetPos.lat, targetPos.lng ], [ targetBackPos.lat, targetBackPos.lng ] ]
-          : [ [ userPos.lat, userPos.lng ], [ targetPos.lat, targetPos.lng ] ];
+          ? [ [ activeOrigin.lat, activeOrigin.lng ], [ targetPos.lat, targetPos.lng ], [ targetBackPos.lat, targetBackPos.lng ] ]
+          : [ [ activeOrigin.lat, activeOrigin.lng ], [ targetPos.lat, targetPos.lng ] ];
 
         if (!targetLine) {
           targetLine = L.polyline(linePts, { color: "#fbbf24", weight: 2.5, dashArray: "6, 6" }).addTo(holeMap);
@@ -1149,14 +1248,13 @@ function updateGpsOverlay(courseKey, holeNum) {
           targetLine.setLatLngs(linePts);
         }
 
-        const frontYds = calcYards(userPos.lat, userPos.lng, targetPos.lat, targetPos.lng);
+        const frontYds = calcYards(activeOrigin.lat, activeOrigin.lng, targetPos.lat, targetPos.lng);
         if (targetBackPos && targetPill) {
-          const backYds = calcYards(userPos.lat, userPos.lng, targetBackPos.lat, targetBackPos.lng);
+          const backYds = calcYards(activeOrigin.lat, activeOrigin.lng, targetBackPos.lat, targetBackPos.lng);
           const depthYds = calcYards(targetPos.lat, targetPos.lng, targetBackPos.lat, targetBackPos.lng);
           targetPill.textContent = `Front: ${frontYds}y • Back: ${backYds}y (${depthYds}y) ✕`;
         } else if (targetPill) {
-          const greenPin = green && (green.c || green.f || green.b);
-          const leftStr = greenPin ? ` (${calcYards(targetPos.lat, targetPos.lng, greenPin[0], greenPin[1])}y left)` : "";
+          const leftStr = refGreen ? ` (${calcYards(targetPos.lat, targetPos.lng, refGreen[0], refGreen[1])}y left)` : "";
           targetPill.textContent = `Front: ${frontYds}y${leftStr} • Tap back ✕`;
         }
       } else if (targetPill) {
@@ -1170,10 +1268,10 @@ function updateGpsOverlay(courseKey, holeNum) {
   const fEl = document.getElementById("gps-front");
   const cEl = document.getElementById("gps-center");
   const bEl = document.getElementById("gps-back");
-  if (userPos && green && fEl && cEl && bEl) {
-    fEl.textContent = green.f ? calcYards(userPos.lat, userPos.lng, green.f[0], green.f[1]) + "y" : "--";
-    cEl.textContent = green.c ? calcYards(userPos.lat, userPos.lng, green.c[0], green.c[1]) + "y" : "--";
-    bEl.textContent = green.b ? calcYards(userPos.lat, userPos.lng, green.b[0], green.b[1]) + "y" : "--";
+  if (activeOrigin && green && fEl && cEl && bEl) {
+    fEl.textContent = green.f ? calcYards(activeOrigin.lat, activeOrigin.lng, green.f[0], green.f[1]) + "y" : "--";
+    cEl.textContent = green.c ? calcYards(activeOrigin.lat, activeOrigin.lng, green.c[0], green.c[1]) + "y" : "--";
+    bEl.textContent = green.b ? calcYards(activeOrigin.lat, activeOrigin.lng, green.b[0], green.b[1]) + "y" : "--";
   }
 }
 
