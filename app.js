@@ -1029,7 +1029,7 @@ function closeHoleModal() {
   if (existing) existing.remove();
 }
 
-function initHoleSatelliteMap(courseKey, holeNum) {
+function initHoleSatelliteMap(courseKey, holeNum, holePar) {
   if (typeof L === "undefined") return;
   startGpsTracking();
 
@@ -1038,7 +1038,7 @@ function initHoleSatelliteMap(courseKey, holeNum) {
   const focus = (green && (green.c || green.f || green.b)) || COURSE_CENTERS[prefix] || [ 43.19623, -79.02281 ];
   const startZoom = (green && green.zoom)
     ? parseInt(green.zoom, 10)
-    : (green && (green.c || green.f || green.b) ? 17 : 16);
+    : (holePar === 3 ? 17 : 16);
 
   targetPos = null;
   if (holeMap) {
@@ -1389,7 +1389,7 @@ function renderHoleModal() {
     });
   });
 
-  initHoleSatelliteMap(courseKey, holeNum);
+    initHoleSatelliteMap(courseKey, holeNum, holePar);
 }
 function renderHome() {
   const container = document.getElementById("home-container");
