@@ -28,7 +28,10 @@ header {
 .cup-tally { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px;}
 .team-box { flex: 1; padding: 16px 10px; border-radius: 8px; text-align: center; }
 .team-a-bg { background: var(--team-a); }
-.team-b-bg { background: var(--team-b); }
+.team-b-bg,
+.team-b-bg * {
+  color: #ffffff;
+}
 .team-name { font-size: 13px; font-weight: 600; opacity: 0.9; }
 .team-pts { font-size: 28px; font-weight: 800; line-height: 1.1; }
 .proj-pts { font-size: 11px; font-weight: 700; opacity: 0.85; letter-spacing: 0.5px; margin-top: 2px; }
