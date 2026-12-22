@@ -1418,6 +1418,34 @@ function initSetupGreenMapper() {
     await saveState();
   };
 
+    document.getElementById("clear-green-pins-btn").onclick = async () => {
+    const prefix = cSel.value;
+    const hNum = parseInt(hSel.value, 10);
+    if (state.greenPins[prefix]) delete state.greenPins[prefix][hNum];
+    activePinType = "f";
+    document.querySelectorAll(".pin-mode-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.pin === "f");
+    });
+    refreshSetupMap(true);
+    await saveState();
+  };
+
+  const wipeAllBtn = document.getElementById("wipe-all-pins-btn");
+  if (wipeAllBtn) {
+    wipeAllBtn.onclick = async () => {
+      if (!confirm("Wipe all custom saved green pins across every course?")) return;
+      state.greenPins = {};
+      ensureGreenPins();
+      refreshSetupMap(false);
+      await saveState();
+      alert("All custom saved pins wiped!");
+    };
+  }
+
+  cSel.onchange = () => refreshSetupMap(false);
+  hSel.onchange = () => refreshSetupMap(false);
+
+
   cSel.onchange = () => refreshSetupMap(false);
   hSel.onchange = () => refreshSetupMap(false);
 
