@@ -278,7 +278,18 @@ header {
   background: #fff; font-weight: 800; font-size: 14px; color: #0f172a; cursor: pointer;
 }
 .nav-hole-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.nav-hole-btn.next { background: var(--green); color: #fff; border-color: var(--green); }
+.nav-hole-btn.next.ready-next {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+  animation: pulseNextHole 1.6s infinite;
+}
+
+@keyframes pulseNextHole {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
 
 .other-matches-box {
   background: #fff; border-radius: 12px; padding: 12px; border: 1px solid var(--border);
@@ -495,4 +506,31 @@ header {
 
 .other-match-row.clickable:active {
   background: #f1f5f9;
+}
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+}
+
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.sync-pill.saving .sync-dot {
+  background: #facc15;
+}
+
+.sync-pill.offline .sync-dot {
+  background: #ef4444;
 }
