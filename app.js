@@ -653,6 +653,7 @@ let activePinType = "f";
 function defaultState() {
   const blank = () => Array(9).fill("");
   return {
+    commissionerPin: "",
     teamA: "the Memorial Men",
     teamB: "Team Fungi's",
     sunCourse: "shs-white",
@@ -2245,6 +2246,40 @@ function renderSetup() {
     editor.appendChild(card);
   });
 
+  const saveBtn = document.getElementById("save-setup-btn");
+  if (saveBtn && !document.getElementById("commissioner-pin-card")) {
+    const pinCard = document.createElement("div");
+    pinCard.id = "commissioner-pin-card";
+    pinCard.className = "card";
+    pinCard.innerHTML = `
+      <h3 style="margin-top:0;">🔒 Commissioner Lock (Optional)</h3>
+      <p style="font-size:12px; color:#64748b; margin-top:0;">Set a 4-digit PIN to prevent accidental changes to courses, rosters, or pairings. Leave blank to keep Setup open.</p>
+      <input type="password" inputmode="numeric" maxlength="8" id="commissioner-pin-input" placeholder="Set Commissioner PIN (optional)" />
+    `;
+    saveBtn.parentNode.insertBefore(pinCard, saveBtn);
+  }
+  const pinInputEl = document.getElementById("commissioner-pin-input");
+  if (pinInputEl) {
+    pinInputEl.value = state.commissionerPin || "";
+  }
+
+  const saveBtn = document.getElementById("save-setup-btn");
+  if (saveBtn && !document.getElementById("commissioner-pin-card")) {
+    const pinCard = document.createElement("div");
+    pinCard.id = "commissioner-pin-card";
+    pinCard.className = "card";
+    pinCard.innerHTML = `
+      <h3 style="margin-top:0;">🔒 Commissioner Lock (Optional)</h3>
+      <p style="font-size:12px; color:#64748b; margin-top:0;">Set a 4-digit PIN to prevent accidental changes to courses, rosters, or pairings. Leave blank to keep Setup open.</p>
+      <input type="password" inputmode="numeric" maxlength="8" id="commissioner-pin-input" placeholder="Set Commissioner PIN (optional)" />
+    `;
+    saveBtn.parentNode.insertBefore(pinCard, saveBtn);
+  }
+  const pinInputEl = document.getElementById("commissioner-pin-input");
+  if (pinInputEl) {
+    pinInputEl.value = state.commissionerPin || "";
+  }
+
   initSetupGreenMapper();
 }
 
@@ -2266,7 +2301,32 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
   });
 });
 
+function verifyCommissionerPin() {
+  if (!state.commissionerPin) return true;
+  if (sessionStorage.getItem("commUnlocked_" + currentRoom) === state.commissionerPin) return true;
+  const entered = prompt("Enter Commissioner PIN to modify Setup:");
+  if (entered === state.commissionerPin) {
+    sessionStorage.setItem("commUnlocked_" + currentRoom, entered);
+    return true;
+  }
+  if (entered !== null) alert("Incorrect Commissioner PIN.");
+  return false;
+}
+
 document.getElementById("save-setup-btn").addEventListener("click", async () => {
+  if (!verifyCommissionerPin()) return;
+
+  const pinInput = document.getElementById("commissioner-pin-input");
+  if (pinInput) {
+    const newPin = pinInput.value.trim();
+    state.commissionerPin = newPin;
+    if (newPin) {
+      sessionStorage.setItem("commUnlocked_" + currentRoom, newPin);
+    } else {
+      sessionStorage.removeItem("commUnlocked_" + currentRoom);
+    }
+  }
+
   state.sunCourse = document.getElementById("sun-tee-select").value;
   state.monCourse = document.getElementById("mon-tee-select").value;
   state.teamA = document.getElementById("teamA-name").value || "the Memorial Men";
