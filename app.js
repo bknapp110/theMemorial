@@ -2263,23 +2263,6 @@ function renderSetup() {
     pinInputEl.value = state.commissionerPin || "";
   }
 
-  const saveBtn = document.getElementById("save-setup-btn");
-  if (saveBtn && !document.getElementById("commissioner-pin-card")) {
-    const pinCard = document.createElement("div");
-    pinCard.id = "commissioner-pin-card";
-    pinCard.className = "card";
-    pinCard.innerHTML = `
-      <h3 style="margin-top:0;">🔒 Commissioner Lock (Optional)</h3>
-      <p style="font-size:12px; color:#64748b; margin-top:0;">Set a 4-digit PIN to prevent accidental changes to courses, rosters, or pairings. Leave blank to keep Setup open.</p>
-      <input type="password" inputmode="numeric" maxlength="8" id="commissioner-pin-input" placeholder="Set Commissioner PIN (optional)" />
-    `;
-    saveBtn.parentNode.insertBefore(pinCard, saveBtn);
-  }
-  const pinInputEl = document.getElementById("commissioner-pin-input");
-  if (pinInputEl) {
-    pinInputEl.value = state.commissionerPin || "";
-  }
-
   initSetupGreenMapper();
 }
 
