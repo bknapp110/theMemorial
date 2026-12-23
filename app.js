@@ -766,6 +766,35 @@ function calcYards(lat1, lon1, lat2, lon2) {
   return Math.round(meters * 1.09361);
 }
 
+function setDefaultCarryPins(origin, green) {
+  const refGreen = green && (green.c || green.f || green.b);
+  if (!origin || !refGreen) {
+    targetPos = null;
+    targetBackPos = null;
+    return;
+  }
+
+  const distToCenter = calcYards(origin.lat, origin.lng, refGreen[0], refGreen[1]);
+  if (distToCenter < 230) {
+    if (green.f && green.b) {
+      targetPos = { lat: green.f[0], lng: green.f[1] };
+      targetBackPos = { lat: green.b[0], lng: green.b[1] };
+    } else {
+      const ratio = distToCenter > 0 ? (15 / distToCenter) : 0;
+      const dLat = (refGreen[0] - origin.lat) * ratio;
+      const dLng = (refGreen[1] - origin.lng) * ratio;
+      targetPos = { lat: refGreen[0] - dLat, lng: refGreen[1] - dLng };
+      targetBackPos = { lat: refGreen[0] + dLat, lng: refGreen[1] + dLng };
+    }
+  } else {
+    targetPos = {
+      lat: (origin.lat + refGreen[0]) / 2,
+      lng: (origin.lng + refGreen[1]) / 2
+    };
+    targetBackPos = { lat: refGreen[0], lng: refGreen[1] };
+  }
+}
+
 function startGpsTracking() {
   if (!("geolocation" in navigator) || gpsWatchId !== null) return;
   gpsWatchId = navigator.geolocation.watchPosition(
@@ -780,11 +809,7 @@ function startGpsTracking() {
           const s = SESSIONS.find(x => x.id === activeModal.sessionId);
           const cKey = s.day === "sun" ? (state.sunCourse || "shs-white") : (state.monCourse || "hh-gold");
           const g = getGreenPins(cKey.split("-")[0], s.startHole + activeModal.holeIdx);
-          const rg = g && (g.c || g.f || g.b);
-          if (rg) {
-            targetPos = { lat: (userPos.lat + rg[0]) / 2, lng: (userPos.lng + rg[1]) / 2 };
-            targetBackPos = { lat: rg[0], lng: rg[1] };
-          }
+          setDefaultCarryPins(userPos, g);
         }
         updateGpsOverlay();
       }
@@ -1178,23 +1203,17 @@ function initHoleSatelliteMap(courseKey, holeNum, holePar) {
     targetLine = null;
   }
 
-  const startOrigin = (green && green.t)
-    ? { lat: green.t[0], lng: green.t[1] }
-    : userPos;
-
-  if (startOrigin && refGreen) {
-    targetPos = {
-      lat: (startOrigin.lat + refGreen[0]) / 2,
-      lng: (startOrigin.lng + refGreen[1]) / 2
-    };
-    targetBackPos = {
-      lat: refGreen[0],
-      lng: refGreen[1]
-    };
-  } else {
-    targetPos = null;
-    targetBackPos = null;
+  let startOrigin = null;
+  if (userPos && refGreen) {
+    const dist = calcYards(userPos.lat, userPos.lng, refGreen[0], refGreen[1]);
+    startOrigin = (dist > 1000 && green.t) ? { lat: green.t[0], lng: green.t[1] } : userPos;
+  } else if (userPos) {
+    startOrigin = userPos;
+  } else if (green && green.t) {
+    startOrigin = { lat: green.t[0], lng: green.t[1] };
   }
+
+  setDefaultCarryPins(startOrigin, green);
 
   holeMap = L.map("hole-satellite-map", {
     center: focus,
