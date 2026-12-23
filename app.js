@@ -876,56 +876,64 @@ async function saveState() {
   }
 }
 
-function saveSingleScore(sessionId, mIdx, side, holeIdx, val) {
-  const timerKey = `${sessionId}-${mIdx}-${side}-${holeIdx}`;
-  clearTimeout(scoreSaveTimers[timerKey]);
-  localStorage.setItem("golfBackup_" + currentRoom, JSON.stringify(state));
-  updateSyncBadge("saving");
+const pendingPatches = {};
 
-  scoreSaveTimers[timerKey] = setTimeout(async () => {
-    isSaving = true;
-    try {
-      if (!hasPendingSync && navigator.onLine) {
-        const latest = await fetchRoomData(currentRoom);
-        if (latest) {
-          state = latest;
-          ensureGreenPins();
-        }
-      }
-      state.matches[sessionId][mIdx][side][holeIdx] = val;
-      renderAll();
-      await saveState();
-    } catch (err) {
-      hasPendingSync = true;
-      updateSyncBadge("offline");
-    } finally {
-      isSaving = false;
-    }
-  }, 400);
-}
+async function flushPendingPatches() {
+  if (!currentRoom || !state || isSaving) return;
+  const keys = Object.keys(pendingPatches);
+  if (keys.length === 0) return;
 
-async function clearHoleScore(sessionId, mIdx, holeIdx) {
   isSaving = true;
-  localStorage.setItem("golfBackup_" + currentRoom, JSON.stringify(state));
   updateSyncBadge("saving");
   try {
-    if (!hasPendingSync && navigator.onLine) {
-      const latest = await fetchRoomData(currentRoom);
-      if (latest) {
-        state = latest;
-        ensureGreenPins();
-      }
+    const latest = await fetchRoomData(currentRoom);
+    if (latest) {
+      state = latest;
+      ensureGreenPins();
     }
-    state.matches[sessionId][mIdx].scoresA[holeIdx] = "";
-    state.matches[sessionId][mIdx].scoresB[holeIdx] = "";
+    for (const key of keys) {
+      const { sessionId, mIdx, side, holeIdx, val } = pendingPatches[key];
+      state.matches[sessionId][mIdx][side][holeIdx] = val;
+      delete pendingPatches[key];
+    }
     renderAll();
-    await saveState();
+    const ok = await saveState();
+    if (!ok) {
+      hasPendingSync = true;
+      updateSyncBadge("offline");
+    }
   } catch (err) {
     hasPendingSync = true;
     updateSyncBadge("offline");
   } finally {
     isSaving = false;
+    if (Object.keys(pendingPatches).length > 0 && navigator.onLine) {
+      setTimeout(flushPendingPatches, 250);
+    }
   }
+}
+
+function saveSingleScore(sessionId, mIdx, side, holeIdx, val) {
+  const timerKey = `${sessionId}-${mIdx}-${side}-${holeIdx}`;
+  clearTimeout(scoreSaveTimers[timerKey]);
+  pendingPatches[timerKey] = { sessionId, mIdx, side, holeIdx, val };
+  localStorage.setItem("golfBackup_" + currentRoom, JSON.stringify(state));
+  updateSyncBadge("saving");
+
+  scoreSaveTimers[timerKey] = setTimeout(() => {
+    flushPendingPatches();
+  }, 400);
+}
+
+async function clearHoleScore(sessionId, mIdx, holeIdx) {
+  const keyA = `${sessionId}-${mIdx}-scoresA-${holeIdx}`;
+  const keyB = `${sessionId}-${mIdx}-scoresB-${holeIdx}`;
+  clearTimeout(scoreSaveTimers[keyA]);
+  clearTimeout(scoreSaveTimers[keyB]);
+  pendingPatches[keyA] = { sessionId, mIdx, side: "scoresA", holeIdx, val: "" };
+  pendingPatches[keyB] = { sessionId, mIdx, side: "scoresB", holeIdx, val: "" };
+  localStorage.setItem("golfBackup_" + currentRoom, JSON.stringify(state));
+  await flushPendingPatches();
 }
 
 window.addEventListener("online", () => {
@@ -1058,20 +1066,24 @@ function renderAll() {
   }
 }
 
-function openHoleModal(sessionId, mIdx) {
+function openHoleModal(sessionId, mIdx, holeIdx = null) {
   const match = state.matches[sessionId][mIdx];
   const scoresA = match.scoresA || Array(9).fill("");
   const scoresB = match.scoresB || Array(9).fill("");
 
-  let firstOpen = 0;
-  for (let i = 0; i < 9; i++) {
-    if (scoresA[i] === "" || scoresB[i] === "") {
-      firstOpen = i;
-      break;
+  let targetHole = 0;
+  if (holeIdx !== null) {
+    targetHole = holeIdx;
+  } else {
+    for (let i = 0; i < 9; i++) {
+      if (scoresA[i] === "" || scoresB[i] === "") {
+        targetHole = i;
+        break;
+      }
     }
   }
 
-  activeModal = { sessionId, mIdx, holeIdx: firstOpen };
+  activeModal = { sessionId, mIdx, holeIdx: targetHole };
   renderHoleModal();
 }
 
@@ -1531,6 +1543,7 @@ function renderHoleModal() {
               <input type="text" inputmode="numeric" class="big-score-input inp-a" placeholder="-" value="${scoresA[holeIdx] ?? ""}" data-side="scoresA" />
               <button type="button" class="step-btn step-a" data-side="scoresA" data-delta="1">+</button>
             </div>
+            <button type="button" class="concede-btn concede-a" data-concede-side="scoresA">Concede Hole</button>
           </div>
           <div class="big-team-col">
             <label style="color:var(--team-b)">${namesB}</label>
@@ -1539,6 +1552,7 @@ function renderHoleModal() {
               <input type="text" inputmode="numeric" class="big-score-input inp-b" placeholder="-" value="${scoresB[holeIdx] ?? ""}" data-side="scoresB" />
               <button type="button" class="step-btn step-b" data-side="scoresB" data-delta="1">+</button>
             </div>
+            <button type="button" class="concede-btn concede-b" data-concede-side="scoresB">Concede Hole</button>
           </div>
         </div>
 
@@ -1657,6 +1671,20 @@ function renderHoleModal() {
       state.matches[sessionId][mIdx][side][holeIdx] = nextVal;
       renderAll();
       saveSingleScore(sessionId, mIdx, side, holeIdx, nextVal);
+    });
+  });
+
+  overlay.querySelectorAll(".concede-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const concedeSide = btn.dataset.concedeSide;
+      const winSide = concedeSide === "scoresA" ? "scoresB" : "scoresA";
+      state.matches[sessionId][mIdx][concedeSide][holeIdx] = "CON";
+      if (parseHoleScore(state.matches[sessionId][mIdx][winSide][holeIdx]) === null) {
+        state.matches[sessionId][mIdx][winSide][holeIdx] = holePar;
+        saveSingleScore(sessionId, mIdx, winSide, holeIdx, holePar);
+      }
+      renderAll();
+      saveSingleScore(sessionId, mIdx, concedeSide, holeIdx, "CON");
     });
   });
 
@@ -1898,6 +1926,7 @@ function renderMatches() {
 
       const box = document.createElement("div");
       box.className = "hole-box" + winClass;
+      box.style.cursor = "pointer";
       box.innerHTML = `
         <div class="hole-num">H${holeNum} • P${parList[h]} • ${ydsList[h]}y</div>
         <div class="score-inputs">
@@ -1905,6 +1934,12 @@ function renderMatches() {
           <input type="text" inputmode="numeric" class="inp-b" placeholder="-" value="${scoresB[h] ?? ""}" data-side="scoresB" data-hole="${h}" />
         </div>
       `;
+
+      box.addEventListener("click", (e) => {
+        if (e.target.tagName !== "INPUT") {
+          openHoleModal(session.id, mIdx, h);
+        }
+      });
 
       box.querySelectorAll("input").forEach(inp => {
         inp.addEventListener("change", (e) => {
