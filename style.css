@@ -42,13 +42,6 @@ header {
 .proj-pts { font-size: 11px; font-weight: 700; opacity: 0.85; letter-spacing: 0.5px; margin-top: 2px; }
 .vs-divider { font-size: 10px; font-weight: 800; text-align: center; color: #cbd5e1; line-height: 1.4; }
 
-/* Reserve space at the bottom so content never hides behind the pinned nav bar */
-#home-container,
-#matches-container,
-#setup-container {
-  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-}
-
 /* Reserve space so the bottom card never hides behind the dock */
 #home-container,
 #matches-container,
