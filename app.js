@@ -1530,6 +1530,7 @@ function renderHoleModal() {
             <div class="hole-info-pill" id="hole-info-pill">Hole: ${holeNum} • Par: ${holePar} • Yds: ${ydsList[holeIdx]}</div>
           </div>
           <div class="map-top-right-controls">
+            <button type="button" class="map-fullscreen-btn" id="toggle-map-pan">✋ Pan</button>
             <button type="button" class="map-fullscreen-btn" id="toggle-map-fullscreen">⛶ Full</button>
           </div>
           <div class="gps-status-pill" id="gps-status-text">Locating GPS...</div>
@@ -1571,7 +1572,22 @@ function renderHoleModal() {
   overlay.querySelector("#close-hole-modal").addEventListener("click", closeHoleModal);
 
   const mapWrapEl = overlay.querySelector("#hole-map-wrap");
+  const panBtn = overlay.querySelector("#toggle-map-pan");
   const fsBtn = overlay.querySelector("#toggle-map-fullscreen");
+
+  panBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!holeMap) return;
+    if (holeMap.dragging.enabled()) {
+      holeMap.dragging.disable();
+      panBtn.textContent = "✋ Pan";
+      panBtn.classList.remove("active-pan");
+    } else {
+      holeMap.dragging.enable();
+      panBtn.textContent = "📍 Pin";
+      panBtn.classList.add("active-pan");
+    }
+  });
   const mapPlaceholder = document.createElement("div");
   mapPlaceholder.style.display = "none";
   mapWrapEl.parentNode.insertBefore(mapPlaceholder, mapWrapEl);
