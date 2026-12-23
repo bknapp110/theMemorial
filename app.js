@@ -1182,6 +1182,40 @@ function closeHoleModal() {
   if (existing) existing.remove();
 }
 
+function fitHoleMapBounds(green, refGreen, origin) {
+  if (!holeMap || !refGreen || (green && green.zoom)) return;
+
+  const distToGreen = origin ? calcYards(origin.lat, origin.lng, refGreen[0], refGreen[1]) : null;
+  if (distToGreen !== null && distToGreen < 230 && targetPos && targetBackPos) {
+    const padLat = 0.00028;
+    const padLng = 0.00038;
+    const minLat = Math.min(targetPos.lat, targetBackPos.lat) - padLat;
+    const maxLat = Math.max(targetPos.lat, targetBackPos.lat) + padLat;
+    const minLng = Math.min(targetPos.lng, targetBackPos.lng) - padLng;
+    const maxLng = Math.max(targetPos.lng, targetBackPos.lng) + padLng;
+
+    holeMap.fitBounds([ [ minLat, minLng ], [ maxLat, maxLng ] ], {
+      maxZoom: 19,
+      animate: false
+    });
+    return;
+  }
+
+  if (green && green.t) {
+    const padLat = 0.00082;
+    const padLng = 0.00112;
+    const minLat = Math.min(green.t[0], refGreen[0]) - padLat;
+    const maxLat = Math.max(green.t[0], refGreen[0]) + padLat;
+    const minLng = Math.min(green.t[1], refGreen[1]) - padLng;
+    const maxLng = Math.max(green.t[1], refGreen[1]) + padLng;
+
+    holeMap.fitBounds([ [ minLat, minLng ], [ maxLat, maxLng ] ], {
+      maxZoom: 18,
+      animate: false
+    });
+  }
+}
+
 function initHoleSatelliteMap(courseKey, holeNum, holePar) {
   if (typeof L === "undefined") return;
   startGpsTracking();
@@ -1253,19 +1287,7 @@ function initHoleSatelliteMap(courseKey, holeNum, holePar) {
     }, { passive: true });
   }
 
-  if (green && green.t && refGreen && !green.zoom) {
-    const padLat = 0.00082;
-    const padLng = 0.00112;
-    const minLat = Math.min(green.t[0], refGreen[0]) - padLat;
-    const maxLat = Math.max(green.t[0], refGreen[0]) + padLat;
-    const minLng = Math.min(green.t[1], refGreen[1]) - padLng;
-    const maxLng = Math.max(green.t[1], refGreen[1]) + padLng;
-
-    holeMap.fitBounds([ [ minLat, minLng ], [ maxLat, maxLng ] ], {
-      maxZoom: 18,
-      animate: false
-    });
-  }
+  fitHoleMapBounds(green, refGreen, startOrigin);
 
   L.tileLayer(SAT_TILE_URL, { maxNativeZoom: 19, maxZoom: 20 }).addTo(holeMap);
 
@@ -1688,14 +1710,17 @@ function renderHoleModal() {
         const pfx = courseKey.split("-")[0];
         const g = getGreenPins(pfx, holeNum);
         const rg = g && (g.c || g.f || g.b);
-        if (g && g.t && rg && !g.zoom) {
-          const padLat = 0.00082;
-          const padLng = 0.00112;
-          holeMap.fitBounds([
-            [ Math.min(g.t[0], rg[0]) - padLat, Math.min(g.t[1], rg[1]) - padLng ],
-            [ Math.max(g.t[0], rg[0]) + padLat, Math.max(g.t[1], rg[1]) + padLng ]
-          ], { maxZoom: 18, animate: false });
+        let orig = null;
+        if (userPos && rg) {
+          orig = (calcYards(userPos.lat, userPos.lng, rg[0], rg[1]) > 1000 && g.t)
+            ? { lat: g.t[0], lng: g.t[1] }
+            : userPos;
+        } else if (userPos) {
+          orig = userPos;
+        } else if (g && g.t) {
+          orig = { lat: g.t[0], lng: g.t[1] };
         }
+        fitHoleMapBounds(g, rg, orig);
       }, 50);
     }
   });
