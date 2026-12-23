@@ -1380,6 +1380,10 @@ function updateGpsOverlay(courseKey, holeNum) {
 
 function renderHoleModal() {
   if (!activeModal || !state) return;
+  const fsMap = document.getElementById("hole-map-wrap");
+  if (fsMap && fsMap.parentElement === document.body) fsMap.remove();
+  const fsCarry = document.getElementById("carry-bar");
+  if (fsCarry && fsCarry.parentElement === document.body) fsCarry.remove();
   const { sessionId, mIdx, holeIdx } = activeModal;
   const session = SESSIONS.find(s => s.id === sessionId);
   const courseKey = session.day === "sun" ? (state.sunCourse || "shs-white") : (state.monCourse || "hh-gold");
@@ -2108,7 +2112,7 @@ function initSetupGreenMapper() {
     await saveState();
   };
 
-    document.getElementById("clear-green-pins-btn").onclick = async () => {
+  document.getElementById("clear-green-pins-btn").onclick = async () => {
     const prefix = cSel.value;
     const hNum = parseInt(hSel.value, 10);
     if (state.greenPins[prefix]) delete state.greenPins[prefix][hNum];
@@ -2134,11 +2138,6 @@ function initSetupGreenMapper() {
 
   cSel.onchange = () => refreshSetupMap(false);
   hSel.onchange = () => refreshSetupMap(false);
-
-
-  cSel.onchange = () => refreshSetupMap(false);
-  hSel.onchange = () => refreshSetupMap(false);
-
   setTimeout(() => refreshSetupMap(false), 50);
 }
 
