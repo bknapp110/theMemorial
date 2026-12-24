@@ -1588,15 +1588,6 @@ function renderAll() {
   document.getElementById("total-pts-a").innerHTML = `${totalA}<div class="proj-pts">PROJ: ${projTotalA}</div>`;
   document.getElementById("total-pts-b").innerHTML = `${totalB}<div class="proj-pts">PROJ: ${projTotalB}</div>`;
 
-  SESSIONS.forEach(s => {
-    const btnSpan = document.querySelector(`.tab-btn[data-tab="${s.id}"] span`);
-    if (btnSpan) {
-      const info = getSessionInfo(s);
-      const dayWord = s.day === "sun" ? "Sunday" : "Monday";
-      btnSpan.innerHTML = `${dayWord}<br>${info.nineTitle}`;
-    }
-  });
-
   const homeEl = document.getElementById("home-container");
   const matchesEl = document.getElementById("matches-container");
   const setupEl = document.getElementById("setup-container");
