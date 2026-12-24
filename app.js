@@ -2795,6 +2795,45 @@ function renderMatches() {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           const side = btn.dataset.side;
+          const delta = parseInt(btn.dataset.delta, 10);
+          const parsed = parseHoleScore(state.matches[session.id][mIdx][side][h]);
+
+          let nextVal;
+          if (parsed === null) {
+            nextVal = parList[h];
+          } else if (parsed === "CON") {
+            nextVal = delta < 0 ? 9 : "CON";
+          } else if (delta > 0) {
+            nextVal = parsed >= 9 ? "CON" : parsed + 1;
+          } else {
+            nextVal = Math.max(1, parsed - 1);
+          }
+
+          state.matches[session.id][mIdx][side][h] = nextVal;
+          renderAll();
+          saveSingleScore(session.id, mIdx, side, h, nextVal);
+        });
+      });
+
+      box.querySelectorAll(".grid-concede-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const concedeSide = btn.dataset.concedeSide;
+          const winSide = concedeSide === "scoresA" ? "scoresB" : "scoresA";
+          state.matches[session.id][mIdx][concedeSide][h] = "CON";
+          if (parseHoleScore(state.matches[session.id][mIdx][winSide][h]) === null) {
+            state.matches[session.id][mIdx][winSide][h] = parList[h];
+            saveSingleScore(session.id, mIdx, winSide, h, parList[h]);
+          }
+          renderAll();
+          saveSingleScore(session.id, mIdx, concedeSide, h, "CON");
+        });
+      });
+
+      box.querySelectorAll("input").forEach(inp => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const side = btn.dataset.side;
           const holeIdx = parseInt(btn.dataset.hole, 10);
           const delta = parseInt(btn.dataset.delta, 10);
           const parsed = parseHoleScore(state.matches[session.id][mIdx][side][holeIdx]);
