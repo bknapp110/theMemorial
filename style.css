@@ -181,19 +181,6 @@ header {
 .gps-cell-val { font-size: 18px; font-weight: 800; color: #fff; line-height: 1.2; }
 .gps-cell-val.center-pin { color: #4ade80; font-size: 22px; }
 
-.carry-pl-sub {
-  display: none;
-  font-size: 10px;
-  font-weight: 800;
-  color: #e2e8f0;
-  margin-top: 2px;
-  white-space: nowrap;
-}
-
-.carry-bar.is-fullscreen-bar .carry-pl-sub {
-  display: block;
-}
-
 .carry-bar {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr auto;
