@@ -2762,18 +2762,72 @@ function renderMatches() {
       box.className = "hole-box" + winClass;
       box.style.cursor = "pointer";
       const hcpText = hcpList ? ` • HCP ${hcpList[h]}` : "";
+      const holePar = parList[h];
       box.innerHTML = `
-        <div class="hole-num">H${holeNum} • P${parList[h]} • ${ydsList[h]}y${hcpText}</div>
-        <div class="score-inputs">
-          <input type="text" inputmode="numeric" class="inp-a" placeholder="-" value="${scoresA[h] ?? ""}" data-side="scoresA" data-hole="${h}" />
-          <input type="text" inputmode="numeric" class="inp-b" placeholder="-" value="${scoresB[h] ?? ""}" data-side="scoresB" data-hole="${h}" />
+        <div class="hole-num">H${holeNum} • P${holePar} • ${ydsList[h]}y${hcpText}</div>
+        <div class="grid-team-controls">
+          <div class="grid-stepper">
+            <button type="button" class="grid-step-btn step-a" data-side="scoresA" data-hole="${h}" data-delta="-1">−</button>
+            <input type="text" inputmode="numeric" class="inp-a" placeholder="-" value="${scoresA[h] ?? ""}" data-side="scoresA" data-hole="${h}" />
+            <button type="button" class="grid-step-btn step-a" data-side="scoresA" data-hole="${h}" data-delta="1">+</button>
+          </div>
+          <button type="button" class="grid-concede-btn" data-concede-side="scoresA" data-hole="${h}">Concede</button>
+        </div>
+        <div class="grid-team-controls">
+          <div class="grid-stepper">
+            <button type="button" class="grid-step-btn step-b" data-side="scoresB" data-hole="${h}" data-delta="-1">−</button>
+            <input type="text" inputmode="numeric" class="inp-b" placeholder="-" value="${scoresB[h] ?? ""}" data-side="scoresB" data-hole="${h}" />
+            <button type="button" class="grid-step-btn step-b" data-side="scoresB" data-hole="${h}" data-delta="1">+</button>
+          </div>
+          <button type="button" class="grid-concede-btn" data-concede-side="scoresB" data-hole="${h}">Concede</button>
         </div>
       `;
 
       box.addEventListener("click", (e) => {
-        if (e.target.tagName !== "INPUT") {
+        if (!e.target.closest("input, button")) {
           openHoleModal(session.id, mIdx, h);
         }
+      });
+
+      box.querySelectorAll(".grid-step-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const side = btn.dataset.side;
+          const holeIdx = parseInt(btn.dataset.hole, 10);
+          const delta = parseInt(btn.dataset.delta, 10);
+          const parsed = parseHoleScore(state.matches[session.id][mIdx][side][holeIdx]);
+
+          let nextVal;
+          if (parsed === null) {
+            nextVal = holePar;
+          } else if (parsed === "CON") {
+            nextVal = delta < 0 ? 9 : "CON";
+          } else if (delta > 0) {
+            nextVal = parsed >= 9 ? "CON" : parsed + 1;
+          } else {
+            nextVal = Math.max(1, parsed - 1);
+          }
+
+          state.matches[session.id][mIdx][side][holeIdx] = nextVal;
+          renderAll();
+          saveSingleScore(session.id, mIdx, side, holeIdx, nextVal);
+        });
+      });
+
+      box.querySelectorAll(".grid-concede-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const concedeSide = btn.dataset.concedeSide;
+          const holeIdx = parseInt(btn.dataset.hole, 10);
+          const winSide = concedeSide === "scoresA" ? "scoresB" : "scoresA";
+          state.matches[session.id][mIdx][concedeSide][holeIdx] = "CON";
+          if (parseHoleScore(state.matches[session.id][mIdx][winSide][holeIdx]) === null) {
+            state.matches[session.id][mIdx][winSide][holeIdx] = holePar;
+            saveSingleScore(session.id, mIdx, winSide, holeIdx, holePar);
+          }
+          renderAll();
+          saveSingleScore(session.id, mIdx, concedeSide, holeIdx, "CON");
+        });
       });
 
       box.querySelectorAll("input").forEach(inp => {
