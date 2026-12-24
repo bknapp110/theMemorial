@@ -747,7 +747,7 @@ async function fetchGreenWind(lat, lng) {
     return;
   }
   try {
-    const apiBase = "https://" + "https://open-meteo.com" + "/v1/forecast";
+    const apiBase = "https://" + "api." + "open-meteo." + "com/v1/forecast";
     const url = `${apiBase}?latitude=${lat}&longitude=${lng}&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=mph`;
     const res = await fetch(url);
     if (!res.ok) return;
