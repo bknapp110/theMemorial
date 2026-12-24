@@ -1162,6 +1162,139 @@ window.addEventListener("online", () => {
   }
 });
 
+function parseCsvRow(line) {
+  const out = [];
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === "," && !inQuotes) {
+      out.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+async function loadCoursesFromCsv() {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3000);
+    const res = await fetch("./courses.csv", { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+
+    const text = await res.text();
+    const lines = text.split(/\r?\n/).filter(l => l.trim() !== "");
+    if (lines.length < 2) return;
+
+    const headers = parseCsvRow(lines[0]).map(h => h.toLowerCase());
+    const idx = (name) => headers.indexOf(name);
+
+    const iKey = idx("course_key");
+    const iName = idx("course_name");
+    const iPfx = idx("prefix");
+    const iHole = idx("hole");
+    const iPar = idx("par");
+    const iHcp = idx("hcp");
+    const iYds = idx("yards");
+    const iTLat = idx("tee_lat"), iTLng = idx("tee_lng");
+    const iFLat = idx("front_lat"), iFLng = idx("front_lng");
+    const iGLat = idx("green_lat"), iGLng = idx("green_lng");
+    const iBLat = idx("back_lat"), iBLng = idx("back_lng");
+
+    if (iKey === -1 || iHole === -1) return;
+
+    const parsedCourses = {};
+    const parsedHcps = {};
+    const parsedGreens = {};
+    const centerAccum = {};
+
+    const toCoord = (latStr, lngStr) => {
+      if (!latStr || !lngStr) return null;
+      const lat = parseFloat(latStr);
+      const lng = parseFloat(lngStr);
+      return (!isNaN(lat) && !isNaN(lng)) ? [ Number(lat.toFixed(6)), Number(lng.toFixed(6)) ] : null;
+    };
+
+    for (let r = 1; r < lines.length; r++) {
+      const cols = parseCsvRow(lines[r]);
+      const cKey = cols[iKey];
+      const holeNum = parseInt(cols[iHole], 10);
+      if (!cKey || isNaN(holeNum) || holeNum < 1 || holeNum > 18) continue;
+
+      const prefix = (iPfx !== -1 && cols[iPfx]) ? cols[iPfx].toLowerCase() : cKey.split("-")[0];
+      const cName = (iName !== -1 && cols[iName]) ? cols[iName] : cKey;
+      const nine = holeNum <= 9 ? "f9" : "b9";
+      const hIdx = (holeNum - 1) % 9;
+
+      if (!parsedCourses[cKey]) {
+        parsedCourses[cKey] = {
+          name: cName,
+          f9Yds: Array(9).fill(0),
+          b9Yds: Array(9).fill(0),
+          f9Par: Array(9).fill(4),
+          b9Par: Array(9).fill(4)
+        };
+      }
+      if (iYds !== -1 && cols[iYds]) parsedCourses[cKey][nine + "Yds"][hIdx] = parseInt(cols[iYds], 10) || 0;
+      if (iPar !== -1 && cols[iPar]) parsedCourses[cKey][nine + "Par"][hIdx] = parseInt(cols[iPar], 10) || 4;
+
+      if (iHcp !== -1 && cols[iHcp]) {
+        if (!parsedHcps[prefix]) parsedHcps[prefix] = { f9: Array(9).fill(0), b9: Array(9).fill(0) };
+        parsedHcps[prefix][nine][hIdx] = parseInt(cols[iHcp], 10) || 0;
+      }
+
+      const tCoord = toCoord(cols[iTLat], cols[iTLng]);
+      const fCoord = toCoord(cols[iFLat], cols[iFLng]);
+      const cCoord = toCoord(cols[iGLat], cols[iGLng]);
+      const bCoord = toCoord(cols[iBLat], cols[iBLng]);
+
+      if (tCoord || fCoord || cCoord || bCoord) {
+        if (!parsedGreens[prefix]) parsedGreens[prefix] = {};
+        if (!parsedGreens[prefix][holeNum]) parsedGreens[prefix][holeNum] = {};
+        if (tCoord) parsedGreens[prefix][holeNum].t = tCoord;
+        if (fCoord) parsedGreens[prefix][holeNum].f = fCoord;
+        if (cCoord) parsedGreens[prefix][holeNum].c = cCoord;
+        if (bCoord) parsedGreens[prefix][holeNum].b = bCoord;
+
+        const ref = cCoord || fCoord || bCoord || tCoord;
+        if (ref) {
+          if (!centerAccum[prefix]) centerAccum[prefix] = { lat: 0, lng: 0, count: 0 };
+          centerAccum[prefix].lat += ref[0];
+          centerAccum[prefix].lng += ref[1];
+          centerAccum[prefix].count += 1;
+        }
+      }
+    }
+
+    Object.assign(COURSES, parsedCourses);
+    Object.assign(COURSE_HCPS, parsedHcps);
+    Object.keys(parsedGreens).forEach(pfx => {
+      HARDCODED_GREENS[pfx] = { ...(HARDCODED_GREENS[pfx] || {}), ...parsedGreens[pfx] };
+    });
+    Object.keys(centerAccum).forEach(pfx => {
+      const a = centerAccum[pfx];
+      COURSE_CENTERS[pfx] = [
+        Number((a.lat / a.count).toFixed(5)),
+        Number((a.lng / a.count).toFixed(5))
+      ];
+    });
+
+    if (state) renderAll();
+  } catch (e) {}
+}
+
 async function loadAppVersion() {
   try {
     const res = await fetch("./sw.js", { cache: "no-store" });
@@ -2809,6 +2942,8 @@ document.getElementById("save-setup-btn").addEventListener("click", async () => 
   await saveState();
   alert("Courses, Rosters, Lineups & GPS Saved!");
 });
+
+loadCoursesFromCsv();
 
 if (currentRoom) {
   connectRoom(currentRoom);
