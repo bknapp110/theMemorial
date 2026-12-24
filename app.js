@@ -716,6 +716,16 @@ function degToCompass(deg) {
   return dirs[Math.round(((deg % 360) / 22.5)) % 16];
 }
 
+function calcPlaysLikeYards(rawYds, shotBearing) {
+  if (!liveWind || !rawYds) return null;
+  // liveWind.dir is where wind comes FROM; relative to shotBearing, 0 deg = direct headwind
+  const relRad = ((liveWind.dir - shotBearing) * Math.PI) / 180;
+  const headwindMph = liveWind.speed * Math.cos(relRad);
+  const factor = headwindMph >= 0 ? 0.01 : 0.005;
+  const delta = Math.round(rawYds * headwindMph * factor);
+  return { playsLike: rawYds + delta, delta };
+}
+
 function updateWindBadge() {
   const pill = document.getElementById("wind-info-pill");
   if (!pill) return;
@@ -750,6 +760,7 @@ async function fetchGreenWind(lat, lng) {
       };
       lastWindFetch = now;
       updateWindBadge();
+      updateGpsOverlay();
     }
   } catch (e) {}
 }
@@ -1548,10 +1559,25 @@ function updateGpsOverlay(courseKey, holeNum) {
   const fEl = document.getElementById("gps-front");
   const cEl = document.getElementById("gps-center");
   const bEl = document.getElementById("gps-back");
+  const plEl = document.getElementById("gps-plays-like");
   if (activeOrigin && green && fEl && cEl && bEl) {
     fEl.textContent = green.f ? calcYards(activeOrigin.lat, activeOrigin.lng, green.f[0], green.f[1]) + "y" : "--";
-    cEl.textContent = green.c ? calcYards(activeOrigin.lat, activeOrigin.lng, green.c[0], green.c[1]) + "y" : "--";
+    const cYds = green.c ? calcYards(activeOrigin.lat, activeOrigin.lng, green.c[0], green.c[1]) : null;
+    cEl.textContent = cYds !== null ? cYds + "y" : "--";
     bEl.textContent = green.b ? calcYards(activeOrigin.lat, activeOrigin.lng, green.b[0], green.b[1]) + "y" : "--";
+
+    if (plEl && cYds !== null && green.c) {
+      const shotBearing = calcBearing(activeOrigin.lat, activeOrigin.lng, green.c[0], green.c[1]);
+      const pl = calcPlaysLikeYards(cYds, shotBearing);
+      if (pl && pl.delta !== 0) {
+        const sign = pl.delta > 0 ? "+" : "";
+        plEl.textContent = `Plays ${pl.playsLike}y (${sign}${pl.delta})`;
+      } else if (pl) {
+        plEl.textContent = `Plays ${pl.playsLike}y`;
+      } else {
+        plEl.textContent = "";
+      }
+    }
   }
 
   const carryBar = document.getElementById("carry-bar");
@@ -1693,6 +1719,7 @@ function renderHoleModal() {
           <div>
             <div class="gps-cell-label">CENTER</div>
             <div class="gps-cell-val center-pin" id="gps-center">--</div>
+            <div class="gps-plays-like" id="gps-plays-like"></div>
           </div>
           <div>
             <div class="gps-cell-label">BACK</div>
