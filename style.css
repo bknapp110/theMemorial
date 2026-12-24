@@ -671,13 +671,21 @@ header {
 }
 .course-summary-row {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 9px 4px;
+  border-bottom: 1px solid #f1f5f9;
+  cursor: pointer;
+}
+
+.course-summary-top {
+  display: flex;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  padding: 9px 4px;
-  border-bottom: 1px solid #f1f5f9;
-  cursor: pointer;
+  width: 100%;
 }
 
 .course-summary-info {
@@ -752,10 +760,11 @@ header {
 }
 
 .course-summary-meta {
+  width: 100%;
   font-size: 11px;
   font-weight: 700;
   color: #64748b;
-  line-height: 1.25;
+  line-height: 1.3;
   white-space: normal;
 }
 
