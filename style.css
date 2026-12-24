@@ -681,6 +681,7 @@ header {
 }
 
 .course-summary-info {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -745,18 +746,19 @@ header {
   font-size: 13px;
   font-weight: 700;
   color: #1e293b;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .course-summary-meta {
   font-size: 11px;
   font-weight: 700;
   color: #64748b;
-  white-space: nowrap;
-  flex-shrink: 0;
+  line-height: 1.25;
+  white-space: normal;
 }
+
 /* Hole Winner Highlights on the 3x3 Match Card */
 .hole-box.won-a {
   border: 2px solid var(--team-a);
