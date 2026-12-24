@@ -708,6 +708,49 @@ let currentHoleBearing = 0;
 let isNorthUp = false;
 let isMapFullscreen = false;
 let playerMarker = null;
+let liveWind = null;
+let lastWindFetch = 0;
+
+function degToCompass(deg) {
+  const dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+  return dirs[Math.round(((deg % 360) / 22.5)) % 16];
+}
+
+function updateWindBadge() {
+  const pill = document.getElementById("wind-info-pill");
+  if (!pill) return;
+  if (!liveWind) {
+    pill.textContent = "💨 Wind: --";
+    return;
+  }
+  const mapRot = isNorthUp ? 0 : -currentHoleBearing;
+  // Wind direction is where wind comes FROM; +180 points the arrow where wind is blowing TO
+  const arrowAngle = (liveWind.dir + 180 + mapRot + 360) % 360;
+  pill.innerHTML = `<span class="wind-arrow" style="transform:rotate(${arrowAngle}deg)">↑</span> ${liveWind.speed} mph ${degToCompass(liveWind.dir)}`;
+}
+
+async function fetchGreenWind(lat, lng) {
+  const now = Date.now();
+  if (liveWind && now - lastWindFetch < 300000) {
+    updateWindBadge();
+    return;
+  }
+  try {
+    const apiBase = "https://" + "api.open-meteo.com" + "/v1/forecast";
+    const url = `${apiBase}?latitude=${lat}&longitude=${lng}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=mph`;
+    const res = await fetch(url);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.current) {
+      liveWind = {
+        speed: Math.round(data.current.wind_speed_10m),
+        dir: Math.round(data.current.wind_direction_10m)
+      };
+      lastWindFetch = now;
+      updateWindBadge();
+    }
+  } catch (e) {}
+}
 let targetMarker = null;
 let targetLine = null;
 let customTeePos = null;
@@ -1676,6 +1719,7 @@ function renderHoleModal() {
           <div class="map-top-left-stack">
             <div class="target-yardage-pill" id="target-yardage-pill">Tap map to measure target</div>
             <div class="hole-info-pill" id="hole-info-pill">Hole: ${holeNum} • Par: ${holePar} • Yds: ${ydsList[holeIdx]}${holeHcp ? ` • HCP: ${holeHcp}` : ""}</div>
+            <div class="wind-info-pill" id="wind-info-pill">💨 Wind: --</div>
             <div class="map-sub-controls">
               <button type="button" class="map-fullscreen-btn ${isNorthUp ? "active-pan" : ""}" id="toggle-map-rotate">${isNorthUp ? '<span class="map-btn-icon">⛳</span> Hole' : '<span class="map-btn-icon">🧭</span> North'}</button>
               <button type="button" class="map-fullscreen-btn" id="toggle-map-pan">✋ Pan</button>
@@ -1764,6 +1808,7 @@ function renderHoleModal() {
       ? '<span class="map-btn-icon">⛳</span> Hole'
       : '<span class="map-btn-icon">🧭</span> North';
     rotBtn.classList.toggle("active-pan", isNorthUp);
+    updateWindBadge();
   });
 
   panBtn.addEventListener("click", (e) => {
@@ -1933,6 +1978,12 @@ function renderHoleModal() {
     initHoleSatelliteMap(courseKey, holeNum, holePar);
     if (isMapFullscreen) {
       applyFullscreenLayout(true);
+    }
+    const windGreen = getGreenPins(courseKey.split("-")[0], holeNum);
+    const windCoord = (windGreen && (windGreen.c || windGreen.f || windGreen.b)) || COURSE_CENTERS[courseKey.split("-")[0]];
+    if (windCoord) {
+      updateWindBadge();
+      fetchGreenWind(windCoord[0], windCoord[1]);
     }
 }
 function renderHome() {
