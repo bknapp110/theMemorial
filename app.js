@@ -675,6 +675,63 @@ const COURSE_HCPS = {
   "wbsw": { f9: [ 6, 4, 10, 8, 2, 14, 18, 12, 16 ],   b9: [ 2, 6, 16, 4, 12, 10, 18, 14, 8 ] }
 };
 
+const COURSE_RATINGS = {
+  "shs-black":     { rating: 74.4, slope: 142 },
+  "shs-blue":      { rating: 72.3, slope: 139 },
+  "shs-white":     { rating: 70.7, slope: 135 },
+  "shs-green":     { rating: 68.6, slope: 130 },
+  "shs-red":       { rating: 66.2, slope: 119 },
+  "ah-blue":       { rating: 71.5, slope: 137 },
+  "ah-white":      { rating: 69.6, slope: 130 },
+  "ah-gold":       { rating: 67.0, slope: 119 },
+  "ah-red":        { rating: 64.4, slope: 110 },
+  "go-1":          { rating: 75.4, slope: 142 },
+  "go-2":          { rating: 72.8, slope: 136 },
+  "go-3":          { rating: 70.4, slope: 127 },
+  "go-4":          { rating: 67.7, slope: 118 },
+  "go-5":          { rating: 64.4, slope: 112 },
+  "go-6":          { rating: 62.2, slope: 101 },
+  "go-7":          { rating: 60.0, slope: 99 },
+  "go-8":          { rating: 58.1, slope: 94 },
+  "hh-black":      { rating: 74.1, slope: 130 },
+  "hh-gold":       { rating: 70.9, slope: 125 },
+  "hh-silver":     { rating: 68.0, slope: 119 },
+  "ir-blue":       { rating: 74.2, slope: 135 },
+  "ir-white":      { rating: 71.6, slope: 128 },
+  "ir-white-gold": { rating: 70.0, slope: 127 },
+  "ir-gold":       { rating: 68.1, slope: 123 },
+  "ir-gold-red":   { rating: 66.4, slope: 114 },
+  "ir-red":        { rating: 65.3, slope: 114 },
+  "dh-black":      { rating: 74.1, slope: 131 },
+  "dh-gold":       { rating: 72.5, slope: 128 },
+  "dh-green":      { rating: 69.7, slope: 123 },
+  "dh-silver":     { rating: 67.3, slope: 118 },
+  "wbns-black":    { rating: 72.0, slope: 130 },
+  "wbns-green":    { rating: 70.7, slope: 127 },
+  "wbns-white":    { rating: 69.1, slope: 118 },
+  "wbns-yellow":   { rating: 65.9, slope: 112 },
+  "wbnw-black":    { rating: 71.9, slope: 128 },
+  "wbnw-green":    { rating: 70.7, slope: 124 },
+  "wbnw-white":    { rating: 68.4, slope: 118 },
+  "wbnw-yellow":   { rating: 65.3, slope: 112 },
+  "wbsw-black":    { rating: 70.5, slope: 128 },
+  "wbsw-green":    { rating: 69.4, slope: 126 },
+  "wbsw-white":    { rating: 67.3, slope: 118 },
+  "wbsw-yellow":   { rating: 64.0, slope: 111 },
+  "th-blue":       { rating: 68.7, slope: 117 },
+  "th-white":      { rating: 67.3, slope: 114 },
+  "th-gold":       { rating: 64.5, slope: 107 },
+  "th-red":        { rating: 63.7, slope: 103 },
+  "thns-blue":     { rating: 69.3, slope: 118 },
+  "thns-white":    { rating: 67.8, slope: 114 },
+  "thns-gold":     { rating: 64.2, slope: 105 },
+  "thns-red":      { rating: 63.4, slope: 103 },
+  "thse-blue":     { rating: 68.4, slope: 118 },
+  "thse-white":    { rating: 67.3, slope: 115 },
+  "thse-gold":     { rating: 64.7, slope: 107 },
+  "thse-red":      { rating: 63.9, slope: 104 }
+};
+
 const SESSIONS = [
   { id: "sun-f9", day: "sun", order: 1, format: "2v2 Best Ball", matchCount: 2, perSide: 2 },
   { id: "sun-b9", day: "sun", order: 2, format: "2v2 Shamble", matchCount: 2, perSide: 2 },
@@ -2309,12 +2366,13 @@ function renderHome() {
 
   const formatCourseRow = (dayLabel, courseKey, targetTab, wxSlotId) => {
     const c = COURSES[courseKey] || COURSES["shs-white"];
+    const rs = COURSE_RATINGS[courseKey] || (c.rating && c.slope ? c : null);
     const totalYds = c.f9Yds.reduce((a, b) => a + b, 0) + c.b9Yds.reduce((a, b) => a + b, 0);
     const totalPar = c.f9Par.reduce((a, b) => a + b, 0) + c.b9Par.reduce((a, b) => a + b, 0);
     const [courseName, teeRaw] = c.name.split(" - ");
     const teeLabel = teeRaw ? `${teeRaw} Tees` : "";
-    const hcpLabel = c.hcp ? `HCP ${c.hcp}` : (c.rating && c.slope ? `${c.rating}/${c.slope}` : "");
-    const subLine = [teeLabel, `${totalYds.toLocaleString()} yds`, `Par ${totalPar}`, hcpLabel].filter(Boolean).join(" • ");
+    const rsLabel = rs ? `Rating ${Number(rs.rating).toFixed(1)} / Slope ${Math.round(Number(rs.slope))}` : "";
+    const subLine = [teeLabel, `${totalYds.toLocaleString()} yds`, `Par ${totalPar}`, rsLabel].filter(Boolean).join(" • ");
     return `
       <div class="course-summary-row" data-jump-tab="${targetTab}">
         <div class="course-summary-top">
