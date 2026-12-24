@@ -295,10 +295,20 @@ header {
   position: absolute; top: 8px; right: 8px; z-index: 500;
   display: flex; gap: 6px;
 }
+.map-sub-controls {
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+.map-btn-icon {
+  font-size: 15px;
+  line-height: 1;
+}
 .map-fullscreen-btn {
   background: rgba(15, 23, 42, 0.9); color: #fff; font-size: 12px;
   font-weight: 800; padding: 5px 9px; border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.25); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px;
 }
 .map-fullscreen-btn.active-pan {
   background: #16a34a;
