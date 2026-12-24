@@ -890,6 +890,16 @@ function getGreenPins(prefix, holeNum) {
   return (merged.f || merged.c || merged.b || merged.t || merged.zoom) ? merged : null;
 }
 
+function getGreenHeatmapUrl(prefix, holeNum) {
+  if (prefix === "wbnw" && holeNum <= 9) return `./greens/wbns-${holeNum}.png`;
+  if (prefix === "wbsw" && holeNum <= 9) return `./greens/wbns-${holeNum + 9}.png`;
+  if (prefix === "wbsw" && holeNum >= 10) return `./greens/wbnw-${holeNum}.png`;
+  if (prefix === "thns" && holeNum <= 9) return `./greens/th-${holeNum + 9}.png`;
+  if (prefix === "thse" && holeNum <= 9) return `./greens/thns-${holeNum + 9}.png`;
+  if (prefix === "thse" && holeNum >= 10) return `./greens/th-${holeNum - 9}.png`;
+  return `./greens/${prefix}-${holeNum}.png`;
+}
+
 function calcYards(lat1, lon1, lat2, lon2) {
   const R = 6371000;
   const toRad = (deg) => (deg * Math.PI) / 180;
@@ -1823,7 +1833,28 @@ function renderHoleModal() {
             </div>
           </div>
           <div class="map-top-right-controls">
+            <button type="button" class="map-fullscreen-btn fs-only-btn" id="toggle-green-heatmap">🟢 Green</button>
             <button type="button" class="map-fullscreen-btn" id="toggle-map-fullscreen">⛶ Full</button>
+          </div>
+          <div class="green-heatmap-modal hidden" id="green-heatmap-modal">
+            <div class="green-heatmap-card">
+              <div class="green-heatmap-header">
+                <span>🟢 Hole ${holeNum} Green Slope</span>
+                <button type="button" class="green-heatmap-close" id="close-green-heatmap">✕</button>
+              </div>
+              <div class="green-heatmap-body">
+                <img id="green-heatmap-img" src="${getGreenHeatmapUrl(courseKey.split("-")[0], holeNum)}" alt="Hole ${holeNum} Green Slope" />
+                <div class="green-heatmap-missing hidden" id="green-heatmap-missing">
+                  No green slope map saved yet for <strong>${courseKey.split("-")[0]}-${holeNum}.png</strong>
+                </div>
+              </div>
+              <div class="green-heatmap-legend">
+                <span><i style="background:#ef4444"></i> High</span>
+                <span><i style="background:#22c55e"></i> Mid</span>
+                <span><i style="background:#3b82f6"></i> Low</span>
+                <span>➔ Break</span>
+              </div>
+            </div>
           </div>
           <div class="map-fs-hole-nav">
             <button type="button" class="map-fullscreen-btn" id="fs-prev-hole-btn" ${holeIdx === 0 ? "disabled" : ""}>← Prev</button>
@@ -1871,7 +1902,32 @@ function renderHoleModal() {
   const rotBtn = overlay.querySelector("#toggle-map-rotate");
   const panBtn = overlay.querySelector("#toggle-map-pan");
   const resetPinsBtn = overlay.querySelector("#reset-map-pins");
+  const greenMapBtn = overlay.querySelector("#toggle-green-heatmap");
+  const greenModalEl = overlay.querySelector("#green-heatmap-modal");
+  const greenImgEl = overlay.querySelector("#green-heatmap-img");
+  const greenMissingEl = overlay.querySelector("#green-heatmap-missing");
   const fsBtn = overlay.querySelector("#toggle-map-fullscreen");
+
+  greenImgEl.addEventListener("error", () => {
+    greenImgEl.classList.add("hidden");
+    greenMissingEl.classList.remove("hidden");
+  });
+
+  greenMapBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    greenModalEl.classList.toggle("hidden");
+  });
+
+  overlay.querySelector("#close-green-heatmap").addEventListener("click", (e) => {
+    e.stopPropagation();
+    greenModalEl.classList.add("hidden");
+  });
+
+  greenModalEl.addEventListener("click", (e) => {
+    if (e.target === greenModalEl) {
+      greenModalEl.classList.add("hidden");
+    }
+  });
 
   resetPinsBtn.addEventListener("click", (e) => {
     e.stopPropagation();
