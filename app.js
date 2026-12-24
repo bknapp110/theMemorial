@@ -745,11 +745,15 @@ function getSessionInfo(session) {
   const playBack = isFirstRound ? startBack : !startBack;
   const dayLabel = session.day === "sun" ? "Sunday" : "Monday";
   const nineTitle = playBack ? "Back 9" : "Front 9";
+  const activeFormat = (session.perSide === 2 && state && state.sessionFormats && state.sessionFormats[session.id])
+    ? state.sessionFormats[session.id]
+    : session.format;
   return {
     nine: playBack ? "b9" : "f9",
     startHole: playBack ? 10 : 1,
     nineTitle,
-    label: `${dayLabel} ${nineTitle} (${session.format})`
+    format: activeFormat,
+    label: `${dayLabel} ${nineTitle} (${activeFormat})`
   };
 }
 
@@ -1005,6 +1009,15 @@ let targetBackMarker = null;
 let setupMap = null;
 let activePinType = "f";
 
+const TWO_V_TWO_FORMATS = [
+  "2v2 Best Ball",
+  "2v2 Shamble",
+  "2v2 Scramble",
+  "2v2 Alternate Shot",
+  "2v2 Modified Alternate Shot",
+  "2v2 Chapman / Pinehurst"
+];
+
 function defaultState() {
   const blank = () => Array(9).fill("");
   return {
@@ -1012,6 +1025,11 @@ function defaultState() {
     showWindAndPlaysLike: true,
     sunStartBack: false,
     monStartBack: false,
+    sessionFormats: {
+      "sun-f9": "2v2 Best Ball",
+      "sun-b9": "2v2 Shamble",
+      "mon-f9": "2v2 Scramble"
+    },
     teamA: "the Memorial Men",
     teamB: "Team Fungi's",
     sunCourse: "shs-white",
@@ -3031,9 +3049,20 @@ function renderSetup() {
   editor.innerHTML = "";
 
   SESSIONS.forEach(s => {
+    const sInfo = getSessionInfo(s);
     const card = document.createElement("div");
     card.className = "card";
-    card.innerHTML = "<h3>" + getSessionInfo(s).label + "</h3>";
+    let formatDropdownHtml = "";
+    if (s.perSide === 2) {
+      const opts = TWO_V_TWO_FORMATS.map(fmt =>
+        `<option value="${escapeHtml(fmt)}" ${fmt === sInfo.format ? "selected" : ""}>${escapeHtml(fmt)}</option>`
+      ).join("");
+      formatDropdownHtml = `
+        <label style="font-size:12px; font-weight:700; color:#475569; display:block; margin-top:4px;">Match Format</label>
+        <select class="session-format-select" data-session-format="${s.id}">${opts}</select>
+      `;
+    }
+    card.innerHTML = `<h3 style="margin-bottom:6px;">${escapeHtml(sInfo.label)}</h3>${formatDropdownHtml}`;
 
     state.matches[s.id].forEach((m, mIdx) => {
       const row = document.createElement("div");
@@ -3169,7 +3198,13 @@ document.getElementById("save-setup-btn").addEventListener("click", async () => 
   state.playersA = [ 0, 1, 2, 3 ].map(i => document.getElementById("pA" + i).value || "Player A" + (i + 1));
   state.playersB = [ 0, 1, 2, 3 ].map(i => document.getElementById("pB" + i).value || "Player B" + (i + 1));
 
-  document.querySelectorAll("#pairings-editor select").forEach(sel => {
+  if (!state.sessionFormats) state.sessionFormats = {};
+  document.querySelectorAll("#pairings-editor select[data-session-format]").forEach(sel => {
+    const sId = sel.getAttribute("data-session-format");
+    state.sessionFormats[sId] = sel.value;
+  });
+
+  document.querySelectorAll("#pairings-editor select[data-session]").forEach(sel => {
     const sId = sel.getAttribute("data-session");
     const mIdx = sel.getAttribute("data-match");
     const side = sel.getAttribute("data-side");
