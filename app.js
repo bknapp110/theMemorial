@@ -710,6 +710,7 @@ let isMapFullscreen = false;
 let playerMarker = null;
 let targetMarker = null;
 let targetLine = null;
+let customTeePos = null;
 let targetPos = null;
 let targetBackPos = null;
 let targetBackMarker = null;
@@ -1182,6 +1183,7 @@ function openHoleModal(sessionId, mIdx, holeIdx = null) {
 function closeHoleModal() {
   activeModal = null;
   isMapFullscreen = false;
+  customTeePos = null;
   targetPos = null;
   targetBackPos = null;
   stopGpsTracking();
@@ -1257,6 +1259,8 @@ function initHoleSatelliteMap(courseKey, holeNum, holePar) {
   const startZoom = (green && green.zoom)
     ? parseInt(green.zoom, 10)
     : (holePar === 3 ? 17 : 16);
+
+  customTeePos = null;
 
   if (holeMap) {
     holeMap.remove();
@@ -1387,7 +1391,7 @@ function updateGpsOverlay(courseKey, holeNum) {
   if (userPos && refGreen) {
     const distToGreen = calcYards(userPos.lat, userPos.lng, refGreen[0], refGreen[1]);
     if (distToGreen > 1000 && green.t) {
-      activeOrigin = { lat: green.t[0], lng: green.t[1] };
+      activeOrigin = customTeePos || { lat: green.t[0], lng: green.t[1] };
       usingTeebox = true;
     } else {
       activeOrigin = userPos;
@@ -1395,7 +1399,7 @@ function updateGpsOverlay(courseKey, holeNum) {
   } else if (userPos) {
     activeOrigin = userPos;
   } else if (green && green.t) {
-    activeOrigin = { lat: green.t[0], lng: green.t[1] };
+    activeOrigin = customTeePos || { lat: green.t[0], lng: green.t[1] };
     usingTeebox = true;
   }
 
@@ -1411,13 +1415,37 @@ function updateGpsOverlay(courseKey, holeNum) {
 
   if (holeMap && typeof L !== "undefined") {
     if (activeOrigin) {
-      if (!playerMarker) {
-        playerMarker = L.circleMarker([ activeOrigin.lat, activeOrigin.lng ], {
-          radius: 7, color: "#ffffff", weight: 2, fillColor: usingTeebox ? "#8b5cf6" : "#2563eb", fillOpacity: 1
-        }).addTo(holeMap);
+      if (usingTeebox) {
+        if (playerMarker && !playerMarker.dragging) {
+          playerMarker.remove();
+          playerMarker = null;
+        }
+        if (!playerMarker) {
+          playerMarker = L.marker([ activeOrigin.lat, activeOrigin.lng ], {
+            draggable: true,
+            icon: makeCarryPinIcon("T")
+          }).addTo(holeMap);
+
+          playerMarker.on("drag", (ev) => {
+            const ll = ev.target.getLatLng();
+            customTeePos = { lat: ll.lat, lng: ll.lng };
+            updateGpsOverlay(courseKey, holeNum);
+          });
+        } else {
+          playerMarker.setLatLng([ activeOrigin.lat, activeOrigin.lng ]);
+        }
       } else {
-        playerMarker.setLatLng([ activeOrigin.lat, activeOrigin.lng ]);
-        playerMarker.setStyle({ fillColor: usingTeebox ? "#8b5cf6" : "#2563eb" });
+        if (playerMarker && playerMarker.dragging) {
+          playerMarker.remove();
+          playerMarker = null;
+        }
+        if (!playerMarker) {
+          playerMarker = L.circleMarker([ activeOrigin.lat, activeOrigin.lng ], {
+            radius: 7, color: "#ffffff", weight: 2, fillColor: "#2563eb", fillOpacity: 1
+          }).addTo(holeMap);
+        } else {
+          playerMarker.setLatLng([ activeOrigin.lat, activeOrigin.lng ]);
+        }
       }
     }
 
@@ -1717,6 +1745,7 @@ function renderHoleModal() {
 
   resetPinsBtn.addEventListener("click", (e) => {
     e.stopPropagation();
+    customTeePos = null;
     const pfx = courseKey.split("-")[0];
     const g = getGreenPins(pfx, holeNum);
     const rg = g && (g.c || g.f || g.b);
