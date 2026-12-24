@@ -228,11 +228,24 @@ header {
   background: rgba(255, 255, 255, 0.25);
 }
 
+.carry-pl-sub {
+  display: none;
+  font-size: 11px;
+  font-weight: 800;
+  color: #cbd5e1;
+  margin-top: 2px;
+  line-height: 1.1;
+}
+
+.carry-bar.is-fullscreen-bar .carry-pl-sub {
+  display: block;
+}
+
 .carry-bar.is-fullscreen-bar {
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(52px + env(safe-area-inset-bottom, 0px));
   z-index: 10000;
   margin: 0;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
