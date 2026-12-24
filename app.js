@@ -1639,10 +1639,12 @@ function renderHoleModal() {
           <div class="map-top-left-stack">
             <div class="target-yardage-pill" id="target-yardage-pill">Tap map to measure target</div>
             <div class="hole-info-pill" id="hole-info-pill">Hole: ${holeNum} • Par: ${holePar} • Yds: ${ydsList[holeIdx]}</div>
+            <div class="map-sub-controls">
+              <button type="button" class="map-fullscreen-btn ${isNorthUp ? "active-pan" : ""}" id="toggle-map-rotate">${isNorthUp ? '<span class="map-btn-icon">⛳</span> Hole' : '<span class="map-btn-icon">🧭</span> North'}</button>
+              <button type="button" class="map-fullscreen-btn" id="toggle-map-pan">✋ Pan</button>
+            </div>
           </div>
           <div class="map-top-right-controls">
-            <button type="button" class="map-fullscreen-btn ${isNorthUp ? "active-pan" : ""}" id="toggle-map-rotate">${isNorthUp ? "⛳ Hole" : "🧭 North"}</button>
-            <button type="button" class="map-fullscreen-btn" id="toggle-map-pan">✋ Pan</button>
             <button type="button" class="map-fullscreen-btn" id="toggle-map-fullscreen">⛶ Full</button>
           </div>
           <div class="gps-status-pill" id="gps-status-text">Locating GPS...</div>
@@ -1693,7 +1695,9 @@ function renderHoleModal() {
     if (!holeMap || typeof holeMap.setBearing !== "function") return;
     isNorthUp = !isNorthUp;
     holeMap.setBearing(isNorthUp ? 0 : -currentHoleBearing);
-    rotBtn.textContent = isNorthUp ? "⛳ Hole" : "🧭 North";
+    rotBtn.innerHTML = isNorthUp
+      ? '<span class="map-btn-icon">⛳</span> Hole'
+      : '<span class="map-btn-icon">🧭</span> North';
     rotBtn.classList.toggle("active-pan", isNorthUp);
   });
 
