@@ -523,10 +523,10 @@ header {
 }
 .course-summary-row {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 4px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 9px 4px;
   border-bottom: 1px solid #f1f5f9;
   cursor: pointer;
 }
