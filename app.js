@@ -676,11 +676,25 @@ const COURSE_HCPS = {
 };
 
 const SESSIONS = [
-  { id: "sun-f9", day: "sun", nine: "f9", label: "Sunday Front 9 (2v2 Best Ball)", startHole: 1, matchCount: 2, perSide: 2 },
-  { id: "sun-b9", day: "sun", nine: "b9", label: "Sunday Back 9 (2v2 Shamble)", startHole: 10, matchCount: 2, perSide: 2 },
-  { id: "mon-f9", day: "mon", nine: "f9", label: "Monday Front 9 (2v2 Scramble)", startHole: 1, matchCount: 2, perSide: 2 },
-  { id: "mon-b9", day: "mon", nine: "b9", label: "Monday Back 9 (1v1 Singles)", startHole: 10, matchCount: 4, perSide: 1 }
+  { id: "sun-f9", day: "sun", order: 1, format: "2v2 Best Ball", matchCount: 2, perSide: 2 },
+  { id: "sun-b9", day: "sun", order: 2, format: "2v2 Shamble", matchCount: 2, perSide: 2 },
+  { id: "mon-f9", day: "mon", order: 1, format: "2v2 Scramble", matchCount: 2, perSide: 2 },
+  { id: "mon-b9", day: "mon", order: 2, format: "1v1 Singles", matchCount: 4, perSide: 1 }
 ];
+
+function getSessionInfo(session) {
+  const startBack = session.day === "sun" ? Boolean(state && state.sunStartBack) : Boolean(state && state.monStartBack);
+  const isFirstRound = session.order === 1;
+  const playBack = isFirstRound ? startBack : !startBack;
+  const dayLabel = session.day === "sun" ? "Sunday" : "Monday";
+  const nineTitle = playBack ? "Back 9" : "Front 9";
+  return {
+    nine: playBack ? "b9" : "f9",
+    startHole: playBack ? 10 : 1,
+    nineTitle,
+    label: `${dayLabel} ${nineTitle} (${session.format})`
+  };
+}
 
 let currentRoom = localStorage.getItem("golfRoomCode") || "";
 let activeTab = "home";
@@ -838,6 +852,8 @@ function defaultState() {
   return {
     commissionerPin: "",
     showWindAndPlaysLike: true,
+    sunStartBack: false,
+    monStartBack: false,
     teamA: "the Memorial Men",
     teamB: "Team Fungi's",
     sunCourse: "shs-white",
@@ -953,8 +969,9 @@ function startGpsTracking() {
       if (activeModal) {
         if (!targetPos && !targetBackPos && state) {
           const s = SESSIONS.find(x => x.id === activeModal.sessionId);
+          const sInfo = getSessionInfo(s);
           const cKey = s.day === "sun" ? (state.sunCourse || "shs-white") : (state.monCourse || "hh-gold");
-          const g = getGreenPins(cKey.split("-")[0], s.startHole + activeModal.holeIdx);
+          const g = getGreenPins(cKey.split("-")[0], sInfo.startHole + activeModal.holeIdx);
           setDefaultCarryPins(userPos, g);
         }
         updateGpsOverlay();
@@ -1395,6 +1412,15 @@ function renderAll() {
   document.getElementById("total-pts-a").innerHTML = `${totalA}<div class="proj-pts">PROJ: ${projTotalA}</div>`;
   document.getElementById("total-pts-b").innerHTML = `${totalB}<div class="proj-pts">PROJ: ${projTotalB}</div>`;
 
+  SESSIONS.forEach(s => {
+    const btnSpan = document.querySelector(`.tab-btn[data-tab="${s.id}"] span`);
+    if (btnSpan) {
+      const info = getSessionInfo(s);
+      const dayWord = s.day === "sun" ? "Sunday" : "Monday";
+      btnSpan.innerHTML = `${dayWord}<br>${info.nineTitle}`;
+    }
+  });
+
   const homeEl = document.getElementById("home-container");
   const matchesEl = document.getElementById("matches-container");
   const setupEl = document.getElementById("setup-container");
@@ -1627,8 +1653,9 @@ function makeCarryPinIcon(num) {
 function updateGpsOverlay(courseKey, holeNum) {
   if (!activeModal || !state) return;
   const session = SESSIONS.find(s => s.id === activeModal.sessionId);
+  const sInfo = getSessionInfo(session);
   const cKey = courseKey || (session.day === "sun" ? (state.sunCourse || "shs-white") : (state.monCourse || "hh-gold"));
-  const hNum = holeNum || (session.startHole + activeModal.holeIdx);
+  const hNum = holeNum || (sInfo.startHole + activeModal.holeIdx);
   const prefix = cKey.split("-")[0];
   const green = getGreenPins(prefix, hNum);
   const targetPill = document.getElementById("target-yardage-pill");
@@ -1824,22 +1851,22 @@ function renderHoleModal() {
   if (fsCarry && fsCarry.parentElement === document.body) fsCarry.remove();
   const { sessionId, mIdx, holeIdx } = activeModal;
   const session = SESSIONS.find(s => s.id === sessionId);
+  const sInfo = getSessionInfo(session);
   const courseKey = session.day === "sun" ? (state.sunCourse || "shs-white") : (state.monCourse || "hh-gold");
   const course = COURSES[courseKey] || COURSES["shs-white"];
-  const ydsList = session.nine === "f9" ? course.f9Yds : course.b9Yds;
-  const parList = session.nine === "f9" ? course.f9Par : course.b9Par;
+  const ydsList = sInfo.nine === "f9" ? course.f9Yds : course.b9Yds;
+  const parList = sInfo.nine === "f9" ? course.f9Par : course.b9Par;
   const hcpObj = COURSE_HCPS[courseKey.split("-")[0]];
-  const hcpList = hcpObj ? (session.nine === "f9" ? hcpObj.f9 : hcpObj.b9) : null;
+  const hcpList = hcpObj ? (sInfo.nine === "f9" ? hcpObj.f9 : hcpObj.b9) : null;
   const holeHcp = hcpList ? hcpList[holeIdx] : null;
   const holePar = parList[holeIdx];
   const match = state.matches[sessionId][mIdx];
   const scoresA = match.scoresA || Array(9).fill("");
   const scoresB = match.scoresB || Array(9).fill("");
   const res = calcMatch(scoresA, scoresB);
-
   const namesA = escapeHtml(match.aPlayers.map(i => state.playersA[i]).join(" & "));
   const namesB = escapeHtml(match.bPlayers.map(i => state.playersB[i]).join(" & "));
-  const holeNum = session.startHole + holeIdx;
+  const holeNum = sInfo.startHole + holeIdx;
   const hasAnyScore = scoresA[holeIdx] !== "" || scoresB[holeIdx] !== "";
 
   let badgeClass = "status-badge";
@@ -1859,7 +1886,7 @@ function renderHoleModal() {
 
   let pillsHtml = "";
   for (let i = 0; i < 9; i++) {
-    const hNum = session.startHole + i;
+    const hNum = sInfo.startHole + i;
     const outcome = compareHoleScores(scoresA[i], scoresB[i]);
     let resultCls = "";
     if (outcome !== null) {
@@ -1877,7 +1904,7 @@ function renderHoleModal() {
 
   let othersHtml = "";
   if (otherMatches.length > 0) {
-    othersHtml = `<div class="other-matches-box"><div class="other-matches-title">Other Matches (${session.label.split(" (")[0]})</div>`;
+    othersHtml = `<div class="other-matches-box"><div class="other-matches-title">Other Matches (${sInfo.label.split(" (")[0]})</div>`;
   otherMatches.forEach(({ om, idx }) => {
     const oScoresA = om.scoresA || Array(9).fill("");
     const oScoresB = om.scoresB || Array(9).fill("");
@@ -2393,7 +2420,7 @@ function renderHome() {
     html += `
       <div class="card home-session-card">
         <div class="home-session-header">
-          <span class="home-session-title">${session.label}</span>
+          <span class="home-session-title">${getSessionInfo(session).label}</span>
           <span class="home-session-pts">${sessPtsA} – ${sessPtsB}</span>
         </div>
         ${rowsHtml}
@@ -2459,12 +2486,13 @@ function renderHome() {
 
 function renderMatches() {
   const session = SESSIONS.find(s => s.id === activeTab);
+  const sInfo = getSessionInfo(session);
   const courseKey = session.day === "sun" ? (state.sunCourse || "shs-white") : (state.monCourse || "hh-gold");
   const course = COURSES[courseKey] || COURSES["shs-white"];
-  const ydsList = session.nine === "f9" ? course.f9Yds : course.b9Yds;
-  const parList = session.nine === "f9" ? course.f9Par : course.b9Par;
+  const ydsList = sInfo.nine === "f9" ? course.f9Yds : course.b9Yds;
+  const parList = sInfo.nine === "f9" ? course.f9Par : course.b9Par;
   const hcpObj = COURSE_HCPS[courseKey.split("-")[0]];
-  const hcpList = hcpObj ? (session.nine === "f9" ? hcpObj.f9 : hcpObj.b9) : null;
+  const hcpList = hcpObj ? (sInfo.nine === "f9" ? hcpObj.f9 : hcpObj.b9) : null;
   const totalYds = ydsList.reduce((a, b) => a + b, 0);
   const totalPar = parList.reduce((a, b) => a + b, 0);
   const container = document.getElementById("matches-container");
@@ -2503,7 +2531,7 @@ function renderMatches() {
 
     const grid = card.querySelector(`#grid-${session.id}-${mIdx}`);
     for (let h = 0; h < 9; h++) {
-      const holeNum = session.startHole + h;
+      const holeNum = sInfo.startHole + h;
       const outcome = compareHoleScores(scoresA[h], scoresB[h]);
       let winClass = "";
       if (outcome === 1) winClass = " won-a";
@@ -2799,7 +2827,7 @@ function renderSetup() {
   SESSIONS.forEach(s => {
     const card = document.createElement("div");
     card.className = "card";
-    card.innerHTML = "<h3>" + s.label + "</h3>";
+    card.innerHTML = "<h3>" + getSessionInfo(s).label + "</h3>";
 
     state.matches[s.id].forEach((m, mIdx) => {
       const row = document.createElement("div");
