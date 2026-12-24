@@ -16,7 +16,17 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const url = e.request.url;
-  if (url.includes("supabase.co") || url.includes("arcgisonline.com") || url.includes("unpkg.com")) {
+  if (url.includes("supabase.co") || url.includes("arcgisonline.com")) {
+    return;
+  }
+  if (url.includes("unpkg.com")) {
+    e.respondWith(
+      caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+        return res;
+      }))
+    );
     return;
   }
   e.respondWith(
