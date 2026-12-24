@@ -327,6 +327,21 @@ header {
   margin: 0;
 }
 
+.map-fs-hole-nav {
+  display: none;
+}
+.hole-map-wrap.is-fullscreen .map-fs-hole-nav {
+  display: flex;
+  gap: 6px;
+  position: absolute;
+  right: 8px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 500;
+}
+.hole-map-wrap.is-fullscreen .map-fs-hole-nav button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 .hole-map-wrap.is-fullscreen .gps-status-pill {
   bottom: max(14px, env(safe-area-inset-bottom));
 }
