@@ -1702,7 +1702,6 @@ function renderHoleModal() {
             <div class="gps-cell-val" id="gps-front">--</div>
           </div>
           <div>
-          <div>
             <div class="gps-cell-label">CENTER</div>
             <div class="gps-cell-val center-pin" id="gps-center">--</div>
           </div>
