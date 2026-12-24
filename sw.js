@@ -1,4 +1,4 @@
-const CACHE_NAME = "thememorial-v119";
+const CACHE_NAME = "thememorial-v120";
 const ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -17,6 +17,20 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = e.request.url;
   if (url.includes("supabase.co") || url.includes("arcgisonline.com") || url.includes("open-meteo.com")) {
+    return;
+  }
+  if (url.endsWith("/courses.csv") || url.includes("courses.csv")) {
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(e.request))
+    );
     return;
   }
   if (url.includes("unpkg.com") || url.includes("/greens/")) {
