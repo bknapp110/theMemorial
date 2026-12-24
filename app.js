@@ -2313,19 +2313,22 @@ function renderHome() {
     const totalPar = c.f9Par.reduce((a, b) => a + b, 0) + c.b9Par.reduce((a, b) => a + b, 0);
     const [courseName, teeRaw] = c.name.split(" - ");
     const teeLabel = teeRaw ? `${teeRaw} Tees` : "";
-    const subLine = [teeLabel, `${totalYds.toLocaleString()} yds`, `Par ${totalPar}`].filter(Boolean).join(" • ");
+    const hcpLabel = c.hcp ? `HCP ${c.hcp}` : (c.rating && c.slope ? `${c.rating}/${c.slope}` : "");
+    const subLine = [teeLabel, `${totalYds.toLocaleString()} yds`, `Par ${totalPar}`, hcpLabel].filter(Boolean).join(" • ");
     return `
       <div class="course-summary-row" data-jump-tab="${targetTab}">
-        <div class="course-summary-info">
-          <div class="course-summary-left">
-            <span class="day-pill">${dayLabel}</span>
-            <span class="course-summary-name">${escapeHtml(courseName)}</span>
+        <div class="course-summary-top">
+          <div class="course-summary-info">
+            <div class="course-summary-left">
+              <span class="day-pill">${dayLabel}</span>
+              <span class="course-summary-name">${escapeHtml(courseName)}</span>
+            </div>
           </div>
-          <div class="course-summary-meta">${escapeHtml(subLine)}</div>
+          <div class="course-summary-wx" id="${wxSlotId}">
+            <div class="course-wx-main">--°F</div>
+          </div>
         </div>
-        <div class="course-summary-wx" id="${wxSlotId}">
-          <div class="course-wx-main">--°F</div>
-        </div>
+        <div class="course-summary-meta">${escapeHtml(subLine)}</div>
       </div>
     `;
   };
