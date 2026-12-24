@@ -21,6 +21,11 @@
 
       var script = document.createElement("script");
       script.src = base + "leaflet.js";
+      script.onload = function () {
+        var rotScript = document.createElement("script");
+        rotScript.src = "https://" + "unpkg.com" + "/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js";
+        document.head.appendChild(rotScript);
+      };
       document.head.appendChild(script);
     })();
   </script>
@@ -151,7 +156,6 @@
     </nav>
   </div>
 
-  <script src="https://unpkg.com"></script>
   <script src="app.js"></script>
 </body>
 </html>
