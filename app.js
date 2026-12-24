@@ -738,7 +738,7 @@ async function fetchCourseHomeWeather(prefix, slotId) {
 
   try {
     const apiBase = "https://" + "api." + "open-meteo." + "com/v1/forecast";
-    const url = `${apiBase}?latitude=${coords[0]}&longitude=${coords[1]}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&temperature_unit=fahrenheit&wind_speed_unit=mph`;
+    const url = `${apiBase}?latitude=${coords[0]}&longitude=${coords[1]}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&hourly=precipitation_probability&forecast_hours=1&timezone=auto&temperature_unit=fahrenheit&wind_speed_unit=mph`;
     const res = await fetch(url);
     if (!res.ok) return;
     const data = await res.json();
@@ -747,9 +747,13 @@ async function fetchCourseHomeWeather(prefix, slotId) {
       const wind = Math.round(data.current.wind_speed_10m);
       const dir = degToCompass(Math.round(data.current.wind_direction_10m));
       const wmo = wmoCodeToWeather(data.current.weather_code);
+      const pop = (data.hourly && Array.isArray(data.hourly.precipitation_probability) && data.hourly.precipitation_probability[0] !== null)
+        ? Math.round(data.hourly.precipitation_probability[0])
+        : null;
+      const popStr = pop !== null ? `💧 ${pop}% • ` : "";
       const html = `
         <div class="course-wx-main">${wmo.icon} ${temp}°F</div>
-        <div class="course-wx-sub">💨 ${wind} mph ${dir}</div>
+        <div class="course-wx-sub">${popStr}💨 ${wind} mph ${dir}</div>
       `;
       courseWeatherCache[prefix] = { ts: now, html };
       const targetEl = document.getElementById(slotId);
