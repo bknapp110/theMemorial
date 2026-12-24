@@ -2215,11 +2215,30 @@ function initSetupGreenMapper() {
     });
 
     setupMap.on("click", async (e) => {
+      const lat = Number(e.latlng.lat.toFixed(6));
+      const lng = Number(e.latlng.lng.toFixed(6));
+      const coordStr = `${lat}, ${lng}`;
+
+      let coordBox = document.getElementById("setup-coord-readout");
+      if (!coordBox && mapDiv) {
+        coordBox = document.createElement("div");
+        coordBox.id = "setup-coord-readout";
+        coordBox.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:8px; margin:8px 0; padding:8px 10px; background:#0b2518; color:#fff; border-radius:8px; font-size:13px; font-weight:700;";
+        mapDiv.parentNode.insertBefore(coordBox, mapDiv.nextSibling);
+      }
+      if (coordBox) {
+        coordBox.innerHTML = `
+          <span>📍 ${coordStr}</span>
+          <button type="button" id="copy-setup-coord-btn" style="padding:4px 10px; border:none; border-radius:6px; background:#16a34a; color:#fff; font-weight:800; font-size:12px; cursor:pointer;">Copy</button>
+        `;
+        document.getElementById("copy-setup-coord-btn").onclick = () => {
+          navigator.clipboard.writeText(coordStr);
+          document.getElementById("copy-setup-coord-btn").textContent = "Copied ✓";
+        };
+      }
+
       if (!state.greenPins[prefix][hNum]) state.greenPins[prefix][hNum] = {};
-      state.greenPins[prefix][hNum][activePinType] = [
-        Number(e.latlng.lat.toFixed(6)),
-        Number(e.latlng.lng.toFixed(6))
-      ];
+      state.greenPins[prefix][hNum][activePinType] = [ lat, lng ];
       state.greenPins[prefix][hNum].zoom = setupMap.getZoom();
 
       const order = [ "f", "c", "b" ];
