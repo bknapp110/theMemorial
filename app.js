@@ -856,7 +856,7 @@ function openCourseWeatherModal(prefix, courseTitle) {
       </div>
 
       <div class="card" style="margin:0;">
-        <div style="font-size:12px; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:8px;">Next 8 Hours</div>
+        <div style="font-size:12px; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:8px;">Next 24 Hours</div>
         ${hourlyRows}
       </div>
     </div>
@@ -880,7 +880,7 @@ async function fetchCourseHomeWeather(prefix, slotId) {
 
   try {
     const apiBase = "https://" + "api." + "open-meteo." + "com/v1/forecast";
-    const url = `${apiBase}?latitude=${coords[0]}&longitude=${coords[1]}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_hours=8&timezone=auto&temperature_unit=fahrenheit&wind_speed_unit=mph`;
+    const url = `${apiBase}?latitude=${coords[0]}&longitude=${coords[1]}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_hours=24&timezone=auto&temperature_unit=fahrenheit&wind_speed_unit=mph`;
     const res = await fetch(url);
     if (!res.ok) return;
     const data = await res.json();
@@ -897,15 +897,18 @@ async function fetchCourseHomeWeather(prefix, slotId) {
         : 0;
 
       const hours = [];
+      const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const todayDay = new Date().getDay();
       if (data.hourly && Array.isArray(data.hourly.time)) {
-        for (let i = 0; i < Math.min(8, data.hourly.time.length); i++) {
+        for (let i = 0; i < Math.min(24, data.hourly.time.length); i++) {
           const dt = new Date(data.hourly.time[i]);
           const hr = dt.getHours();
           const ampm = hr >= 12 ? "PM" : "AM";
           const hr12 = hr % 12 === 0 ? 12 : hr % 12;
+          const dayPrefix = dt.getDay() !== todayDay ? `${dayNames[dt.getDay()]} ` : "";
           const hWmo = wmoCodeToWeather(data.hourly.weather_code[i]);
           hours.push({
-            time: `${hr12} ${ampm}`,
+            time: `${dayPrefix}${hr12}${ampm}`,
             icon: hWmo.icon,
             temp: Math.round(data.hourly.temperature_2m[i]),
             pop: Math.round(data.hourly.precipitation_probability[i] ?? 0),
