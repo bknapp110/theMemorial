@@ -1,4 +1,4 @@
-const CACHE_NAME = "thememorial-v105";
+const CACHE_NAME = "thememorial-v106";
 const ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -16,7 +16,7 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const url = e.request.url;
-  if (url.includes("supabase.co") || url.includes("arcgisonline.com")) {
+  if (url.includes("supabase.co") || url.includes("arcgisonline.com") || url.includes("open-meteo.com")) {
     return;
   }
   if (url.includes("unpkg.com")) {
