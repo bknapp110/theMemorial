@@ -1216,6 +1216,17 @@ function fitHoleMapBounds(green, refGreen, origin) {
   }
 }
 
+function calcBearing(lat1, lon1, lat2, lon2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const toDeg = (rad) => (rad * 180) / Math.PI;
+  const dLon = toRad(lon2 - lon1);
+  const y = Math.sin(dLon) * Math.cos(toRad(lat2));
+  const x =
+    Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+    Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLon);
+  return (toDeg(Math.atan2(y, x)) + 360) % 360;
+}
+
 function initHoleSatelliteMap(courseKey, holeNum, holePar) {
   if (typeof L === "undefined") return;
   startGpsTracking();
@@ -1249,9 +1260,17 @@ function initHoleSatelliteMap(courseKey, holeNum, holePar) {
 
   setDefaultCarryPins(startOrigin, green);
 
+  const holeBearing = (green && green.t && refGreen)
+    ? calcBearing(green.t[0], green.t[1], refGreen[0], refGreen[1])
+    : 0;
+
   holeMap = L.map("hole-satellite-map", {
     center: focus,
     zoom: startZoom,
+    bearing: -holeBearing,
+    rotate: true,
+    touchRotate: false,
+    rotateControl: false,
     zoomControl: false,
     attributionControl: false,
     dragging: !L.Browser.touch,
