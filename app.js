@@ -706,6 +706,7 @@ let gpsWatchId = null;
 let holeMap = null;
 let currentHoleBearing = 0;
 let isNorthUp = false;
+let isMapFullscreen = false;
 let playerMarker = null;
 let targetMarker = null;
 let targetLine = null;
@@ -1180,6 +1181,7 @@ function openHoleModal(sessionId, mIdx, holeIdx = null) {
 
 function closeHoleModal() {
   activeModal = null;
+  isMapFullscreen = false;
   targetPos = null;
   targetBackPos = null;
   stopGpsTracking();
@@ -1665,6 +1667,10 @@ function renderHoleModal() {
           <div class="map-top-right-controls">
             <button type="button" class="map-fullscreen-btn" id="toggle-map-fullscreen">⛶ Full</button>
           </div>
+          <div class="map-fs-hole-nav">
+            <button type="button" class="map-fullscreen-btn" id="fs-prev-hole-btn" ${holeIdx === 0 ? "disabled" : ""}>← Prev</button>
+            <button type="button" class="map-fullscreen-btn" id="fs-next-hole-btn" ${holeIdx === 8 ? "disabled" : ""}>Next →</button>
+          </div>
           <div class="gps-status-pill" id="gps-status-text">Locating GPS...</div>
         </div>
 
@@ -1768,12 +1774,12 @@ function renderHoleModal() {
     clearCarryPins();
   });
 
-  fsBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const isFs = mapWrapEl.classList.toggle("is-fullscreen");
-    fsBtn.textContent = isFs ? "✕ Exit" : "⛶ Full";
-    carryBarEl.classList.toggle("is-fullscreen-bar", isFs);
-    if (isFs) {
+  const applyFullscreenLayout = (enable) => {
+    isMapFullscreen = enable;
+    mapWrapEl.classList.toggle("is-fullscreen", enable);
+    fsBtn.textContent = enable ? "✕ Exit" : "⛶ Full";
+    carryBarEl.classList.toggle("is-fullscreen-bar", enable);
+    if (enable) {
       document.body.appendChild(mapWrapEl);
       document.body.appendChild(carryBarEl);
     } else {
@@ -1798,6 +1804,27 @@ function renderHoleModal() {
         }
         fitHoleMapBounds(g, rg, orig);
       }, 50);
+    }
+  };
+
+  fsBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    applyFullscreenLayout(!isMapFullscreen);
+  });
+
+  overlay.querySelector("#fs-prev-hole-btn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (activeModal.holeIdx > 0) {
+      activeModal.holeIdx--;
+      renderHoleModal();
+    }
+  });
+
+  overlay.querySelector("#fs-next-hole-btn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (activeModal.holeIdx < 8) {
+      activeModal.holeIdx++;
+      renderHoleModal();
     }
   });
 
@@ -1885,6 +1912,9 @@ function renderHoleModal() {
   });
 
     initHoleSatelliteMap(courseKey, holeNum, holePar);
+    if (isMapFullscreen) {
+      applyFullscreenLayout(true);
+    }
 }
 function renderHome() {
   const container = document.getElementById("home-container");
