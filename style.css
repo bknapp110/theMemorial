@@ -116,15 +116,15 @@ header {
 .status-a { background: #fee2e2; color: var(--team-a); }
 .status-b { background: #dbeafe; color: var(--team-b); }
 
-.holes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.hole-box { border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; background: #f8fafc; }
-.hole-num { font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 6px; }
-.grid-teams-split { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.grid-team-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.grid-stepper-wrap { display: flex; align-items: stretch; gap: 2px; }
+.holes-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.hole-box { border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; background: #f8fafc; }
+.hole-num { font-size: 13px; font-weight: 800; color: #475569; margin-bottom: 8px; }
+.grid-teams-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-team-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.grid-stepper-wrap { display: flex; align-items: stretch; gap: 4px; }
 .grid-step-btn {
-  width: 22px; flex-shrink: 0; border-radius: 6px; border: 1px solid var(--border);
-  background: #fff; font-size: 15px; font-weight: 800; color: #0f172a;
+  width: 38px; flex-shrink: 0; border-radius: 9px; border: 2px solid var(--border);
+  background: #fff; font-size: 20px; font-weight: 800; color: #0f172a;
   cursor: pointer; touch-action: manipulation; padding: 0;
   display: flex; align-items: center; justify-content: center;
 }
@@ -132,15 +132,15 @@ header {
 .grid-step-btn.step-a { border-color: #fca5a5; color: var(--team-a); background: #fff5f5; }
 .grid-step-btn.step-b { border-color: #93c5fd; color: var(--team-b); background: #f0f7ff; }
 .grid-stepper-wrap input {
-  flex: 1; min-width: 0; height: 32px; padding: 0; text-align: center;
-  font-weight: 800; margin: 0; font-size: 14px; border-radius: 6px;
-  border: 1px solid var(--border);
+  flex: 1; min-width: 0; height: 48px; padding: 0; text-align: center;
+  font-weight: 800; margin: 0; font-size: 20px; border-radius: 9px;
+  border: 2px solid var(--border);
 }
 .grid-stepper-wrap input.inp-a { border-color: #fca5a5; color: var(--team-a); background: #fef2f2; }
 .grid-stepper-wrap input.inp-b { border-color: #93c5fd; color: var(--team-b); background: #eff6ff; }
 .grid-concede-btn {
-  width: 100%; padding: 4px 2px; border-radius: 6px; border: 1px solid var(--border);
-  background: #f1f5f9; font-size: 10px; font-weight: 800; color: #475569;
+  width: 100%; padding: 7px 6px; border-radius: 8px; border: 1px solid var(--border);
+  background: #f1f5f9; font-size: 12px; font-weight: 800; color: #475569;
   cursor: pointer; touch-action: manipulation;
 }
 .grid-concede-btn:active { background: #e2e8f0; transform: scale(0.96); }
