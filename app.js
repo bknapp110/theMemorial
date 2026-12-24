@@ -1213,7 +1213,7 @@ function fitHoleMapBounds(green, refGreen) {
     const midLat = (green.t[0] + refGreen[0]) / 2;
     const midLng = (green.t[1] + refGreen[1]) / 2;
     const holeYards = calcYards(green.t[0], green.t[1], refGreen[0], refGreen[1]);
-    const totalMeters = (holeYards + 200) * 0.9144;
+    const totalMeters = (holeYards + 250) * 0.9144;
     const containerHeight = holeMap.getSize().y || 260;
     const metersPerPixelNeeded = totalMeters / containerHeight;
     const latRad = midLat * (Math.PI / 180);
