@@ -2813,6 +2813,10 @@ function initSetupGreenMapper() {
 function renderSetup() {
   populateCourseAndTee("sun-course-select", "sun-tee-select", state.sunCourse || "shs-white");
   populateCourseAndTee("mon-course-select", "mon-tee-select", state.monCourse || "hh-gold");
+  const sunOrdEl = document.getElementById("sun-order-select");
+  if (sunOrdEl) sunOrdEl.value = state.sunStartBack ? "back" : "front";
+  const monOrdEl = document.getElementById("mon-order-select");
+  if (monOrdEl) monOrdEl.value = state.monStartBack ? "back" : "front";
 
   document.getElementById("teamA-name").value = state.teamA;
   document.getElementById("teamB-name").value = state.teamB;
@@ -2954,6 +2958,10 @@ document.getElementById("save-setup-btn").addEventListener("click", async () => 
 
   state.sunCourse = document.getElementById("sun-tee-select").value;
   state.monCourse = document.getElementById("mon-tee-select").value;
+  const sunOrdSave = document.getElementById("sun-order-select");
+  if (sunOrdSave) state.sunStartBack = sunOrdSave.value === "back";
+  const monOrdSave = document.getElementById("mon-order-select");
+  if (monOrdSave) state.monStartBack = monOrdSave.value === "back";
   state.teamA = document.getElementById("teamA-name").value || "the Memorial Men";
   state.teamB = document.getElementById("teamB-name").value || "Team Fungi's";
   state.playersA = [ 0, 1, 2, 3 ].map(i => document.getElementById("pA" + i).value || "Player A" + (i + 1));
