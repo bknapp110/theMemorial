@@ -689,6 +689,8 @@ function updateSyncBadge(status, label) {
 let userPos = null;
 let gpsWatchId = null;
 let holeMap = null;
+let currentHoleBearing = 0;
+let isNorthUp = false;
 let playerMarker = null;
 let targetMarker = null;
 let targetLine = null;
@@ -1260,14 +1262,14 @@ function initHoleSatelliteMap(courseKey, holeNum, holePar) {
 
   setDefaultCarryPins(startOrigin, green);
 
-  const holeBearing = (green && green.t && refGreen)
+  currentHoleBearing = (green && green.t && refGreen)
     ? calcBearing(green.t[0], green.t[1], refGreen[0], refGreen[1])
     : 0;
 
   holeMap = L.map("hole-satellite-map", {
     center: focus,
     zoom: startZoom,
-    bearing: -holeBearing,
+    bearing: isNorthUp ? 0 : -currentHoleBearing,
     rotate: true,
     touchRotate: false,
     rotateControl: false,
@@ -1639,6 +1641,7 @@ function renderHoleModal() {
             <div class="hole-info-pill" id="hole-info-pill">Hole: ${holeNum} • Par: ${holePar} • Yds: ${ydsList[holeIdx]}</div>
           </div>
           <div class="map-top-right-controls">
+            <button type="button" class="map-fullscreen-btn ${isNorthUp ? "active-pan" : ""}" id="toggle-map-rotate">${isNorthUp ? "⛳ Hole" : "🧭 North"}</button>
             <button type="button" class="map-fullscreen-btn" id="toggle-map-pan">✋ Pan</button>
             <button type="button" class="map-fullscreen-btn" id="toggle-map-fullscreen">⛶ Full</button>
           </div>
@@ -1681,8 +1684,18 @@ function renderHoleModal() {
   overlay.querySelector("#close-hole-modal").addEventListener("click", closeHoleModal);
 
   const mapWrapEl = overlay.querySelector("#hole-map-wrap");
+  const rotBtn = overlay.querySelector("#toggle-map-rotate");
   const panBtn = overlay.querySelector("#toggle-map-pan");
   const fsBtn = overlay.querySelector("#toggle-map-fullscreen");
+
+  rotBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!holeMap || typeof holeMap.setBearing !== "function") return;
+    isNorthUp = !isNorthUp;
+    holeMap.setBearing(isNorthUp ? 0 : -currentHoleBearing);
+    rotBtn.textContent = isNorthUp ? "⛳ Hole" : "🧭 North";
+    rotBtn.classList.toggle("active-pan", isNorthUp);
+  });
 
   panBtn.addEventListener("click", (e) => {
     e.stopPropagation();
