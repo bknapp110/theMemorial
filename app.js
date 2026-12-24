@@ -2063,9 +2063,10 @@ function renderMatches() {
   const course = COURSES[courseKey] || COURSES["shs-white"];
   const ydsList = session.nine === "f9" ? course.f9Yds : course.b9Yds;
   const parList = session.nine === "f9" ? course.f9Par : course.b9Par;
+  const hcpObj = COURSE_HCPS[courseKey.split("-")[0]];
+  const hcpList = hcpObj ? (session.nine === "f9" ? hcpObj.f9 : hcpObj.b9) : null;
   const totalYds = ydsList.reduce((a, b) => a + b, 0);
   const totalPar = parList.reduce((a, b) => a + b, 0);
-
   const container = document.getElementById("matches-container");
   container.innerHTML = `<div class="course-banner">${course.name} • ${totalYds.toLocaleString()} yds • Par ${totalPar}</div>`;
 
@@ -2112,8 +2113,9 @@ function renderMatches() {
       const box = document.createElement("div");
       box.className = "hole-box" + winClass;
       box.style.cursor = "pointer";
+      const hcpText = hcpList ? ` • HCP ${hcpList[h]}` : "";
       box.innerHTML = `
-        <div class="hole-num">H${holeNum} • P${parList[h]} • ${ydsList[h]}y</div>
+        <div class="hole-num">H${holeNum} • P${parList[h]} • ${ydsList[h]}y${hcpText}</div>
         <div class="score-inputs">
           <input type="text" inputmode="numeric" class="inp-a" placeholder="-" value="${scoresA[h] ?? ""}" data-side="scoresA" data-hole="${h}" />
           <input type="text" inputmode="numeric" class="inp-b" placeholder="-" value="${scoresB[h] ?? ""}" data-side="scoresB" data-hole="${h}" />
