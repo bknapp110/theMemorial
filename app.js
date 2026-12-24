@@ -1559,50 +1559,57 @@ function updateGpsOverlay(courseKey, holeNum) {
   const fEl = document.getElementById("gps-front");
   const cEl = document.getElementById("gps-center");
   const bEl = document.getElementById("gps-back");
-  const plEl = document.getElementById("gps-plays-like");
   if (activeOrigin && green && fEl && cEl && bEl) {
     fEl.textContent = green.f ? calcYards(activeOrigin.lat, activeOrigin.lng, green.f[0], green.f[1]) + "y" : "--";
-    const cYds = green.c ? calcYards(activeOrigin.lat, activeOrigin.lng, green.c[0], green.c[1]) : null;
-    cEl.textContent = cYds !== null ? cYds + "y" : "--";
+    cEl.textContent = green.c ? calcYards(activeOrigin.lat, activeOrigin.lng, green.c[0], green.c[1]) + "y" : "--";
     bEl.textContent = green.b ? calcYards(activeOrigin.lat, activeOrigin.lng, green.b[0], green.b[1]) + "y" : "--";
-
-    if (plEl && cYds !== null && green.c) {
-      const shotBearing = calcBearing(activeOrigin.lat, activeOrigin.lng, green.c[0], green.c[1]);
-      const pl = calcPlaysLikeYards(cYds, shotBearing);
-      if (pl && pl.delta !== 0) {
-        const sign = pl.delta > 0 ? "+" : "";
-        plEl.textContent = `Plays ${pl.playsLike}y (${sign}${pl.delta})`;
-      } else if (pl) {
-        plEl.textContent = `Plays ${pl.playsLike}y`;
-      } else {
-        plEl.textContent = "";
-      }
-    }
   }
 
   const carryBar = document.getElementById("carry-bar");
   const c1El = document.getElementById("gps-carry-1");
+  const c1PlEl = document.getElementById("gps-carry-1-pl");
   const c2El = document.getElementById("gps-carry-2");
   const s2El = document.getElementById("gps-shot-2");
+  const s2PlEl = document.getElementById("gps-shot-2-pl");
+
+  const formatPlSub = (rawYds, bearing) => {
+    const pl = calcPlaysLikeYards(rawYds, bearing);
+    if (!pl) return "";
+    if (pl.delta === 0) return `Plays ${pl.playsLike}y`;
+    const sign = pl.delta > 0 ? "+" : "";
+    return `Plays ${pl.playsLike}y (${sign}${pl.delta})`;
+  };
+
   if (carryBar && c1El && c2El && s2El) {
     if (targetPos && activeOrigin) {
       carryBar.classList.remove("hidden");
       const c1Yds = calcYards(activeOrigin.lat, activeOrigin.lng, targetPos.lat, targetPos.lng);
       c1El.textContent = c1Yds + "y";
+      if (c1PlEl) {
+        const b1 = calcBearing(activeOrigin.lat, activeOrigin.lng, targetPos.lat, targetPos.lng);
+        c1PlEl.textContent = formatPlSub(c1Yds, b1);
+      }
       if (targetBackPos) {
         const c2Yds = calcYards(activeOrigin.lat, activeOrigin.lng, targetBackPos.lat, targetBackPos.lng);
         const shot2Yds = calcYards(targetPos.lat, targetPos.lng, targetBackPos.lat, targetBackPos.lng);
         c2El.textContent = c2Yds + "y";
         s2El.textContent = shot2Yds + "y";
+        if (s2PlEl) {
+          const b2 = calcBearing(targetPos.lat, targetPos.lng, targetBackPos.lat, targetBackPos.lng);
+          s2PlEl.textContent = formatPlSub(shot2Yds, b2);
+        }
       } else {
         c2El.textContent = "--";
         s2El.textContent = "--";
+        if (s2PlEl) s2PlEl.textContent = "";
       }
     } else {
       carryBar.classList.add("hidden");
       c1El.textContent = "--";
       c2El.textContent = "--";
       s2El.textContent = "--";
+      if (c1PlEl) c1PlEl.textContent = "";
+      if (s2PlEl) s2PlEl.textContent = "";
     }
   }
 }
@@ -1717,9 +1724,9 @@ function renderHoleModal() {
             <div class="gps-cell-val" id="gps-front">--</div>
           </div>
           <div>
+          <div>
             <div class="gps-cell-label">CENTER</div>
             <div class="gps-cell-val center-pin" id="gps-center">--</div>
-            <div class="gps-plays-like" id="gps-plays-like"></div>
           </div>
           <div>
             <div class="gps-cell-label">BACK</div>
@@ -1731,6 +1738,7 @@ function renderHoleModal() {
           <div>
             <div class="gps-cell-label">CARRY 1</div>
             <div class="gps-cell-val carry-val-1" id="gps-carry-1">--</div>
+            <div class="carry-pl-sub" id="gps-carry-1-pl"></div>
           </div>
           <div>
             <div class="gps-cell-label">CARRY 2</div>
@@ -1739,6 +1747,7 @@ function renderHoleModal() {
           <div>
             <div class="gps-cell-label">SHOT 2</div>
             <div class="gps-cell-val carry-val-3" id="gps-shot-2">--</div>
+            <div class="carry-pl-sub" id="gps-shot-2-pl"></div>
           </div>
           <button type="button" class="clear-carries-btn" id="clear-carries-btn">✕ Clear</button>
         </div>
