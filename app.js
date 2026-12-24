@@ -711,6 +711,53 @@ let playerMarker = null;
 let liveWind = null;
 let lastWindFetch = 0;
 
+const courseWeatherCache = {};
+
+function wmoCodeToWeather(code) {
+  if (code === 0) return { icon: "☀️", label: "Clear" };
+  if (code <= 3) return { icon: "⛅", label: "Partly Cloudy" };
+  if (code <= 48) return { icon: "🌫️", label: "Fog" };
+  if (code <= 67) return { icon: "🌧️", label: "Rain" };
+  if (code <= 77) return { icon: "❄️", label: "Snow" };
+  if (code <= 82) return { icon: "🌦️", label: "Showers" };
+  if (code <= 86) return { icon: "🌨️", label: "Snow Showers" };
+  return { icon: "⛈️", label: "Storms" };
+}
+
+async function fetchCourseHomeWeather(prefix, slotId) {
+  const el = document.getElementById(slotId);
+  const coords = COURSE_CENTERS[prefix];
+  if (!el || !coords) return;
+
+  const now = Date.now();
+  const cached = courseWeatherCache[prefix];
+  if (cached && now - cached.ts < 300000) {
+    el.innerHTML = cached.html;
+    return;
+  }
+
+  try {
+    const apiBase = "https://" + "api." + "open-meteo." + "com/v1/forecast";
+    const url = `${apiBase}?latitude=${coords[0]}&longitude=${coords[1]}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&temperature_unit=fahrenheit&wind_speed_unit=mph`;
+    const res = await fetch(url);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.current) {
+      const temp = Math.round(data.current.temperature_2m);
+      const wind = Math.round(data.current.wind_speed_10m);
+      const dir = degToCompass(Math.round(data.current.wind_direction_10m));
+      const wmo = wmoCodeToWeather(data.current.weather_code);
+      const html = `
+        <div class="course-wx-main">${wmo.icon} ${temp}°F</div>
+        <div class="course-wx-sub">💨 ${wind} mph ${dir}</div>
+      `;
+      courseWeatherCache[prefix] = { ts: now, html };
+      const targetEl = document.getElementById(slotId);
+      if (targetEl) targetEl.innerHTML = html;
+    }
+  } catch (e) {}
+}
+
 function degToCompass(deg) {
   const dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
   return dirs[Math.round(((deg % 360) / 22.5)) % 16];
@@ -2027,7 +2074,7 @@ function renderHome() {
   const statsA = state.playersA.map(name => ({ name, w: 0, l: 0, t: 0, pts: 0 }));
   const statsB = state.playersB.map(name => ({ name, w: 0, l: 0, t: 0, pts: 0 }));
 
-  const formatCourseRow = (dayLabel, courseKey, targetTab) => {
+  const formatCourseRow = (dayLabel, courseKey, targetTab, wxSlotId) => {
     const c = COURSES[courseKey] || COURSES["shs-white"];
     const totalYds = c.f9Yds.reduce((a, b) => a + b, 0) + c.b9Yds.reduce((a, b) => a + b, 0);
     const totalPar = c.f9Par.reduce((a, b) => a + b, 0) + c.b9Par.reduce((a, b) => a + b, 0);
@@ -2036,11 +2083,16 @@ function renderHome() {
     const subLine = [teeLabel, `${totalYds.toLocaleString()} yds`, `Par ${totalPar}`].filter(Boolean).join(" • ");
     return `
       <div class="course-summary-row" data-jump-tab="${targetTab}">
-        <div class="course-summary-left">
-          <span class="day-pill">${dayLabel}</span>
-          <span class="course-summary-name">${escapeHtml(courseName)}</span>
+        <div class="course-summary-info">
+          <div class="course-summary-left">
+            <span class="day-pill">${dayLabel}</span>
+            <span class="course-summary-name">${escapeHtml(courseName)}</span>
+          </div>
+          <div class="course-summary-meta">${escapeHtml(subLine)}</div>
         </div>
-        <div class="course-summary-meta">${escapeHtml(subLine)}</div>
+        <div class="course-summary-wx" id="${wxSlotId}">
+          <div class="course-wx-main">--°F</div>
+        </div>
       </div>
     `;
   };
@@ -2064,14 +2116,17 @@ function renderHome() {
     clinchBannerHtml = `<div class="cup-clinch-banner clinch-b"><div class="cup-clinch-title">🏆 ${escapeHtml(state.teamB)} Win the Cup!</div><div class="cup-clinch-sub">Clinched ${officialB} – ${officialA} (First to ${winTarget} pts)</div></div>`;
   }
 
+  const sunCourseKey = state.sunCourse || "shs-white";
+  const monCourseKey = state.monCourse || "hh-gold";
+
   let html = `
     ${clinchBannerHtml}
     <div class="card home-session-card">
       <div class="home-session-header">
         <span class="home-session-title">Tournament Schedule & Courses</span>
       </div>
-      ${formatCourseRow("Sunday", state.sunCourse || "shs-white", "sun-f9")}
-      ${formatCourseRow("Monday", state.monCourse || "hh-gold", "mon-f9")}
+      ${formatCourseRow("Sunday", sunCourseKey, "sun-f9", "home-sun-wx")}
+      ${formatCourseRow("Monday", monCourseKey, "mon-f9", "home-mon-wx")}
     </div>
   `;
 
@@ -2191,6 +2246,9 @@ function renderHome() {
       renderAll();
     });
   });
+
+  fetchCourseHomeWeather(sunCourseKey.split("-")[0], "home-sun-wx");
+  fetchCourseHomeWeather(monCourseKey.split("-")[0], "home-mon-wx");
 }
 
 function renderMatches() {
