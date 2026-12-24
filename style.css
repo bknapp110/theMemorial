@@ -573,12 +573,45 @@ header {
 }
 .course-summary-row {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
   padding: 9px 4px;
   border-bottom: 1px solid #f1f5f9;
   cursor: pointer;
+}
+
+.course-summary-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.course-summary-wx {
+  text-align: right;
+  flex-shrink: 0;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 5px 9px;
+}
+
+.course-wx-main {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.course-wx-sub {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  margin-top: 2px;
+  white-space: nowrap;
 }
 
 .course-summary-row:last-child {
