@@ -795,6 +795,77 @@ function wmoCodeToWeather(code) {
   return { icon: "⛈️", label: "Storms" };
 }
 
+function openCourseWeatherModal(prefix, courseTitle) {
+  const cached = courseWeatherCache[prefix];
+  const existing = document.getElementById("wx-detail-overlay");
+  if (existing) existing.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "wx-detail-overlay";
+  overlay.className = "modal-overlay";
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) overlay.remove();
+  });
+
+  if (!cached || !cached.detail) {
+    overlay.innerHTML = `
+      <div class="modal-sheet">
+        <div class="modal-top">
+          <strong>⛅ ${escapeHtml(courseTitle)} Weather</strong>
+          <button type="button" class="modal-close" id="close-wx-modal">Done</button>
+        </div>
+        <p style="text-align:center; color:#64748b; padding:20px 0;">Weather data is still loading. Try tapping again in a moment.</p>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    overlay.querySelector("#close-wx-modal").onclick = () => overlay.remove();
+    return;
+  }
+
+  const d = cached.detail;
+  const hourlyRows = d.hours.map(h => `
+    <div class="wx-hour-row">
+      <span class="wx-hour-time">${h.time}</span>
+      <span class="wx-hour-icon">${h.icon} ${h.temp}°F</span>
+      <span class="wx-hour-pop">💧 ${h.pop}%</span>
+      <span class="wx-hour-wind">💨 ${h.wind}m (G${h.gust}) ${h.dir}</span>
+    </div>
+  `).join("");
+
+  overlay.innerHTML = `
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <div>
+          <div style="font-size:16px; font-weight:800; color:var(--green);">${escapeHtml(courseTitle)}</div>
+          <div style="font-size:12px; color:#64748b; font-weight:600;">Live On-Course Forecast</div>
+        </div>
+        <button type="button" class="modal-close" id="close-wx-modal">Done</button>
+      </div>
+
+      <div class="wx-current-card">
+        <div class="wx-current-top">
+          <div class="wx-current-temp">${d.icon} ${d.temp}°F</div>
+          <div class="wx-current-desc">${d.label} • Feels like ${d.feelsLike}°F</div>
+        </div>
+        <div class="wx-current-grid">
+          <div><div class="wx-stat-lbl">WIND</div><div class="wx-stat-val">${d.wind} mph ${d.dir}</div></div>
+          <div><div class="wx-stat-lbl">GUSTS</div><div class="wx-stat-val">${d.gust} mph</div></div>
+          <div><div class="wx-stat-lbl">RAIN CHANCE</div><div class="wx-stat-val">${d.pop}%</div></div>
+          <div><div class="wx-stat-lbl">HUMIDITY</div><div class="wx-stat-val">${d.humidity}%</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin:0;">
+        <div style="font-size:12px; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:8px;">Next 8 Hours</div>
+        ${hourlyRows}
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  overlay.querySelector("#close-wx-modal").onclick = () => overlay.remove();
+}
+
 async function fetchCourseHomeWeather(prefix, slotId) {
   const el = document.getElementById(slotId);
   const coords = COURSE_CENTERS[prefix];
@@ -809,24 +880,51 @@ async function fetchCourseHomeWeather(prefix, slotId) {
 
   try {
     const apiBase = "https://" + "api." + "open-meteo." + "com/v1/forecast";
-    const url = `${apiBase}?latitude=${coords[0]}&longitude=${coords[1]}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&hourly=precipitation_probability&forecast_hours=1&timezone=auto&temperature_unit=fahrenheit&wind_speed_unit=mph`;
+    const url = `${apiBase}?latitude=${coords[0]}&longitude=${coords[1]}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_hours=8&timezone=auto&temperature_unit=fahrenheit&wind_speed_unit=mph`;
     const res = await fetch(url);
     if (!res.ok) return;
     const data = await res.json();
     if (data && data.current) {
       const temp = Math.round(data.current.temperature_2m);
+      const feelsLike = Math.round(data.current.apparent_temperature);
+      const humidity = Math.round(data.current.relative_humidity_2m);
       const wind = Math.round(data.current.wind_speed_10m);
+      const gust = Math.round(data.current.wind_gusts_10m);
       const dir = degToCompass(Math.round(data.current.wind_direction_10m));
       const wmo = wmoCodeToWeather(data.current.weather_code);
       const pop = (data.hourly && Array.isArray(data.hourly.precipitation_probability) && data.hourly.precipitation_probability[0] !== null)
         ? Math.round(data.hourly.precipitation_probability[0])
-        : null;
-      const popStr = pop !== null ? `💧 ${pop}% • ` : "";
+        : 0;
+
+      const hours = [];
+      if (data.hourly && Array.isArray(data.hourly.time)) {
+        for (let i = 0; i < Math.min(8, data.hourly.time.length); i++) {
+          const dt = new Date(data.hourly.time[i]);
+          const hr = dt.getHours();
+          const ampm = hr >= 12 ? "PM" : "AM";
+          const hr12 = hr % 12 === 0 ? 12 : hr % 12;
+          const hWmo = wmoCodeToWeather(data.hourly.weather_code[i]);
+          hours.push({
+            time: `${hr12} ${ampm}`,
+            icon: hWmo.icon,
+            temp: Math.round(data.hourly.temperature_2m[i]),
+            pop: Math.round(data.hourly.precipitation_probability[i] ?? 0),
+            wind: Math.round(data.hourly.wind_speed_10m[i]),
+            gust: Math.round(data.hourly.wind_gusts_10m[i]),
+            dir: degToCompass(Math.round(data.hourly.wind_direction_10m[i]))
+          });
+        }
+      }
+
       const html = `
         <div class="course-wx-main">${wmo.icon} ${temp}°F</div>
-        <div class="course-wx-sub">${popStr}💨 ${wind} mph ${dir}</div>
+        <div class="course-wx-sub">💧 ${pop}% • 💨 ${wind} mph ${dir}</div>
       `;
-      courseWeatherCache[prefix] = { ts: now, html };
+      courseWeatherCache[prefix] = {
+        ts: now,
+        html,
+        detail: { temp, feelsLike, humidity, wind, gust, dir, pop, icon: wmo.icon, label: wmo.label, hours }
+      };
       const targetEl = document.getElementById(slotId);
       if (targetEl) targetEl.innerHTML = html;
     }
@@ -2541,8 +2639,28 @@ function renderHome() {
     });
   });
 
-  fetchCourseHomeWeather(sunCourseKey.split("-")[0], "home-sun-wx");
-  fetchCourseHomeWeather(monCourseKey.split("-")[0], "home-mon-wx");
+  const sunPrefix = sunCourseKey.split("-")[0];
+  const monPrefix = monCourseKey.split("-")[0];
+  const sunTitle = (COURSES[sunCourseKey] || COURSES["shs-white"]).name.split(" - ")[0];
+  const monTitle = (COURSES[monCourseKey] || COURSES["hh-gold"]).name.split(" - ")[0];
+
+  const sunWxEl = document.getElementById("home-sun-wx");
+  if (sunWxEl) {
+    sunWxEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openCourseWeatherModal(sunPrefix, sunTitle);
+    });
+  }
+  const monWxEl = document.getElementById("home-mon-wx");
+  if (monWxEl) {
+    monWxEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openCourseWeatherModal(monPrefix, monTitle);
+    });
+  }
+
+  fetchCourseHomeWeather(sunPrefix, "home-sun-wx");
+  fetchCourseHomeWeather(monPrefix, "home-mon-wx");
 }
 
 function renderMatches() {
