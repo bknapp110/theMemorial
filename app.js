@@ -777,9 +777,18 @@ function calcPlaysLikeYards(rawYds, shotBearing) {
   return { playsLike: rawYds + delta, delta };
 }
 
+function isWindEnabled() {
+  return !state || state.showWindAndPlaysLike !== false;
+}
+
 function updateWindBadge() {
   const pill = document.getElementById("wind-info-pill");
   if (!pill) return;
+  if (!isWindEnabled()) {
+    pill.style.display = "none";
+    return;
+  }
+  pill.style.display = "inline-flex";
   if (!liveWind) {
     pill.textContent = "💨 Wind: --";
     return;
@@ -828,6 +837,7 @@ function defaultState() {
   const blank = () => Array(9).fill("");
   return {
     commissionerPin: "",
+    showWindAndPlaysLike: true,
     teamA: "the Memorial Men",
     teamB: "Team Fungi's",
     sunCourse: "shs-white",
@@ -1624,6 +1634,7 @@ function updateGpsOverlay(courseKey, holeNum) {
   const s2PlEl = document.getElementById("gps-shot-2-pl");
 
   const getPlaysLikeParen = (rawYds, bearing) => {
+    if (!isWindEnabled()) return "";
     const pl = calcPlaysLikeYards(rawYds, bearing);
     return pl ? `(Plays Like ${pl.playsLike}y)` : "";
   };
@@ -2064,11 +2075,13 @@ function renderHoleModal() {
     if (isMapFullscreen) {
       applyFullscreenLayout(true);
     }
-    const windGreen = getGreenPins(courseKey.split("-")[0], holeNum);
-    const windCoord = (windGreen && (windGreen.c || windGreen.f || windGreen.b)) || COURSE_CENTERS[courseKey.split("-")[0]];
-    if (windCoord) {
-      updateWindBadge();
-      fetchGreenWind(windCoord[0], windCoord[1]);
+    updateWindBadge();
+    if (isWindEnabled()) {
+      const windGreen = getGreenPins(courseKey.split("-")[0], holeNum);
+      const windCoord = (windGreen && (windGreen.c || windGreen.f || windGreen.b)) || COURSE_CENTERS[courseKey.split("-")[0]];
+      if (windCoord) {
+        fetchGreenWind(windCoord[0], windCoord[1]);
+      }
     }
 }
 function renderHome() {
@@ -2634,6 +2647,26 @@ function renderSetup() {
   });
 
   const saveBtn = document.getElementById("save-setup-btn");
+  if (saveBtn && !document.getElementById("wind-toggle-card")) {
+    const windCard = document.createElement("div");
+    windCard.id = "wind-toggle-card";
+    windCard.className = "card";
+    windCard.innerHTML = `
+      <label style="display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; margin:0;">
+        <div>
+          <div style="font-size:15px; font-weight:800; color:#0f172a;">💨 Live Wind & Plays Like</div>
+          <div style="font-size:12px; color:#64748b; margin-top:2px;">Show live wind speed/direction on the hole map and Plays Like yardages in fullscreen.</div>
+        </div>
+        <input type="checkbox" id="toggle-wind-playslike" style="width:22px; height:22px; margin:0; accent-color:var(--green); flex-shrink:0;" />
+      </label>
+    `;
+    saveBtn.parentNode.insertBefore(windCard, saveBtn);
+  }
+  const windChkEl = document.getElementById("toggle-wind-playslike");
+  if (windChkEl) {
+    windChkEl.checked = isWindEnabled();
+  }
+
   if (saveBtn && !document.getElementById("commissioner-pin-card")) {
     const pinCard = document.createElement("div");
     pinCard.id = "commissioner-pin-card";
@@ -2685,6 +2718,11 @@ function verifyCommissionerPin() {
 
 document.getElementById("save-setup-btn").addEventListener("click", async () => {
   if (!verifyCommissionerPin()) return;
+
+  const windChk = document.getElementById("toggle-wind-playslike");
+  if (windChk) {
+    state.showWindAndPlaysLike = windChk.checked;
+  }
 
   const pinInput = document.getElementById("commissioner-pin-input");
   if (pinInput) {
