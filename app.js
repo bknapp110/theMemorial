@@ -1214,12 +1214,10 @@ function fitHoleMapBounds(green, refGreen) {
     const midLng = (green.t[1] + refGreen[1]) / 2;
 
     const holeYards = calcYards(green.t[0], green.t[1], refGreen[0], refGreen[1]);
-    const totalMeters = (holeYards + 200) * 0.9144;
-
+    const totalMeters = (holeYards + 100) * 0.9144;
     const containerHeight = holeMap.getSize().y || 260;
     const metersPerPixelNeeded = totalMeters / containerHeight;
     const latRad = midLat * (Math.PI / 180);
-
     const exactZoom = Math.log2((156543.03392 * Math.cos(latRad)) / metersPerPixelNeeded);
     const clampedZoom = Math.max(14, Math.min(19, exactZoom));
 
@@ -1282,6 +1280,7 @@ function initHoleSatelliteMap(courseKey, holeNum, holePar) {
   holeMap = L.map("hole-satellite-map", {
     center: focus,
     zoom: startZoom,
+    zoomSnap: 0.1,
     bearing: isNorthUp ? 0 : -currentHoleBearing,
     rotate: true,
     touchRotate: false,
