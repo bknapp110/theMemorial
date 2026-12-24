@@ -660,6 +660,21 @@ const COURSES = {
   }
 };
 
+const COURSE_HCPS = {
+  "dh":   { f9: [ 3, 13, 15, 9, 1, 17, 11, 7, 5 ],    b9: [ 12, 8, 10, 18, 2, 14, 6, 16, 4 ] },
+  "ir":   { f9: [ 7, 5, 11, 13, 15, 1, 9, 17, 3 ],    b9: [ 10, 18, 16, 2, 4, 14, 6, 8, 12 ] },
+  "go":   { f9: [ 17, 13, 9, 15, 1, 7, 5, 3, 11 ],    b9: [ 6, 18, 4, 8, 14, 10, 16, 12, 2 ] },
+  "ah":   { f9: [ 2, 6, 8, 14, 4, 16, 18, 10, 12 ],   b9: [ 11, 5, 17, 3, 7, 9, 13, 15, 1 ] },
+  "shs":  { f9: [ 9, 3, 13, 1, 11, 7, 15, 5, 17 ],    b9: [ 4, 16, 18, 14, 12, 2, 10, 8, 6 ] },
+  "hh":   { f9: [ 6, 14, 4, 10, 18, 8, 12, 16, 2 ],   b9: [ 9, 13, 17, 5, 15, 11, 1, 3, 7 ] },
+  "th":   { f9: [ 7, 13, 15, 1, 9, 3, 11, 17, 5 ],    b9: [ 10, 14, 12, 16, 6, 18, 2, 8, 4 ] },
+  "thns": { f9: [ 10, 14, 12, 16, 6, 18, 2, 8, 4 ],   b9: [ 9, 1, 5, 11, 3, 17, 15, 7, 13 ] },
+  "thse": { f9: [ 9, 1, 5, 11, 3, 17, 15, 7, 13 ],    b9: [ 7, 13, 15, 1, 9, 3, 11, 17, 5 ] },
+  "wbns": { f9: [ 11, 15, 5, 17, 1, 7, 9, 13, 3 ],    b9: [ 6, 4, 10, 8, 2, 14, 18, 12, 16 ] },
+  "wbnw": { f9: [ 11, 15, 5, 17, 1, 7, 9, 13, 3 ],    b9: [ 2, 6, 16, 4, 12, 10, 18, 14, 8 ] },
+  "wbsw": { f9: [ 6, 4, 10, 8, 2, 14, 18, 12, 16 ],   b9: [ 2, 6, 16, 4, 12, 10, 18, 14, 8 ] }
+};
+
 const SESSIONS = [
   { id: "sun-f9", day: "sun", nine: "f9", label: "Sunday Front 9 (2v2 Best Ball)", startHole: 1, matchCount: 2, perSide: 2 },
   { id: "sun-b9", day: "sun", nine: "b9", label: "Sunday Back 9 (2v2 Shamble)", startHole: 10, matchCount: 2, perSide: 2 },
@@ -1513,8 +1528,10 @@ function renderHoleModal() {
   const course = COURSES[courseKey] || COURSES["shs-white"];
   const ydsList = session.nine === "f9" ? course.f9Yds : course.b9Yds;
   const parList = session.nine === "f9" ? course.f9Par : course.b9Par;
+  const hcpObj = COURSE_HCPS[courseKey.split("-")[0]];
+  const hcpList = hcpObj ? (session.nine === "f9" ? hcpObj.f9 : hcpObj.b9) : null;
+  const holeHcp = hcpList ? hcpList[holeIdx] : null;
   const holePar = parList[holeIdx];
-
   const match = state.matches[sessionId][mIdx];
   const scoresA = match.scoresA || Array(9).fill("");
   const scoresB = match.scoresB || Array(9).fill("");
@@ -1601,7 +1618,7 @@ function renderHoleModal() {
 
       <div class="big-hole-card">
         <div class="big-hole-title">Hole ${holeNum}</div>
-        <div class="big-hole-meta">Par ${holePar} • ${ydsList[holeIdx]} Yards</div>
+        <div class="big-hole-meta">Par ${holePar} • ${ydsList[holeIdx]} Yards${holeHcp ? ` • HCP ${holeHcp}` : ""}</div>
 
         <div class="gps-bar">
           <div>
@@ -1638,7 +1655,7 @@ function renderHoleModal() {
           <div id="hole-satellite-map"></div>
           <div class="map-top-left-stack">
             <div class="target-yardage-pill" id="target-yardage-pill">Tap map to measure target</div>
-            <div class="hole-info-pill" id="hole-info-pill">Hole: ${holeNum} • Par: ${holePar} • Yds: ${ydsList[holeIdx]}</div>
+            <div class="hole-info-pill" id="hole-info-pill">Hole: ${holeNum} • Par: ${holePar} • Yds: ${ydsList[holeIdx]}${holeHcp ? ` • HCP: ${holeHcp}` : ""}</div>
             <div class="map-sub-controls">
               <button type="button" class="map-fullscreen-btn ${isNorthUp ? "active-pan" : ""}" id="toggle-map-rotate">${isNorthUp ? '<span class="map-btn-icon">⛳</span> Hole' : '<span class="map-btn-icon">🧭</span> North'}</button>
               <button type="button" class="map-fullscreen-btn" id="toggle-map-pan">✋ Pan</button>
