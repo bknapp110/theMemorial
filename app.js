@@ -2458,6 +2458,8 @@ function renderHoleModal() {
       }
     }
 }
+const collapsedHomeSections = {};
+
 function renderHome() {
   const container = document.getElementById("home-container");
   if (!container || !state) return;
@@ -2514,14 +2516,18 @@ function renderHome() {
   const sunCourseKey = state.sunCourse || "shs-white";
   const monCourseKey = state.monCourse || "hh-gold";
 
+  const schedCollapsed = Boolean(collapsedHomeSections["schedule"]);
   let html = `
     ${clinchBannerHtml}
-    <div class="card home-session-card">
-      <div class="home-session-header">
+    <div class="card home-session-card ${schedCollapsed ? "is-collapsed" : ""}">
+      <div class="home-session-header collapsible-header" data-collapse-key="schedule">
         <span class="home-session-title">Tournament Schedule & Courses</span>
+        <span class="collapse-chevron">${schedCollapsed ? "▸" : "▾"}</span>
       </div>
-      ${formatCourseRow("Sunday", sunCourseKey, "sun-f9", "home-sun-wx")}
-      ${formatCourseRow("Monday", monCourseKey, "mon-f9", "home-mon-wx")}
+      <div class="home-section-body ${schedCollapsed ? "hidden" : ""}">
+        ${formatCourseRow("Sunday", sunCourseKey, "sun-f9", "home-sun-wx")}
+        ${formatCourseRow("Monday", monCourseKey, "mon-f9", "home-mon-wx")}
+      </div>
     </div>
   `;
 
@@ -2579,13 +2585,16 @@ function renderHome() {
       `;
     });
 
+    const sessCollapsed = Boolean(collapsedHomeSections[session.id]);
     html += `
-      <div class="card home-session-card">
-        <div class="home-session-header">
+      <div class="card home-session-card ${sessCollapsed ? "is-collapsed" : ""}">
+        <div class="home-session-header collapsible-header" data-collapse-key="${session.id}">
           <span class="home-session-title">${getSessionInfo(session).label}</span>
-          <span class="home-session-pts">${sessPtsA} – ${sessPtsB}</span>
+          <span class="home-session-pts">${sessPtsA} – ${sessPtsB} <span class="collapse-chevron">${sessCollapsed ? "▸" : "▾"}</span></span>
         </div>
-        ${rowsHtml}
+        <div class="home-section-body ${sessCollapsed ? "hidden" : ""}">
+          ${rowsHtml}
+        </div>
       </div>
     `;
   });
@@ -2603,20 +2612,31 @@ function renderHome() {
     </div>
   `;
 
+  const recCollapsed = Boolean(collapsedHomeSections["records"]);
   html += `
-    <div class="card home-session-card">
-      <div class="home-session-header">
+    <div class="card home-session-card ${recCollapsed ? "is-collapsed" : ""}">
+      <div class="home-session-header collapsible-header" data-collapse-key="records">
         <span class="home-session-title">Player Records (W-L-T)</span>
-        <span class="home-session-pts">Official Pts</span>
+        <span class="home-session-pts">Official Pts <span class="collapse-chevron">${recCollapsed ? "▸" : "▾"}</span></span>
       </div>
-      <div class="records-grid">
-        ${renderCol(statsA, state.teamA, "var(--team-a)")}
-        ${renderCol(statsB, state.teamB, "var(--team-b)")}
+      <div class="home-section-body ${recCollapsed ? "hidden" : ""}">
+        <div class="records-grid">
+          ${renderCol(statsA, state.teamA, "var(--team-a)")}
+          ${renderCol(statsB, state.teamB, "var(--team-b)")}
+        </div>
       </div>
     </div>
   `;
 
   container.innerHTML = html;
+
+  container.querySelectorAll(".collapsible-header").forEach(hdr => {
+    hdr.addEventListener("click", () => {
+      const key = hdr.dataset.collapseKey;
+      collapsedHomeSections[key] = !collapsedHomeSections[key];
+      renderHome();
+    });
+  });
 
   container.querySelectorAll(".home-match-row").forEach(row => {
     row.addEventListener("click", () => {
