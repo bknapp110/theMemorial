@@ -1203,38 +1203,23 @@ function closeHoleModal() {
   if (existing) existing.remove();
 }
 
-function fitHoleMapBounds(green, refGreen, origin) {
-  if (!holeMap || !refGreen || (green && green.zoom)) return;
+function fitHoleMapBounds(green, refGreen) {
+  if (!holeMap || !refGreen || !green || !green.t || green.zoom) return;
 
-  const distToGreen = origin ? calcYards(origin.lat, origin.lng, refGreen[0], refGreen[1]) : null;
-  if (distToGreen !== null && distToGreen < 230 && targetPos && targetBackPos) {
-    const padLat = 0.00028;
-    const padLng = 0.00038;
-    const minLat = Math.min(targetPos.lat, targetBackPos.lat) - padLat;
-    const maxLat = Math.max(targetPos.lat, targetBackPos.lat) + padLat;
-    const minLng = Math.min(targetPos.lng, targetBackPos.lng) - padLng;
-    const maxLng = Math.max(targetPos.lng, targetBackPos.lng) + padLng;
+  const bufferMeters = 100 * 0.9144;
+  const padLat = bufferMeters / 111320;
+  const midLatRad = ((green.t[0] + refGreen[0]) / 2) * (Math.PI / 180);
+  const padLng = bufferMeters / (111320 * Math.cos(midLatRad));
 
-    holeMap.fitBounds([ [ minLat, minLng ], [ maxLat, maxLng ] ], {
-      maxZoom: 19,
-      animate: false
-    });
-    return;
-  }
+  const minLat = Math.min(green.t[0], refGreen[0]) - padLat;
+  const maxLat = Math.max(green.t[0], refGreen[0]) + padLat;
+  const minLng = Math.min(green.t[1], refGreen[1]) - padLng;
+  const maxLng = Math.max(green.t[1], refGreen[1]) + padLng;
 
-  if (green && green.t) {
-    const padLat = 0.00082;
-    const padLng = 0.00112;
-    const minLat = Math.min(green.t[0], refGreen[0]) - padLat;
-    const maxLat = Math.max(green.t[0], refGreen[0]) + padLat;
-    const minLng = Math.min(green.t[1], refGreen[1]) - padLng;
-    const maxLng = Math.max(green.t[1], refGreen[1]) + padLng;
-
-    holeMap.fitBounds([ [ minLat, minLng ], [ maxLat, maxLng ] ], {
-      maxZoom: 18,
-      animate: false
-    });
-  }
+  holeMap.fitBounds([ [ minLat, minLng ], [ maxLat, maxLng ] ], {
+    maxZoom: 19,
+    animate: false
+  });
 }
 
 function calcBearing(lat1, lon1, lat2, lon2) {
