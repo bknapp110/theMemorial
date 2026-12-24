@@ -1897,14 +1897,16 @@ function renderHome() {
     const c = COURSES[courseKey] || COURSES["shs-white"];
     const totalYds = c.f9Yds.reduce((a, b) => a + b, 0) + c.b9Yds.reduce((a, b) => a + b, 0);
     const totalPar = c.f9Par.reduce((a, b) => a + b, 0) + c.b9Par.reduce((a, b) => a + b, 0);
-    const displayName = c.name.replace(" - ", " • ") + " Tees";
+    const [courseName, teeRaw] = c.name.split(" - ");
+    const teeLabel = teeRaw ? `${teeRaw} Tees` : "";
+    const subLine = [teeLabel, `${totalYds.toLocaleString()} yds`, `Par ${totalPar}`].filter(Boolean).join(" • ");
     return `
       <div class="course-summary-row" data-jump-tab="${targetTab}">
         <div class="course-summary-left">
           <span class="day-pill">${dayLabel}</span>
-          <span class="course-summary-name">${escapeHtml(displayName)}</span>
+          <span class="course-summary-name">${escapeHtml(courseName)}</span>
         </div>
-        <span class="course-summary-meta">${totalYds.toLocaleString()} yds • Par ${totalPar}</span>
+        <div class="course-summary-meta">${escapeHtml(subLine)}</div>
       </div>
     `;
   };
