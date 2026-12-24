@@ -1204,22 +1204,29 @@ function closeHoleModal() {
 }
 
 function fitHoleMapBounds(green, refGreen) {
-  if (!holeMap || !refGreen || !green || !green.t || green.zoom) return;
+  if (!holeMap || !refGreen || !green || !green.t) return;
 
-  const bufferMeters = 100 * 0.9144;
-  const padLat = bufferMeters / 111320;
-  const midLatRad = ((green.t[0] + refGreen[0]) / 2) * (Math.PI / 180);
-  const padLng = bufferMeters / (111320 * Math.cos(midLatRad));
+  const applyExactHoleView = () => {
+    if (!holeMap) return;
+    holeMap.invalidateSize({ animate: false });
 
-  const minLat = Math.min(green.t[0], refGreen[0]) - padLat;
-  const maxLat = Math.max(green.t[0], refGreen[0]) + padLat;
-  const minLng = Math.min(green.t[1], refGreen[1]) - padLng;
-  const maxLng = Math.max(green.t[1], refGreen[1]) + padLng;
+    const midLat = (green.t[0] + refGreen[0]) / 2;
+    const midLng = (green.t[1] + refGreen[1]) / 2;
 
-  holeMap.fitBounds([ [ minLat, minLng ], [ maxLat, maxLng ] ], {
-    maxZoom: 19,
-    animate: false
-  });
+    const holeYards = calcYards(green.t[0], green.t[1], refGreen[0], refGreen[1]);
+    const totalMeters = (holeYards + 200) * 0.9144;
+
+    const containerHeight = holeMap.getSize().y || 260;
+    const metersPerPixelNeeded = totalMeters / containerHeight;
+    const latRad = midLat * (Math.PI / 180);
+
+    const exactZoom = Math.log2((156543.03392 * Math.cos(latRad)) / metersPerPixelNeeded);
+    const clampedZoom = Math.max(14, Math.min(19, exactZoom));
+
+    holeMap.setView([ midLat, midLng ], clampedZoom, { animate: false });
+  };
+
+  requestAnimationFrame(applyExactHoleView);
 }
 
 function calcBearing(lat1, lon1, lat2, lon2) {
