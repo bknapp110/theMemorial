@@ -1574,7 +1574,7 @@ function updateGpsOverlay(courseKey, holeNum) {
 
   const getPlaysLikeParen = (rawYds, bearing) => {
     const pl = calcPlaysLikeYards(rawYds, bearing);
-    return pl ? `(${pl.playsLike}y)` : "";
+    return pl ? `(Plays Like ${pl.playsLike}y)` : "";
   };
 
   if (carryBar && c1El && c2El && s2El) {
