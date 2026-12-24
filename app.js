@@ -726,7 +726,8 @@ function updateWindBadge() {
   const mapRot = isNorthUp ? 0 : -currentHoleBearing;
   // Wind direction is where wind comes FROM; +180 points the arrow where wind is blowing TO
   const arrowAngle = (liveWind.dir + 180 + mapRot + 360) % 360;
-  pill.innerHTML = `<span class="wind-arrow" style="transform:rotate(${arrowAngle}deg)">↑</span> ${liveWind.speed} mph ${degToCompass(liveWind.dir)}`;
+  const gustStr = (liveWind.gust && liveWind.gust > liveWind.speed) ? ` (G${liveWind.gust})` : "";
+  pill.innerHTML = `<span class="wind-arrow" style="transform:rotate(${arrowAngle}deg)">↑</span> ${liveWind.speed} mph${gustStr} ${degToCompass(liveWind.dir)}`;
 }
 
 async function fetchGreenWind(lat, lng) {
@@ -736,15 +737,16 @@ async function fetchGreenWind(lat, lng) {
     return;
   }
   try {
-    const apiBase = "https://" + "api.open-meteo.com" + "/v1/forecast";
-    const url = `${apiBase}?latitude=${lat}&longitude=${lng}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=mph`;
+    const apiBase = "https://" + "https://open-meteo.com" + "/v1/forecast";
+    const url = `${apiBase}?latitude=${lat}&longitude=${lng}&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=mph`;
     const res = await fetch(url);
     if (!res.ok) return;
     const data = await res.json();
     if (data && data.current) {
       liveWind = {
         speed: Math.round(data.current.wind_speed_10m),
-        dir: Math.round(data.current.wind_direction_10m)
+        dir: Math.round(data.current.wind_direction_10m),
+        gust: Math.round(data.current.wind_gusts_10m)
       };
       lastWindFetch = now;
       updateWindBadge();
