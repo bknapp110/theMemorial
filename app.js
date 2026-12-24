@@ -2764,22 +2764,24 @@ function renderMatches() {
       const hcpText = hcpList ? ` • HCP ${hcpList[h]}` : "";
       const holePar = parList[h];
       box.innerHTML = `
-        <div class="hole-num">H${holeNum} • P${holePar} • ${ydsList[h]}y${hcpText}</div>
-        <div class="grid-team-controls">
-          <div class="grid-stepper">
-            <button type="button" class="grid-step-btn step-a" data-side="scoresA" data-hole="${h}" data-delta="-1">−</button>
-            <input type="text" inputmode="numeric" class="inp-a" placeholder="-" value="${scoresA[h] ?? ""}" data-side="scoresA" data-hole="${h}" />
-            <button type="button" class="grid-step-btn step-a" data-side="scoresA" data-hole="${h}" data-delta="1">+</button>
+        <div class="hole-num">H${holeNum} • P${parList[h]} • ${ydsList[h]}y${hcpText}</div>
+        <div class="grid-teams-split">
+          <div class="grid-team-col">
+            <div class="grid-stepper-wrap">
+              <button type="button" class="grid-step-btn step-a" data-side="scoresA" data-delta="-1">−</button>
+              <input type="text" inputmode="numeric" class="inp-a" placeholder="-" value="${scoresA[h] ?? ""}" data-side="scoresA" data-hole="${h}" />
+              <button type="button" class="grid-step-btn step-a" data-side="scoresA" data-delta="1">+</button>
+            </div>
+            <button type="button" class="grid-concede-btn" data-concede-side="scoresA">Concede</button>
           </div>
-          <button type="button" class="grid-concede-btn" data-concede-side="scoresA" data-hole="${h}">Concede</button>
-        </div>
-        <div class="grid-team-controls">
-          <div class="grid-stepper">
-            <button type="button" class="grid-step-btn step-b" data-side="scoresB" data-hole="${h}" data-delta="-1">−</button>
-            <input type="text" inputmode="numeric" class="inp-b" placeholder="-" value="${scoresB[h] ?? ""}" data-side="scoresB" data-hole="${h}" />
-            <button type="button" class="grid-step-btn step-b" data-side="scoresB" data-hole="${h}" data-delta="1">+</button>
+          <div class="grid-team-col">
+            <div class="grid-stepper-wrap">
+              <button type="button" class="grid-step-btn step-b" data-side="scoresB" data-delta="-1">−</button>
+              <input type="text" inputmode="numeric" class="inp-b" placeholder="-" value="${scoresB[h] ?? ""}" data-side="scoresB" data-hole="${h}" />
+              <button type="button" class="grid-step-btn step-b" data-side="scoresB" data-delta="1">+</button>
+            </div>
+            <button type="button" class="grid-concede-btn" data-concede-side="scoresB">Concede</button>
           </div>
-          <button type="button" class="grid-concede-btn" data-concede-side="scoresB" data-hole="${h}">Concede</button>
         </div>
       `;
 
