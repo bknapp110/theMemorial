@@ -701,10 +701,75 @@ header {
   text-align: right;
   flex-shrink: 0;
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #cbd5e1;
   border-radius: 8px;
   padding: 5px 9px;
+  cursor: pointer;
 }
+.course-summary-wx:active {
+  background: #e2e8f0;
+  transform: scale(0.98);
+}
+
+.wx-current-card {
+  background: #0b2518;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.wx-current-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.wx-current-temp {
+  font-size: 28px;
+  font-weight: 800;
+}
+.wx-current-desc {
+  font-size: 13px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.wx-current-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.wx-stat-lbl {
+  font-size: 10px;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.4px;
+}
+.wx-stat-val {
+  font-size: 15px;
+  font-weight: 800;
+  color: #4ade80;
+  margin-top: 2px;
+}
+.wx-hour-row {
+  display: grid;
+  grid-template-columns: 52px 72px 58px 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 0;
+  border-top: 1px solid #f1f5f9;
+  font-size: 12px;
+  font-weight: 700;
+}
+.wx-hour-row:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+.wx-hour-time { color: #475569; font-weight: 800; }
+.wx-hour-icon { color: #0f172a; }
+.wx-hour-pop { color: #2563eb; }
+.wx-hour-wind { color: #334155; text-align: right; }
 
 .course-wx-main {
   font-size: 13px;
