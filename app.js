@@ -1642,6 +1642,7 @@ function renderHoleModal() {
             <div class="map-sub-controls">
               <button type="button" class="map-fullscreen-btn ${isNorthUp ? "active-pan" : ""}" id="toggle-map-rotate">${isNorthUp ? '<span class="map-btn-icon">⛳</span> Hole' : '<span class="map-btn-icon">🧭</span> North'}</button>
               <button type="button" class="map-fullscreen-btn" id="toggle-map-pan">✋ Pan</button>
+              <button type="button" class="map-fullscreen-btn" id="reset-map-pins">↺ Reset</button>
             </div>
           </div>
           <div class="map-top-right-controls">
@@ -1688,7 +1689,29 @@ function renderHoleModal() {
   const mapWrapEl = overlay.querySelector("#hole-map-wrap");
   const rotBtn = overlay.querySelector("#toggle-map-rotate");
   const panBtn = overlay.querySelector("#toggle-map-pan");
+  const resetPinsBtn = overlay.querySelector("#reset-map-pins");
   const fsBtn = overlay.querySelector("#toggle-map-fullscreen");
+
+  resetPinsBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const pfx = courseKey.split("-")[0];
+    const g = getGreenPins(pfx, holeNum);
+    const rg = g && (g.c || g.f || g.b);
+    let orig = null;
+    if (userPos && rg) {
+      orig = (calcYards(userPos.lat, userPos.lng, rg[0], rg[1]) > 1000 && g.t)
+        ? { lat: g.t[0], lng: g.t[1] }
+        : userPos;
+    } else if (userPos) {
+      orig = userPos;
+    } else if (g && g.t) {
+      orig = { lat: g.t[0], lng: g.t[1] };
+    }
+
+    setDefaultCarryPins(orig, g);
+    updateGpsOverlay(courseKey, holeNum);
+    fitHoleMapBounds(g, rg, orig);
+  });
 
   rotBtn.addEventListener("click", (e) => {
     e.stopPropagation();
