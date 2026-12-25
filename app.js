@@ -2695,6 +2695,8 @@ function renderHome() {
   fetchCourseHomeWeather(monPrefix, "home-mon-wx");
 }
 
+const matchActiveHole = {};
+
 function renderMatches() {
   const session = SESSIONS.find(s => s.id === activeTab);
   const sInfo = getSessionInfo(session);
@@ -2713,6 +2715,19 @@ function renderMatches() {
     const scoresA = match.scoresA || Array(9).fill("");
     const scoresB = match.scoresB || Array(9).fill("");
     const res = calcMatch(scoresA, scoresB);
+
+    const matchKey = `${session.id}-${mIdx}`;
+    if (matchActiveHole[matchKey] === undefined) {
+      let firstOpen = 0;
+      for (let i = 0; i < 9; i++) {
+        if (scoresA[i] === "" || scoresB[i] === "") {
+          firstOpen = i;
+          break;
+        }
+      }
+      matchActiveHole[matchKey] = firstOpen;
+    }
+    const h = matchActiveHole[matchKey];
 
     const namesA = escapeHtml(match.aPlayers.map(i => state.playersA[i]).join(" & "));
     const namesB = escapeHtml(match.bPlayers.map(i => state.playersB[i]).join(" & "));
@@ -2737,104 +2752,122 @@ function renderMatches() {
     `;
 
     card.querySelector(".match-players").addEventListener("click", () => {
-      openHoleModal(session.id, mIdx);
+      openHoleModal(session.id, mIdx, h);
     });
 
     const grid = card.querySelector(`#grid-${session.id}-${mIdx}`);
-    for (let h = 0; h < 9; h++) {
-      const holeNum = sInfo.startHole + h;
-      const outcome = compareHoleScores(scoresA[h], scoresB[h]);
-      let winClass = "";
-      if (outcome === 1) winClass = " won-a";
-      else if (outcome === -1) winClass = " won-b";
-      else if (outcome === 0) winClass = " tied";
+    const holeNum = sInfo.startHole + h;
+    const outcome = compareHoleScores(scoresA[h], scoresB[h]);
+    let winClass = "";
+    if (outcome === 1) winClass = " won-a";
+    else if (outcome === -1) winClass = " won-b";
+    else if (outcome === 0) winClass = " tied";
 
-      const box = document.createElement("div");
-      box.className = "hole-box" + winClass;
-      box.style.cursor = "pointer";
-      const hcpText = hcpList ? ` • HCP ${hcpList[h]}` : "";
-      const holePar = parList[h];
-      box.innerHTML = `
-        <div class="hole-num">H${holeNum} • P${parList[h]} • ${ydsList[h]}y${hcpText}</div>
-        <div class="grid-teams-split">
-          <div class="grid-team-col">
-            <div class="grid-stepper-wrap">
-              <button type="button" class="grid-step-btn step-a" data-side="scoresA" data-delta="-1">−</button>
-              <input type="text" inputmode="numeric" class="inp-a" placeholder="-" value="${scoresA[h] ?? ""}" data-side="scoresA" data-hole="${h}" />
-              <button type="button" class="grid-step-btn step-a" data-side="scoresA" data-delta="1">+</button>
-            </div>
-            <button type="button" class="grid-concede-btn" data-concede-side="scoresA">Concede</button>
+    const box = document.createElement("div");
+    box.className = "hole-box" + winClass;
+    box.style.cursor = "pointer";
+    const hcpText = hcpList ? ` • HCP ${hcpList[h]}` : "";
+    const bothScored = scoresA[h] !== "" && scoresB[h] !== "" && h < 8;
+    box.innerHTML = `
+      <div class="hole-num">Hole ${holeNum} • Par ${parList[h]} • ${ydsList[h]}y${hcpText}</div>
+      <div class="grid-teams-split">
+        <div class="grid-team-col">
+          <div class="grid-stepper-wrap">
+            <button type="button" class="grid-step-btn step-a" data-side="scoresA" data-delta="-1">−</button>
+            <input type="text" inputmode="numeric" class="inp-a" placeholder="-" value="${scoresA[h] ?? ""}" data-side="scoresA" data-hole="${h}" />
+            <button type="button" class="grid-step-btn step-a" data-side="scoresA" data-delta="1">+</button>
           </div>
-          <div class="grid-team-col">
-            <div class="grid-stepper-wrap">
-              <button type="button" class="grid-step-btn step-b" data-side="scoresB" data-delta="-1">−</button>
-              <input type="text" inputmode="numeric" class="inp-b" placeholder="-" value="${scoresB[h] ?? ""}" data-side="scoresB" data-hole="${h}" />
-              <button type="button" class="grid-step-btn step-b" data-side="scoresB" data-delta="1">+</button>
-            </div>
-            <button type="button" class="grid-concede-btn" data-concede-side="scoresB">Concede</button>
-          </div>
+          <button type="button" class="grid-concede-btn" data-concede-side="scoresA">Concede</button>
         </div>
-      `;
+        <div class="grid-team-col">
+          <div class="grid-stepper-wrap">
+            <button type="button" class="grid-step-btn step-b" data-side="scoresB" data-delta="-1">−</button>
+            <input type="text" inputmode="numeric" class="inp-b" placeholder="-" value="${scoresB[h] ?? ""}" data-side="scoresB" data-hole="${h}" />
+            <button type="button" class="grid-step-btn step-b" data-side="scoresB" data-delta="1">+</button>
+          </div>
+          <button type="button" class="grid-concede-btn" data-concede-side="scoresB">Concede</button>
+        </div>
+      </div>
+      <div class="grid-hole-nav">
+        <button type="button" class="grid-nav-btn prev" ${h === 0 ? "disabled" : ""}>← Prev Hole</button>
+        <button type="button" class="grid-nav-btn next ${bothScored ? "ready-next" : ""}" ${h === 8 ? "disabled" : ""}>Next Hole →</button>
+      </div>
+    `;
 
-      box.addEventListener("click", (e) => {
-        if (!e.target.closest("input, button")) {
-          openHoleModal(session.id, mIdx, h);
+    box.addEventListener("click", (e) => {
+      if (!e.target.closest("input, button")) {
+        openHoleModal(session.id, mIdx, h);
+      }
+    });
+
+    box.querySelector(".grid-nav-btn.prev").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (matchActiveHole[matchKey] > 0) {
+        matchActiveHole[matchKey]--;
+        renderMatches();
+      }
+    });
+
+    box.querySelector(".grid-nav-btn.next").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (matchActiveHole[matchKey] < 8) {
+        matchActiveHole[matchKey]++;
+        renderMatches();
+      }
+    });
+
+    box.querySelectorAll(".grid-step-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const side = btn.dataset.side;
+        const delta = parseInt(btn.dataset.delta, 10);
+        const parsed = parseHoleScore(state.matches[session.id][mIdx][side][h]);
+
+        let nextVal;
+        if (parsed === null) {
+          nextVal = parList[h];
+        } else if (parsed === "CON") {
+          nextVal = delta < 0 ? 9 : "CON";
+        } else if (delta > 0) {
+          nextVal = parsed >= 9 ? "CON" : parsed + 1;
+        } else {
+          nextVal = Math.max(1, parsed - 1);
         }
+
+        state.matches[session.id][mIdx][side][h] = nextVal;
+        renderAll();
+        saveSingleScore(session.id, mIdx, side, h, nextVal);
       });
+    });
 
-      box.querySelectorAll(".grid-step-btn").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const side = btn.dataset.side;
-          const delta = parseInt(btn.dataset.delta, 10);
-          const parsed = parseHoleScore(state.matches[session.id][mIdx][side][h]);
-
-          let nextVal;
-          if (parsed === null) {
-            nextVal = parList[h];
-          } else if (parsed === "CON") {
-            nextVal = delta < 0 ? 9 : "CON";
-          } else if (delta > 0) {
-            nextVal = parsed >= 9 ? "CON" : parsed + 1;
-          } else {
-            nextVal = Math.max(1, parsed - 1);
-          }
-
-          state.matches[session.id][mIdx][side][h] = nextVal;
-          renderAll();
-          saveSingleScore(session.id, mIdx, side, h, nextVal);
-        });
+    box.querySelectorAll(".grid-concede-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const concedeSide = btn.dataset.concedeSide;
+        const winSide = concedeSide === "scoresA" ? "scoresB" : "scoresA";
+        state.matches[session.id][mIdx][concedeSide][h] = "CON";
+        if (parseHoleScore(state.matches[session.id][mIdx][winSide][h]) === null) {
+          state.matches[session.id][mIdx][winSide][h] = parList[h];
+          saveSingleScore(session.id, mIdx, winSide, h, parList[h]);
+        }
+        renderAll();
+        saveSingleScore(session.id, mIdx, concedeSide, h, "CON");
       });
+    });
 
-      box.querySelectorAll(".grid-concede-btn").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const concedeSide = btn.dataset.concedeSide;
-          const winSide = concedeSide === "scoresA" ? "scoresB" : "scoresA";
-          state.matches[session.id][mIdx][concedeSide][h] = "CON";
-          if (parseHoleScore(state.matches[session.id][mIdx][winSide][h]) === null) {
-            state.matches[session.id][mIdx][winSide][h] = parList[h];
-            saveSingleScore(session.id, mIdx, winSide, h, parList[h]);
-          }
-          renderAll();
-          saveSingleScore(session.id, mIdx, concedeSide, h, "CON");
-        });
+    box.querySelectorAll("input").forEach(inp => {
+      inp.addEventListener("change", (e) => {
+        const side = e.target.dataset.side;
+        const holeIdx = parseInt(e.target.dataset.hole, 10);
+        const parsed = parseHoleScore(e.target.value);
+        const val = parsed === null ? "" : parsed;
+        state.matches[session.id][mIdx][side][holeIdx] = val;
+        renderAll();
+        saveSingleScore(session.id, mIdx, side, holeIdx, val);
       });
+    });
 
-      box.querySelectorAll("input").forEach(inp => {
-        inp.addEventListener("change", (e) => {
-          const side = e.target.dataset.side;
-          const holeIdx = parseInt(e.target.dataset.hole, 10);
-          const parsed = parseHoleScore(e.target.value);
-          const val = parsed === null ? "" : parsed;
-          state.matches[session.id][mIdx][side][holeIdx] = val;
-          renderAll();
-          saveSingleScore(session.id, mIdx, side, holeIdx, val);
-        });
-      });
-
-      grid.appendChild(box);
-    }
+    grid.appendChild(box);
     container.appendChild(card);
   });
 }
