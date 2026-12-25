@@ -145,6 +145,36 @@ header {
 }
 .grid-concede-btn:active { background: #e2e8f0; transform: scale(0.96); }
 
+.grid-hole-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.grid-nav-btn {
+  padding: 9px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.grid-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.grid-nav-btn.next.ready-next {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: #16a34a;
+}
+
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pairing-row { border-top: 1px solid #e2e8f0; padding-top: 10px; margin-top: 10px; }
 
