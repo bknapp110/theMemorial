@@ -2768,6 +2768,7 @@ function renderMatches() {
     box.style.cursor = "pointer";
     const hcpText = hcpList ? ` • HCP ${hcpList[h]}` : "";
     const bothScored = scoresA[h] !== "" && scoresB[h] !== "" && h < 8;
+    const hasAnyGridScore = scoresA[h] !== "" || scoresB[h] !== "";
     box.innerHTML = `
       <div class="hole-num">Hole ${holeNum} • Par ${parList[h]} • ${ydsList[h]}y${hcpText}</div>
       <div class="grid-teams-split">
@@ -2788,6 +2789,7 @@ function renderMatches() {
           <button type="button" class="grid-concede-btn" data-concede-side="scoresB">Concede</button>
         </div>
       </div>
+      <button type="button" class="grid-clear-btn" ${hasAnyGridScore ? "" : "disabled"}>Clear Hole ${holeNum}</button>
       <div class="grid-hole-nav">
         <button type="button" class="grid-nav-btn prev" ${h === 0 ? "disabled" : ""}>← Prev Hole</button>
         <button type="button" class="grid-nav-btn next ${bothScored ? "ready-next" : ""}" ${h === 8 ? "disabled" : ""}>Next Hole →</button>
@@ -2798,6 +2800,14 @@ function renderMatches() {
       if (!e.target.closest("input, button")) {
         openHoleModal(session.id, mIdx, h);
       }
+    });
+
+    box.querySelector(".grid-clear-btn").addEventListener("click", async (e) => {
+      e.stopPropagation();
+      state.matches[session.id][mIdx].scoresA[h] = "";
+      state.matches[session.id][mIdx].scoresB[h] = "";
+      renderAll();
+      await clearHoleScore(session.id, mIdx, h);
     });
 
     box.querySelector(".grid-nav-btn.prev").addEventListener("click", (e) => {
