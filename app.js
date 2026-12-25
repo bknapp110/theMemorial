@@ -2822,47 +2822,6 @@ function renderMatches() {
       });
 
       box.querySelectorAll("input").forEach(inp => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const side = btn.dataset.side;
-          const holeIdx = parseInt(btn.dataset.hole, 10);
-          const delta = parseInt(btn.dataset.delta, 10);
-          const parsed = parseHoleScore(state.matches[session.id][mIdx][side][holeIdx]);
-
-          let nextVal;
-          if (parsed === null) {
-            nextVal = holePar;
-          } else if (parsed === "CON") {
-            nextVal = delta < 0 ? 9 : "CON";
-          } else if (delta > 0) {
-            nextVal = parsed >= 9 ? "CON" : parsed + 1;
-          } else {
-            nextVal = Math.max(1, parsed - 1);
-          }
-
-          state.matches[session.id][mIdx][side][holeIdx] = nextVal;
-          renderAll();
-          saveSingleScore(session.id, mIdx, side, holeIdx, nextVal);
-        });
-      });
-
-      box.querySelectorAll(".grid-concede-btn").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const concedeSide = btn.dataset.concedeSide;
-          const holeIdx = parseInt(btn.dataset.hole, 10);
-          const winSide = concedeSide === "scoresA" ? "scoresB" : "scoresA";
-          state.matches[session.id][mIdx][concedeSide][holeIdx] = "CON";
-          if (parseHoleScore(state.matches[session.id][mIdx][winSide][holeIdx]) === null) {
-            state.matches[session.id][mIdx][winSide][holeIdx] = holePar;
-            saveSingleScore(session.id, mIdx, winSide, holeIdx, holePar);
-          }
-          renderAll();
-          saveSingleScore(session.id, mIdx, concedeSide, holeIdx, "CON");
-        });
-      });
-
-      box.querySelectorAll("input").forEach(inp => {
         inp.addEventListener("change", (e) => {
           const side = e.target.dataset.side;
           const holeIdx = parseInt(e.target.dataset.hole, 10);
@@ -3075,29 +3034,20 @@ function initSetupGreenMapper() {
     };
   });
 
-  document.getElementById("clear-green-pins-btn").onclick = async () => {
-    const prefix = cSel.value;
-    const hNum = parseInt(hSel.value, 10);
-    if (state.greenPins[prefix]) delete state.greenPins[prefix][hNum];
-    activePinType = "f";
-    document.querySelectorAll(".pin-mode-btn").forEach(b => {
-      b.classList.toggle("active", b.dataset.pin === "f");
-    });
-    refreshSetupMap(true);
-    await saveState();
-  };
-
-  document.getElementById("clear-green-pins-btn").onclick = async () => {
-    const prefix = cSel.value;
-    const hNum = parseInt(hSel.value, 10);
-    if (state.greenPins[prefix]) delete state.greenPins[prefix][hNum];
-    activePinType = "f";
-    document.querySelectorAll(".pin-mode-btn").forEach(b => {
-      b.classList.toggle("active", b.dataset.pin === "f");
-    });
-    refreshSetupMap(true);
-    await saveState();
-  };
+  const clearGreenPinsBtn = document.getElementById("clear-green-pins-btn");
+  if (clearGreenPinsBtn) {
+    clearGreenPinsBtn.onclick = async () => {
+      const prefix = cSel.value;
+      const hNum = parseInt(hSel.value, 10);
+      if (state.greenPins[prefix]) delete state.greenPins[prefix][hNum];
+      activePinType = "f";
+      document.querySelectorAll(".pin-mode-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.pin === "f");
+      });
+      refreshSetupMap(true);
+      await saveState();
+    };
+  }
 
   const wipeAllBtn = document.getElementById("wipe-all-pins-btn");
   if (wipeAllBtn) {
